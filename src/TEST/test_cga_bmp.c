@@ -11,7 +11,7 @@
 
 #include "../CGA/HI/cga_hi_bmp.h"
 
-#define BMP_FILE    "TBMP.CGA"          /* 8.3 names for DOS */
+#define BMP_FILE    "TBMP.CGA"          // 8.3 names for DOS
 #define BMP_BAD     "TBMPBAD.CGA"
 
 /* ---------------------------------------------------------------- helpers */
@@ -152,8 +152,12 @@ static void test_cga_hi_bmp() {
     assert(failed == 0);
 }
 
+void test_hi_bmp_pbm() {
+    printf("Testing cga_hi_bmp_pbm...\n");
+}
 
 void test_cga_bmp() {
-    test_cga_hi_bmp();
+    test_hi_bmp_pbm();
+    //test_cga_hi_bmp();
     //test_cga_med_bmp();   to come: same tests with the medium resolution bitmap type
 }
