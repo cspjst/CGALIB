@@ -10,6 +10,6 @@
  * 8pixels per byte similarly LSB..MSB left..right pixel CGA mode 6 "hi res" layout.
  * However, and rather bizarrely, the PBM format pixel 1 is black and 0 is white.
  */
-uint32_t cga_hi_bmp_load_pbm_raw(const char* file_path, cga_hi_bmp_t* bmp, int block);
+uint32_t cga_hi_bmp_load_pbm_P4(const char* file_path, cga_hi_bmp_t* bmp, int block);
 
 #endif

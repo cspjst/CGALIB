@@ -7,7 +7,7 @@
 #define PBM_MAGIC_P4    0x3450u
 #define PBM_LINE_SIZE   80
 
-uint32_t cga_hi_bmp_load_pbm_raw(const char* file_path, cga_hi_bmp_t* bmp, int block) {
+uint32_t cga_hi_bmp_load_pbm_P4(const char* file_path, cga_hi_bmp_t* bmp, int block) {
     errno = EINVAL;
     uint16_t magic;
     char line[PBM_LINE_SIZE];

@@ -152,7 +152,6 @@ static void test_cga_hi_bmp() {
     assert(failed == 0);
 }
 
-/* ---------------------------------------------------------------- runner */
 
 void test_cga_bmp() {
     test_cga_hi_bmp();
