@@ -163,7 +163,6 @@ void test_hi_bmp_pbm() {
     cga_hi_bmp_top(bmp);
     cga_hi_bmp_invert(bmp->data[0], bmp->data[0], bmp->size);
     cga_hi_bmp_top(bmp);
-    cga_hi_blit_paste(bmp->data, 0, 0, bmp->width, 40);
 }
 
 void test_cga_bmp() {

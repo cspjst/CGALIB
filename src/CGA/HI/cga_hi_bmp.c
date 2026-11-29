@@ -44,11 +44,12 @@ void cga_hi_bmp_invert(char* src, char* dst, uint16_t size) {
         mov     cx, size            ; CX = byte counter
         shr     cx, 1               ; CX = word counter
         jcxz    END
-        // 2. neg
-NEGATE: lodsw                       ; grab next word of the bmp data
+        // 2. invert bits
+        cld
+INVERT: lodsw                       ; grab next word of the bmp data
         not     ax                  ; invert
-        stosw                       ; store negated word
-        loop    NEGATE
+        stosw                       ; store inverted word
+        loop    INVERT
 END:
     }
 }

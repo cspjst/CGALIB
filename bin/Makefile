@@ -573,6 +573,30 @@ TEST/test_cga.c.s: .SYMBOLIC
 TEST/test_cga.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga.c.s
 
+TEST/test_cga_blit.obj: .SYMBOLIC
+TEST/test_cga_blit.obj: TEST/test_cga_blit.c.obj
+
+# target to build an object file
+TEST/test_cga_blit.c.obj: .SYMBOLIC
+TEST/test_cga_blit.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_blit.c.obj
+
+TEST/test_cga_blit.i: .SYMBOLIC
+TEST/test_cga_blit.i: TEST/test_cga_blit.c.i
+
+# target to preprocess a source file
+TEST/test_cga_blit.c.i: .SYMBOLIC
+TEST/test_cga_blit.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_blit.c.i
+
+TEST/test_cga_blit.s: .SYMBOLIC
+TEST/test_cga_blit.s: TEST/test_cga_blit.c.s
+
+# target to generate assembly for a file
+TEST/test_cga_blit.c.s: .SYMBOLIC
+TEST/test_cga_blit.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_blit.c.s
+
 TEST/test_cga_bmp.obj: .SYMBOLIC
 TEST/test_cga_bmp.obj: TEST/test_cga_bmp.c.obj
 
@@ -734,6 +758,9 @@ help:
 	@echo "... TEST/test_cga.obj"
 	@echo "... TEST/test_cga.i"
 	@echo "... TEST/test_cga.s"
+	@echo "... TEST/test_cga_blit.obj"
+	@echo "... TEST/test_cga_blit.i"
+	@echo "... TEST/test_cga_blit.s"
 	@echo "... TEST/test_cga_bmp.obj"
 	@echo "... TEST/test_cga_bmp.i"
 	@echo "... TEST/test_cga_bmp.s"
