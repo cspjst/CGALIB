@@ -10,6 +10,7 @@
 #include <assert.h>
 
 #include "../CGA/HI/cga_hi_bmp.h"
+#include "../CGA/HI/cga_hi_bmp_pbm.h"
 
 #define BMP_FILE    "TBMP.CGA"          // 8.3 names for DOS
 #define BMP_BAD     "TBMPBAD.CGA"
@@ -153,7 +154,12 @@ static void test_cga_hi_bmp() {
 }
 
 void test_hi_bmp_pbm() {
+    char file[] = "../img/cardpack.pbm";
     printf("Testing cga_hi_bmp_pbm...\n");
+    cga_hi_bmp_t* bmp = calloc(1, sizeof(*bmp));
+    printf("file %s read %li bytes\n", file, cga_hi_bmp_load_pbm_P4(file, bmp, 0));
+    if(!bmp->nblocks) return;
+    cga_hi_bmp_top(bmp);
 }
 
 void test_cga_bmp() {
