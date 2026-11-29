@@ -35,10 +35,21 @@ void cga_hi_bmp_free(cga_hi_bmp_t* bmp) {
     free(bmp);
 }
 
-void cga_hi_bmp_negative(cga_hi_bmp_t* bmp, uint16_t block) {
-    if(!bmp || block > bmp->nblocks) { errno = EINVAL; perror(__FUNCTION__);  return; }
+void cga_hi_bmp_invert(char* src, char* dst, uint16_t size) {
+    if(!src || !dst | !size) { errno = EINVAL; perror(__FUNCTION__);  return; }
     __asm {
-*******************
+        // 1. setup the registers
+        lds     si, src             ; DS:SI -> source bitmap
+        les     di, dst             ; ES:DI -> destination bitamp
+        mov     cx, size            ; CX = byte counter
+        shr     cx, 1               ; CX = word counter
+        jcxz    END
+        // 2. neg
+NEGATE: lodsw                       ; grab next word of the bmp data
+        not     ax                  ; invert
+        stosw                       ; store negated word
+        loop    NEGATE
+END:
     }
 }
 

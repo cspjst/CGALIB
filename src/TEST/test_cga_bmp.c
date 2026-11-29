@@ -11,6 +11,7 @@
 
 #include "../CGA/HI/cga_hi_bmp.h"
 #include "../CGA/HI/cga_hi_bmp_pbm.h"
+#include "../CGA/HI/cga_hi_blit.h"
 
 #define BMP_FILE    "TBMP.CGA"          // 8.3 names for DOS
 #define BMP_BAD     "TBMPBAD.CGA"
@@ -160,7 +161,9 @@ void test_hi_bmp_pbm() {
     printf("file %s read %li bytes\n", file, cga_hi_bmp_load_pbm_P4(file, bmp, 0));
     if(!bmp->nblocks) return;
     cga_hi_bmp_top(bmp);
-    cga_hi_bmp_negative(NULL, 1);
+    cga_hi_bmp_invert(bmp->data[0], bmp->data[0], bmp->size);
+    cga_hi_bmp_top(bmp);
+    cga_hi_blit_paste(bmp->data, 0, 0, bmp->width, 40);
 }
 
 void test_cga_bmp() {
