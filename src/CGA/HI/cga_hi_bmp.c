@@ -6,20 +6,24 @@
 #include <stdlib.h>
 
 void cga_hi_bmp_init(cga_hi_bmp_t* bmp, uint16_t w, uint16_t h, uint16_t sz, uint16_t n) {
-    if(bmp) {
-        bmp->width = w;
-        bmp->height = h;
-        bmp->size = sz;
-        bmp->nblocks = n;
-        for(int i = 0; i < n; ++i) bmp->data[i] = NULL;
-    }
-    else {
-        errno = EINVAL;
-        perror(__FUNCTION__);
-    }
+    if(!bmp) { errno = EINVAL; perror(__FUNCTION__);  return; }
+    bmp->width = w;
+    bmp->height = h;
+    bmp->size = sz;
+    bmp->nblocks = n;
+    for(int i = 0; i < n; ++i)
+        bmp->data[i] = NULL;
+}
+
+cga_hi_bmp_t* cga_hi_bmp_new(uint16_t w, uint16_t h, uint16_t sz, uint16_t n) {
+    cga_hi_bmp_t* bmp = malloc(sizeof(*bmp));
+    if(!bmp) { errno = ENOMEM; return NULL; perror(__FUNCTION__); return NULL; }
+    cga_hi_bmp_init(bmp, w, h, sz, n);
+    return bmp;
 }
 
 void cga_hi_bmp_free_data(cga_hi_bmp_t* bmp, int i) {
+    if(!bmp) { errno = EINVAL; perror(__FUNCTION__);  return; }
     for(; i >= 0; --i) {
         free(bmp->data[i]);
         bmp->data[i] = NULL;
@@ -31,13 +35,15 @@ void cga_hi_bmp_free(cga_hi_bmp_t* bmp) {
     free(bmp);
 }
 
-cga_hi_bmp_t* cga_hi_bmp_new(uint16_t w, uint16_t h, uint16_t sz, uint16_t n) {
-    cga_hi_bmp_t* bmp = malloc(sizeof(*bmp));
-    cga_hi_bmp_init(bmp, w, h, sz, n);
-    return bmp;
+void cga_hi_bmp_negative(cga_hi_bmp_t* bmp, uint16_t block) {
+    if(!bmp || block > bmp->nblocks) { errno = EINVAL; perror(__FUNCTION__);  return; }
+    __asm {
+*******************
+    }
 }
 
 void cga_hi_bmp_rotate_right(char* src, char* dst, uint16_t w, uint16_t h) {
+    if(!src || !dst) { errno = EINVAL; perror(__FUNCTION__);  return; }
     __asm {
         // 1. setup the registers
         lds     si, src             ; DS:SI -> source bitmap
@@ -69,8 +75,7 @@ END:
 }
 
 void cga_hi_bmp_top( const cga_hi_bmp_t* bmp) {
-    errno = EINVAL;
-    if(!bmp) { perror(__FUNCTION__);  return; }
+    if(!bmp) { errno = EINVAL; perror(__FUNCTION__);  return; }
     printf("cga_hi_bmp_t @%p\n%i x %i pixels, %i bytes x %i block(s)\n", (void*)bmp, bmp->width, bmp->height, bmp->size, bmp->nblocks);
     for(int i = 0; i < bmp->nblocks; ++i) {
         printf("[%i] %p ",i ,(void*)bmp->data[i]);

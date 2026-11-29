@@ -160,6 +160,7 @@ void test_hi_bmp_pbm() {
     printf("file %s read %li bytes\n", file, cga_hi_bmp_load_pbm_P4(file, bmp, 0));
     if(!bmp->nblocks) return;
     cga_hi_bmp_top(bmp);
+    cga_hi_bmp_negative(NULL, 1);
 }
 
 void test_cga_bmp() {
