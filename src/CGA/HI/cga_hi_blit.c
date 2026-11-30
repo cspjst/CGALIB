@@ -8,58 +8,82 @@
 
 void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h) {
     // __watcall DX:AX bmps BX x CX y
-    uint16_t bmp_data_seg, bmp_data_off, bmp_x, bmp_y;
-    bmp_data_seg = bmp_data_off = bmp_x = bmp_y = 0;
     __asm {
-
-        //lds     si, bmps
-        //mov     dx, ds
-        //mov     ax, si
-
-        //mov     bmp_data_seg, dx
-        //mov     bmp_data_off, ax
-        //mov     bmp_x, bx
-        //mov     bmp_y, cx
-
+        // 1. setup ES as the VRAM segment
         mov     di, CGA_VIDEO_RAM_SEGMENT   ; load the VRAM segment address
         mov     es, di                      ; transer segment into ES
-        lds     si, bmps                    ; DS:SI -> bmp.data[]
-        mov     di, bx                      ; DI copy x
-        and     bx, 7                       ; x mod 8
-        shl     bx, 1                       ; BX word ptr
-        add     si, bx
-        mov     ax, [si]               ; seg bmp.data[BX]
-        mov     dx, [si + 2]           ; DX:AX -> block
-        xchg    bx, cx                      ; BX y CX 2(x mod 8)
+        // 2. setup DS:SI -> bitmap char** array
+        xchg    bx, cx                      ; BX y CX x
+        lds     si, bmps                    ; DS:SI -> bmp.data
+        mov     di, cx                      ; DI copy x
+        and     cx, 7                       ; BX index as x mod 8
+        shl     cx, 1                       ; BX 32 bit ptr
+        shl     cx, 1                       ; 8086 single shifts only
+        add     si, cx                      ; DS:SI -> bmp.data[x mod 8]
+        // 3. setup DX:AX -> correct block of bitmap raster data
+        mov     ax, [si]                    ; seg bmp.data[BX]
+        mov     dx, [si + 2]                ; DX:AX -> block
+        // 4. setup DI as the VRAM offset first byte first row of bitmap
         shl     bx, 1                       ; turn y into a word table index
-        mov     si, seg CGA_ROW_OFFSETS     ; load the TABLE segment address
-        mov     ds, si                      ; transer segment into DS
+        mov     cx, seg CGA_ROW_OFFSETS     ; load the TABLE segment address
+        mov     ds, cx                      ; transer segment into DS
         mov     bx, CGA_ROW_OFFSETS[bx]     ; load the VRAM row offset address
         shr     di, 1                       ; calculate column byte x / 8
         shr     di, 1                       ; 8086 limited to single step shifts
         shr     di, 1
         add     di, bx                      ; DI = column byte + VRAM y offset
+        // 5. setup DS:SI -> correct block of bitmap raster data
         mov     ds, dx
         mov     si, ax                      ; DS:SI->bmp ES:DI-> VRAM
-        mov     cx, w
-        shr     cx, 1                       ; calculate byte width
+        // 6. prepare byte column and row counters
+        mov     cx, w                       ; CX bitmap pixel width
+        shr     cx, 1                       ; calculate bitmap byte width w / 8
         shr     cx, 1                       ; 8086 limited to single step shifts
         shr     cx, 1
-        mov     ax, cx
-        mov     bx, h
+        mov     bx, h                       ; BX bitmap pixel height
+        // 7.0 prepare bank offset strides
+        // 7.1 DX bank 1 stride - byte-width
+        mov     dx, 2000h                   ; bank 1 stride
+        sub     dx, cx                      ; DX = bank 1 stride - byte-width
+        // 7.2 BP bank 0 stride - byte-width
+        push    bp                          ; preserve BP for watcall cleanup
+        mov     bp, 1FB0h                   ; bank 0 next line
+        add     bp, cx                      ; BP = bank 0 stride - byte-width
+        // 7. select odd/even byte width loops
+        shr     cx, 1                       ; convert to word-width counter
+        mov     ax, cx                      ; AX word-width
+        jnc     WEVEN
+        // 8.1 run odd byte width column row loops
+WODD:   test    di, CGA_BANK_BIT            ; select starting bank
+        jnz     EBANK1                      ; bit set
+EBANK0: mov     cx, ax                      ; CX restore word-width
+        movsb                               ; 1st byte of row to VRAM
+        rep     movsw                       ; subsequent words to VRAM (if any)
+        dec     bx                          ; countdown row counter
+        jz      END
+        add     di, dx                      ; bank 1 next line
+EBANK1: mov     cx, ax                      ; CX word-width
+        movsb                               ; 1st byte of row to VRAM
+        rep     movsw                       ; subsequent words to VRAM (if any)
+        dec     bx                          ; countdown row counter
+        jz      END
+        sub     di, bp                      ; bank 0 next line
+        jmp     EBANK0                      ; loop rows remaining
+        // 8.2 run even byte width column row loops
+WEVEN:  test    di, CGA_BANK_BIT            ; select starting bank
+        jnz     OBANK1                      ; bit set
+OBANK0: mov     cx, ax                      ; CX restore word-width
+        rep     movsw                       ; words to VRAM
+        dec     bx                          ; countdown row counter
+        jz      END
+        add     di, dx                      ; bank 1 next line
+OBANK1: mov     cx, ax                      ; CX word-width
+        rep     movsw                       ; words to VRAM
+        dec     bx                          ; countdown row counter
+        jz      END
+        sub     di, bp                      ; bank 0 next line
+        jmp     OBANK0                      ; loop rows remaining
 
-PASTE:  mov     cx, ax
-        rep movsb
-        add     di, 2000h - 75h
-        dec     bx
-        jz      END
-        mov     cx, ax
-        rep movsb
-        sub     di, 2000h - 75h
-        dec     bx
-        jz      END
-        jmp     PASTE
-END:
+END:    pop     bp                          ; restore BP for watcall cleanup
     }
-    //printf("bmps %p DS:SI %04X:%04X x = %i, y = %i\n", bmps, bmp_data_seg, bmp_data_off, bmp_x, bmp_y);
 }
