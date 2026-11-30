@@ -57,13 +57,13 @@ void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h) {
 WODD:   test    di, CGA_BANK_BIT            ; select starting bank
         jnz     EBANK1                      ; bit set
 EBANK0: mov     cx, ax                      ; CX restore word-width
-        movsb                               ; 1st byte of row to VRAM
+        movsb                               ; 1st byte of row to VRAM bank 0
         rep     movsw                       ; subsequent words to VRAM (if any)
         dec     bx                          ; countdown row counter
         jz      END
         add     di, dx                      ; bank 1 next line
 EBANK1: mov     cx, ax                      ; CX word-width
-        movsb                               ; 1st byte of row to VRAM
+        movsb                               ; 1st byte of row to VRAM bank 1
         rep     movsw                       ; subsequent words to VRAM (if any)
         dec     bx                          ; countdown row counter
         jz      END
@@ -73,12 +73,12 @@ EBANK1: mov     cx, ax                      ; CX word-width
 WEVEN:  test    di, CGA_BANK_BIT            ; select starting bank
         jnz     OBANK1                      ; bit set
 OBANK0: mov     cx, ax                      ; CX restore word-width
-        rep     movsw                       ; words to VRAM
+        rep     movsw                       ; row words to VRAM bank 0
         dec     bx                          ; countdown row counter
         jz      END
         add     di, dx                      ; bank 1 next line
 OBANK1: mov     cx, ax                      ; CX word-width
-        rep     movsw                       ; words to VRAM
+        rep     movsw                       ; row words to VRAM bank 1
         dec     bx                          ; countdown row counter
         jz      END
         sub     di, bp                      ; bank 0 next line
