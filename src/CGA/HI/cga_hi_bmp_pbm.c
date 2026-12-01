@@ -23,7 +23,7 @@ cga_hi_bmp_t* cga_hi_bmp_load_pbm_P4(const char* file_path, uint16_t nblocks) {
     if (sscanf(line, "%hu %hu", &width, &height) != 2) { errno = EINVAL; goto close; }
     bmp = cga_hi_bmp_new(width, height, nblocks);
     if(!bmp) goto close;
-    if(!cga_hi_bmp_alloc_block(bmp, 0)) goto release;
+    if(!cga_hi_bmp_alloc_data(bmp, nblocks)) goto release;
     if(!fread(bmp->data[0], bmp->size, 1, f)) { errno = EINVAL; goto release; }
     fclose(f);
     return bmp;
