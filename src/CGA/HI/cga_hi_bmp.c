@@ -73,29 +73,37 @@ error:
     perror(__FUNCTION__);
 }
 
-void cga_hi_bmp_invert(char* src, char* dst, uint16_t size) {
-    if(!src || !dst | !size) { errno = EINVAL; perror(__FUNCTION__);  return; }
+char* cga_hi_bmp_invert(char* src, char* dst, uint16_t size) {
+    if(!src || !dst || !size) { errno = EINVAL; goto error; }
     __asm {
-        push    ds
         // 1. setup the registers
-        lds     si, src             ; DS:SI -> source bitmap
-        les     di, dst             ; ES:DI -> destination bitamp
+        push    ds                  ; protect DS
+        cld                         ; lodsw/stosw go forwards
         mov     cx, size            ; CX = byte counter
-        shr     cx, 1               ; CX = word counter
-        jcxz    END
+        lds     si, src             ; DS:SI -> source bitmap
+        les     di, dst             ; ES:DI -> destination bitmap
+        shr     cx, 1               ; CX = word counter, CF = odd byte
+        jcxz    ODD                 ; less than a word
         // 2. invert bits
-        cld
 INVERT: lodsw                       ; grab next word of the bmp data
-        not     ax                  ; invert
+        not     ax                  ; invert, flags untouched
         stosw                       ; store inverted word
         loop    INVERT
-
-END:    pop     ds
+        // 3. invert any odd trailing byte
+ODD:    jnc     DONE                ; CF from shr still intact
+        lodsb
+        not     al
+        stosb
+DONE:   pop     ds                  ; restore DS
     }
+    return dst;
+error:
+    perror(__FUNCTION__);
+    return NULL;
 }
 
-void cga_hi_bmp_rotate_right(char* src, char* dst, uint16_t w, uint16_t h) {
-    if(!src || !dst) { errno = EINVAL; perror(__FUNCTION__); return; }
+char* cga_hi_bmp_rotate_right(char* src, char* dst, uint16_t w, uint16_t h) {
+    if(!src || !dst) { errno = EINVAL; goto error; }
     __asm {
         // 1. setup the registers
         push    ds                  ; protect DS
@@ -124,73 +132,125 @@ COL:    lodsb                       ; grab next byte of the row
         // 4. next row
         dec     dx
         jnz     ROW
-
 DONE:   pop     ds                  ; restore DS
     }
+    return dst;
+error:
+    perror(__FUNCTION__);
+    return NULL;
 }
 
-void cga_hi_bmp_top( const cga_hi_bmp_t* bmp) {
-    if(!bmp) { errno = EINVAL; perror(__FUNCTION__);  return; }
-    printf("cga_hi_bmp_t @%p\n%i x %i pixels, %i bytes x %i block(s)\n", (void*)bmp, bmp->width, bmp->height, bmp->size, bmp->nblocks);
-    for(int i = 0; i < bmp->nblocks; ++i) {
-        printf("[%i] %p ",i ,(void*)bmp->data[i]);
-        for(int j = 0; j < 16; ++j)
-            (bmp->data[i]) ?printf("%02X ", (unsigned char)bmp->data[i][j]) :printf("?? ");
+cga_hi_bmp_t* cga_hi_bmp_rotate_right_all(cga_hi_bmp_t* bmp) {
+    if(!bmp) { errno = EINVAL; goto error; }
+    for(uint16_t i = 1; i < bmp->nblocks; ++i)
+        if(!cga_hi_bmp_rotate_right(bmp->data[i - 1], bmp->data[i], bmp->width, bmp->height)) return NULL;
+    return bmp;
+error:
+    perror(__FUNCTION__);
+    return NULL;
+}
+
+void cga_hi_bmp_top(const cga_hi_bmp_t* bmp) {
+    if(!bmp) { errno = EINVAL; goto error; }
+    uint16_t n = (bmp->size < CGA_BMP_HI_TOP_BYTES) ? bmp->size : CGA_BMP_HI_TOP_BYTES;
+    printf("cga_hi_bmp_t @%p\n%u x %u pixels, %u bytes x %u block(s)\n",
+           (void*)bmp, bmp->width, bmp->height, bmp->size, bmp->nblocks);
+    for(uint16_t i = 0; i < bmp->nblocks; ++i) {
+        printf("[%u] %p ", i, (void*)bmp->data[i]);
+        if(bmp->data[i])
+            for(uint16_t j = 0; j < n; ++j)
+                printf("%02X ", (unsigned char)bmp->data[i][j]);
+        else
+            printf("NULL");
         printf("\n");
     }
+    return;
+error:
+    perror(__FUNCTION__);
 }
 
 uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp) {
+    FILE* f;
+    uint32_t size;
     uint16_t i;
-    errno = EINVAL;
-    if(!bmp) goto error;
-    if(bmp->nblocks == 0 || bmp->nblocks > sizeof bmp->data / sizeof bmp->data[0]) goto error;
-    FILE* f = fopen(file_path, "wb");
-    if(!f) goto error;
-    uint32_t size = sizeof(cga_hi_bmp_t);
-    if(!fwrite(bmp, size, 1, f)) goto corrupt;
+    int err;
 
+    if(!file_path || !bmp) { errno = EINVAL; goto error; }
+    if(bmp->nblocks == 0 || bmp->nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
+    for(i = 0; i < bmp->nblocks; ++i)
+        if(!bmp->data[i]) { errno = EINVAL; goto error; }
+    f = fopen(file_path, "wb");
+    if(!f) goto error;
+    size = CGA_BMP_HI_OFFSET_DATA;                  // header only, no stale pointers
+    if(!fwrite(bmp, size, 1, f)) goto corrupt;
     for(i = 0; i < bmp->nblocks; ++i) {
-        if(!bmp->data[i] || !fwrite(bmp->data[i], bmp->size, 1, f)) goto corrupt;
+        if(!fwrite(bmp->data[i], bmp->size, 1, f)) goto corrupt;
         size += bmp->size;
     }
-
-    if(fclose(f) == EOF) goto discard;
+    if(fclose(f) == EOF) { err = EIO; goto discard; }
     return size;
+
 corrupt:
-    fprintf(stderr, "write failed, %s removed\n", file_path);
+    err = EIO;
     fclose(f);
 discard:
     remove(file_path);
+    fprintf(stderr, "write failed, %s removed\n", file_path);
+    errno = err;
 error:
     perror(__FUNCTION__);
     return 0;
 }
 
-uint32_t cga_hi_bmp_load_raw(const char* file_path, cga_hi_bmp_t* bmp) {
-    int i = 0;
-    errno = EINVAL;
-    if(!bmp) goto error;
-    FILE* f = fopen(file_path, "rb");
+/**
+ * load a raw bitmap file written by cga_hi_bmp_save_raw
+ *
+ * file layout (little endian):
+ *   0  W   width     pixels
+ *   2  W   height    pixels
+ *   4  W   size      bytes per data block
+ *   6  W   nblocks   number of data blocks
+ *   8  ..  nblocks x size bytes of data, block 0 first
+ *
+ * the stored size is checked against the size calculated from width x height
+ * returns bitmap or NULL on error
+ */
+cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path) {
+    FILE* f;
+    cga_hi_bmp_t* bmp = NULL;
+    uint16_t hdr[CGA_BMP_HI_OFFSET_DATA >> 1];      // width, height, size, nblocks
+    uint16_t i;
+    int err;                                        // errno preserved across cleanup
+
+    // 1. open and read the header
+    if(!file_path) { errno = EINVAL; goto error; }
+    f = fopen(file_path, "rb");
     if(!f) goto error;
-    uint32_t size = sizeof(cga_hi_bmp_t);
-    if(!fread(bmp, size, 1, f)) goto close;
-    if(bmp->nblocks > sizeof bmp->data / sizeof bmp->data[0]) goto close;
+    if(!fread(hdr, sizeof hdr, 1, f)) { errno = EIO; goto close; }
+    // 2. create the bitmap, cga_hi_bmp_new validates dimensions and nblocks
+    bmp = cga_hi_bmp_new(hdr[CGA_BMP_HI_OFFSET_WIDTH >> 1],
+                         hdr[CGA_BMP_HI_OFFSET_HEIGHT >> 1],
+                         hdr[CGA_BMP_HI_OFFSET_NBLOCKS >> 1]);
+    if(!bmp) goto close;
+    // 3. stored size must agree, catches corrupt or foreign files
+    if(bmp->size != hdr[CGA_BMP_HI_OFFSET_SIZE >> 1]) { errno = EINVAL; goto release; }
+    // 4. allocate and read each data block in order
+    if(!cga_hi_bmp_alloc_data(bmp, bmp->nblocks)) goto release;
+    for(i = 0; i < bmp->nblocks; ++i)
+        if(!fread(bmp->data[i], bmp->size, 1, f)) { errno = EIO; goto release; }
+    fclose(f);                                      // read only, nothing to flush
+    return bmp;
 
-    for(; i < bmp->nblocks; ++i) {
-        bmp->data[i] = malloc(bmp->size);
-        if(!bmp->data[i] || !fread(bmp->data[i], bmp->size, 1, f)) goto release;
-        size += bmp->size;
-    }
-
-     if(fclose(f) == EOF) goto close;
-     return size;
- release:
-    cga_hi_bmp_free_data(bmp, i);
- close:
-    if(feof(f)) fprintf(stderr, "file %s is shorter than expected\n", file_path);
+release:
+    err = errno;
+    cga_hi_bmp_free(bmp);                           // frees all blocks and struct
+    errno = err;
+close:
+    err = errno;
+    if(feof(f)) fprintf(stderr, "file \"%s\" is shorter than expected\n", file_path);
     fclose(f);
- error:
+    errno = err;                                    // undo any clobbering by cleanup
+error:
     perror(__FUNCTION__);
-    return 0;
- }
+    return NULL;
+}

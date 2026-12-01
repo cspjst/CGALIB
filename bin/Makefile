@@ -597,6 +597,30 @@ TEST/test_cga_blit.c.s: .SYMBOLIC
 TEST/test_cga_blit.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_blit.c.s
 
+TEST/test_cga_bmp.obj: .SYMBOLIC
+TEST/test_cga_bmp.obj: TEST/test_cga_bmp.c.obj
+
+# target to build an object file
+TEST/test_cga_bmp.c.obj: .SYMBOLIC
+TEST/test_cga_bmp.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_bmp.c.obj
+
+TEST/test_cga_bmp.i: .SYMBOLIC
+TEST/test_cga_bmp.i: TEST/test_cga_bmp.c.i
+
+# target to preprocess a source file
+TEST/test_cga_bmp.c.i: .SYMBOLIC
+TEST/test_cga_bmp.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_bmp.c.i
+
+TEST/test_cga_bmp.s: .SYMBOLIC
+TEST/test_cga_bmp.s: TEST/test_cga_bmp.c.s
+
+# target to generate assembly for a file
+TEST/test_cga_bmp.c.s: .SYMBOLIC
+TEST/test_cga_bmp.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_bmp.c.s
+
 TEST/test_cga_hi.obj: .SYMBOLIC
 TEST/test_cga_hi.obj: TEST/test_cga_hi.c.obj
 
@@ -644,6 +668,30 @@ TEST/test_cga_med.s: TEST/test_cga_med.c.s
 TEST/test_cga_med.c.s: .SYMBOLIC
 TEST/test_cga_med.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_med.c.s
+
+TEST/test_cga_pbm.obj: .SYMBOLIC
+TEST/test_cga_pbm.obj: TEST/test_cga_pbm.c.obj
+
+# target to build an object file
+TEST/test_cga_pbm.c.obj: .SYMBOLIC
+TEST/test_cga_pbm.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_pbm.c.obj
+
+TEST/test_cga_pbm.i: .SYMBOLIC
+TEST/test_cga_pbm.i: TEST/test_cga_pbm.c.i
+
+# target to preprocess a source file
+TEST/test_cga_pbm.c.i: .SYMBOLIC
+TEST/test_cga_pbm.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_pbm.c.i
+
+TEST/test_cga_pbm.s: .SYMBOLIC
+TEST/test_cga_pbm.s: TEST/test_cga_pbm.c.s
+
+# target to generate assembly for a file
+TEST/test_cga_pbm.c.s: .SYMBOLIC
+TEST/test_cga_pbm.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_cga_pbm.c.s
 
 main.obj: .SYMBOLIC
 main.obj: main.c.obj
@@ -737,12 +785,18 @@ help:
 	@echo "... TEST/test_cga_blit.obj"
 	@echo "... TEST/test_cga_blit.i"
 	@echo "... TEST/test_cga_blit.s"
+	@echo "... TEST/test_cga_bmp.obj"
+	@echo "... TEST/test_cga_bmp.i"
+	@echo "... TEST/test_cga_bmp.s"
 	@echo "... TEST/test_cga_hi.obj"
 	@echo "... TEST/test_cga_hi.i"
 	@echo "... TEST/test_cga_hi.s"
 	@echo "... TEST/test_cga_med.obj"
 	@echo "... TEST/test_cga_med.i"
 	@echo "... TEST/test_cga_med.s"
+	@echo "... TEST/test_cga_pbm.obj"
+	@echo "... TEST/test_cga_pbm.i"
+	@echo "... TEST/test_cga_pbm.s"
 	@echo "... main.obj"
 	@echo "... main.i"
 	@echo "... main.s"
