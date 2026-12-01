@@ -5,39 +5,78 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void cga_hi_bmp_init(cga_hi_bmp_t* bmp, uint16_t w, uint16_t h, uint16_t sz, uint16_t n) {
-    if(!bmp) { errno = EINVAL; perror(__FUNCTION__);  return; }
-    bmp->width = w;
-    bmp->height = h;
-    bmp->size = sz;
-    bmp->nblocks = n;
-    for(int i = 0; i < n; ++i)
+cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t nblocks) {
+    cga_hi_bmp_t* bmp;
+    uint16_t size;
+    if (nblocks == 0 || nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
+    size = ((width + 7) >> 3) * height;
+    if (!size) { errno = EINVAL; goto error; }
+    bmp = malloc(sizeof(*bmp));
+    if(!bmp) { errno = ENOMEM; goto error; }
+    bmp->width = width;
+    bmp->height = height;
+    bmp->size = size;
+    bmp->nblocks = nblocks;
+    for(uint16_t i = 0; i < nblocks; ++i)
         bmp->data[i] = NULL;
-}
-
-cga_hi_bmp_t* cga_hi_bmp_new(uint16_t w, uint16_t h, uint16_t sz, uint16_t n) {
-    cga_hi_bmp_t* bmp = malloc(sizeof(*bmp));
-    if(!bmp) { errno = ENOMEM; return NULL; perror(__FUNCTION__); return NULL; }
-    cga_hi_bmp_init(bmp, w, h, sz, n);
     return bmp;
-}
-
-void cga_hi_bmp_free_data(cga_hi_bmp_t* bmp, int i) {
-    if(!bmp) { errno = EINVAL; perror(__FUNCTION__);  return; }
-    for(; i >= 0; --i) {
-        free(bmp->data[i]);
-        bmp->data[i] = NULL;
-    }
+error:
+    perror(__FUNCTION__);
+    return NULL;
 }
 
 void cga_hi_bmp_free(cga_hi_bmp_t* bmp) {
+    if (!bmp) return;
     cga_hi_bmp_free_data(bmp, bmp->nblocks);
     free(bmp);
+}
+
+char** cga_hi_bmp_alloc_data(cga_hi_bmp_t* bmp, uint16_t nblocks) {
+    if (!bmp || nblocks == 0 || nblocks > bmp->nblocks) { errno = EINVAL; goto error; }
+    for (uint16_t i = 0; i < nblocks; ++i)
+        if (!cga_hi_bmp_alloc_block(bmp, i)) goto release;
+    return bmp->data;
+release:
+    cga_hi_bmp_free_data(bmp, nblocks);
+error:
+    perror(__FUNCTION__);
+    return NULL;
+}
+
+void cga_hi_bmp_free_data(cga_hi_bmp_t* bmp, uint16_t nblocks) {
+    if (!bmp || nblocks > bmp->nblocks) goto error;
+    for (uint16_t i = 0; i < nblocks; ++i)
+        cga_hi_bmp_free_block(bmp, i);
+    return;
+error:
+    errno = EINVAL;
+    perror(__FUNCTION__);
+}
+
+char* cga_hi_bmp_alloc_block(cga_hi_bmp_t* bmp, uint16_t i) {
+    if (!bmp || i >= bmp->nblocks) { errno = EINVAL; goto error; }
+    if (bmp->data[i]) return bmp->data[i];
+    bmp->data[i] = malloc(bmp->size);
+    if (!bmp->data[i]) { errno = ENOMEM; goto error; }
+    return bmp->data[i];
+error:
+    perror(__FUNCTION__);
+    return NULL;
+}
+
+void cga_hi_bmp_free_block(cga_hi_bmp_t* bmp, uint16_t i) {
+    if (!bmp || i >= bmp->nblocks) { errno = EINVAL; goto error; }
+    free(bmp->data[i]);
+    bmp->data[i] = NULL;
+    return;
+error:
+    perror(__FUNCTION__);
 }
 
 void cga_hi_bmp_invert(char* src, char* dst, uint16_t size) {
     if(!src || !dst | !size) { errno = EINVAL; perror(__FUNCTION__);  return; }
     __asm {
+        push    ds
         // 1. setup the registers
         lds     si, src             ; DS:SI -> source bitmap
         les     di, dst             ; ES:DI -> destination bitamp
@@ -50,39 +89,41 @@ INVERT: lodsw                       ; grab next word of the bmp data
         not     ax                  ; invert
         stosw                       ; store inverted word
         loop    INVERT
-END:
+END:    pop     ds
     }
 }
 
 void cga_hi_bmp_rotate_right(char* src, char* dst, uint16_t w, uint16_t h) {
-    if(!src || !dst) { errno = EINVAL; perror(__FUNCTION__);  return; }
+    if(!src || !dst) { errno = EINVAL; perror(__FUNCTION__); return; }
     __asm {
         // 1. setup the registers
-        lds     si, src             ; DS:SI -> source bitmap
-        les     di, dst             ; ES:DI -> destination bitamp
+        push    ds                  ; protect DS
+        cld                         ; lodsb/stosb go forwards
         mov     dx, h               ; DX = height
         mov     cx, w               ; CX = width
-        // 2. calculate byte width of the the bitmap
+        lds     si, src             ; DS:SI -> source bitmap
+        les     di, dst             ; ES:DI -> destination bitmap
+        // 2. calculate byte width of the bitmap
         shr     cx, 1               ; div 8 to get byte width
         shr     cx, 1               ; hi res mode 8 pixels per byte
         shr     cx, 1               ; poor old single shift 8086/88
-        jcxz    END                 ; invalid width < 8
-        push    cx                  ; preserve byte width
+        mov     bx, cx              ; BX = byte width for every row
+        jcxz    DONE                ; invalid width < 8
+        test    dx, dx
+        jz      DONE                ; invalid height 0
         // 3.0 setup the carry flag with the last pixel of the row
-ROW:    pop     cx                  ; load byte width
-        mov     bx, cx              ; copy byte width into BX
-        dec     bx                  ; zero index
-        mov     al, ds:[si + bx]    ; last byte
-        rcr     al, 1               ; get that last bit
+ROW:    mov     cx, bx              ; reload byte width
+        mov     al, [si + bx - 1]   ; last byte of row
+        rcr     al, 1               ; its LSB -> CF
         // 3.1 process a row
-        push    cx                  ; preserve counter
-COL:    lodsb                       ; grab the first byte of the row
-        rcr     al, 1               ; rotate CF->MSB and LSB->CF
+COL:    lodsb                       ; grab next byte of the row
+        rcr     al, 1               ; CF->MSB and LSB->CF
         stosb                       ; store rotated byte
         loop    COL
-
-
-END:
+        // 4. next row
+        dec     dx
+        jnz     ROW
+DONE:   pop     ds                  ; restore DS
     }
 }
 

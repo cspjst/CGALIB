@@ -19,13 +19,37 @@ typedef struct {
     char* data[CGA_BMP_HI_MAX_DATA_BLOCKS]; // 8    DW x 4
 } cga_hi_bmp_t;         // 40 bytes
 
-void cga_hi_bmp_init(cga_hi_bmp_t* bmp, uint16_t w, uint16_t h, uint16_t sz, uint16_t n);
+/**
+ * memory allocate a new bitmap with nblocks null data pointers
+ */
+cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t nblocks);
 
-cga_hi_bmp_t* cga_hi_bmp_new(uint16_t w, uint16_t h, uint16_t sz, uint16_t n);
-
-void cga_hi_bmp_free_data(cga_hi_bmp_t* bmp, int i);
-
+/**
+ * free up all of the memory used by a bitmap
+ */
 void cga_hi_bmp_free(cga_hi_bmp_t* bmp);
+
+/**
+ * memory allocate nblocks of data
+ * returns pointer to data array or NULL on error
+ */
+char** cga_hi_bmp_alloc_data(cga_hi_bmp_t* bmp, uint16_t nblocks);
+
+/**
+ * free up nblocks of data
+ */
+void cga_hi_bmp_free_data(cga_hi_bmp_t* bmp, uint16_t nblocks);
+
+/**
+ * memory allocate a block of data
+ * returns pointer to block or NULL on error
+ */
+char* cga_hi_bmp_alloc_block(cga_hi_bmp_t* bmp, uint16_t i);
+
+/**
+ * free up a block of data
+ */
+void cga_hi_bmp_free_block(cga_hi_bmp_t* bmp, uint16_t i);
 
 void cga_hi_bmp_invert(char* src, char* dst, uint16_t size);
 
