@@ -89,6 +89,7 @@ INVERT: lodsw                       ; grab next word of the bmp data
         not     ax                  ; invert
         stosw                       ; store inverted word
         loop    INVERT
+
 END:    pop     ds
     }
 }
@@ -123,6 +124,7 @@ COL:    lodsb                       ; grab next byte of the row
         // 4. next row
         dec     dx
         jnz     ROW
+
 DONE:   pop     ds                  ; restore DS
     }
 }

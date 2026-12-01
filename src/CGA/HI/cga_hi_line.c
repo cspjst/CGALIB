@@ -12,6 +12,7 @@ void cga_hi_hline(uint32_t p, uint16_t len, cga_hi_colour_t c) {
     // __watcall DX = y, AX = x, BX = len, CL = c
     __asm {
         .8086
+        push    ds
         cld                                                 ; clear direction flag
         // 0. len 0 draws nothing
         test    bx, bx                                      ; len == 0?
@@ -91,7 +92,8 @@ J0:     // 6.3.0 special case same byte (saves 48 clock cycles on 8086 line leng
         // 6.3.1 colour the combined lhs&rhs byte                                        Clock Cycles
         and     es:[di + bx], dl                            ; mask out target bits  - 16 + EA(8)
         or      es:[di + bx], al                            ; colour target bits    - 16 + EA(8)
-END:
+
+END:    pop ds
     }
 }
 
@@ -99,6 +101,7 @@ void cga_hi_vline(uint32_t p, uint16_t len, cga_hi_colour_t c) {
     // __watcall DX = y, AX = x, BX = len, CL = c
     __asm {
         .8086
+        push    ds
         cld                                                 ; lodsw / stosb count up
         // 0. len 0 draws nothing
         test    bx, bx
@@ -136,7 +139,8 @@ VL0:    lodsw                                               ; AX = row offset, S
         or      al, dl                                      ; 'colour' it
         stosb                                               ; write
         loop    VL0
-END:
+
+END:    pop     ds
     }
 }
 
@@ -158,13 +162,12 @@ END:
  * Register use in the diagonal loops:
  *   ES:DI = VRAM byte    DL = pixel bit (colour) or ~bit (black)
  *   SI = error term D    BX = 2 * minor delta    BP = 2 * major delta    CX = pixels left
- *
- * @note    Leaves DS = segment of CGA_ROW_OFFSETS on the hline / vline paths (DS is scratch under Watcom).
  */
 void cga_hi_bresenham_line(uint32_t p1, uint32_t p2, cga_hi_colour_t c) {
     // __watcall DX:AX = p1 (y0:x0), CX:BX = p2 (y1:x1), c on the stack
     __asm {
         .8086
+        push    ds
         cld                                                 ; stosb / stosw / lodsw count up
         mov     si, CGA_VIDEO_RAM_SEGMENT
         mov     es, si                                      ; ES = VRAM for every path
@@ -505,6 +508,7 @@ HJ0:    and     dl, dh                                      ; special case same 
         jmp     HVDONE
 
 DONE:   pop     bp                                          ; diagonal paths pushed BP
-HVDONE:
+
+HVDONE: pop     ds
     }
 }

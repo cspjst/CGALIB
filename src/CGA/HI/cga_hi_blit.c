@@ -9,6 +9,7 @@
 void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h) {
     // __watcall DX:AX bmps BX x CX y
     __asm {
+        push    ds
         // 1. setup ES as the VRAM segment
         mov     di, CGA_VIDEO_RAM_SEGMENT   ; load the VRAM segment address
         mov     es, di                      ; transer segment into ES
@@ -85,5 +86,6 @@ OBANK1: mov     cx, ax                      ; CX word-width
         jmp     OBANK0                      ; loop rows remaining
 
 END:    pop     bp                          ; restore BP for watcall cleanup
+        pop     ds
     }
 }
