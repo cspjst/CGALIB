@@ -1,9 +1,9 @@
 # OWC build output
 *.obj
 *.o
-*.lib
-*.exe
-*.com
+# *.lib
+# *.exe
+# *.com
 *.map
 *.sym
 *.err

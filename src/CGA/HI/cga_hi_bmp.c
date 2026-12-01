@@ -140,7 +140,7 @@ uint32_t cga_hi_bmp_load_raw(const char* file_path, cga_hi_bmp_t* bmp) {
         size += bmp->size;
     }
 
-     if(fclose(f) == EOF) goto error;
+     if(fclose(f) == EOF) goto close;
      return size;
  release:
     cga_hi_bmp_free_data(bmp, i);
