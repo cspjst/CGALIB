@@ -113,11 +113,12 @@ char* cga_hi_bmp_rotate_right(char* src, char* dst, uint16_t w, uint16_t h) {
         lds     si, src             ; DS:SI -> source bitmap
         les     di, dst             ; ES:DI -> destination bitmap
         // 2. calculate byte width of the bitmap
+        add     cx, 7               ; fix: round up, matches bitmap row stride
         shr     cx, 1               ; div 8 to get byte width
         shr     cx, 1               ; hi res mode 8 pixels per byte
         shr     cx, 1               ; poor old single shift 8086/88
         mov     bx, cx              ; BX = byte width for every row
-        jcxz    DONE                ; invalid width < 8
+        jcxz    DONE                ; invalid width 0
         test    dx, dx
         jz      DONE                ; invalid height 0
         // 3.0 setup the carry flag with the last pixel of the row

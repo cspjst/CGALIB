@@ -3,7 +3,12 @@
 
 #include "cga_hi_bmp.h"
 
-void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
+/**
+ * paste a bitmap to CGA mode 6 VRAM at pixel x,y using the pre-rotated
+ * block for x mod 8, handles the odd/even bank interleave per row
+ * no clipping, caller ensures bitmap lies within 640 x 200
+ */
+void cga_hi_blit_paste(char* const* bmps, uint32_t p, uint16_t w, uint16_t h);
 
 void cga_hi_blit_grab(char* grab, uint16_t x, uint16_t y, uint16_t w, uint16_t h);
 
