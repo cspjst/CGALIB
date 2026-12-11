@@ -66,34 +66,34 @@ extrn   CGA_ROW_OFFSETS:word
         shr     ax, 1                   ; AX word width, CF = odd byte
         jnc     WEVEN
         ; 7.1 odd byte width
-        WODD:   test    di, CGA_BANK_BIT
+WODD:   test    di, CGA_BANK_BIT
         jnz     OBANK1
-        OBANK0: mov     cx, ax
+OBANK0: mov     cx, ax
         movsb
         rep     movsw
         dec     dx
         jz      DONE
-        OB1:    add     di, RUN_PATCH           ; patched: bank 1 stride - byte width
-        OBANK1: mov     cx, ax
+OB1:    add     di, RUN_PATCH           ; patched: bank 1 stride - byte width
+OBANK1: mov     cx, ax
         movsb
         rep     movsw
         dec     dx
         jz      DONE
-        OB0:    sub     di, RUN_PATCH           ; patched: bank 0 next + byte width
+OB0:    sub     di, RUN_PATCH           ; patched: bank 0 next + byte width
         jmp     OBANK0
         ; 7.2 even byte width
-        WEVEN:  test    di, CGA_BANK_BIT
+WEVEN:  test    di, CGA_BANK_BIT
         jnz     EBANK1
-        EBANK0: mov     cx, ax
+EBANK0: mov     cx, ax
         rep     movsw
         dec     dx
         jz      DONE
-        EB1:    add     di, RUN_PATCH
-        EBANK1: mov     cx, ax
+EB1:    add     di, RUN_PATCH
+EBANK1: mov     cx, ax
         rep     movsw
         dec     dx
         jz      DONE
-        EB0:    sub     di, RUN_PATCH
+EB0:    sub     di, RUN_PATCH
         jmp     EBANK0
 
         DONE:   pop     ds
