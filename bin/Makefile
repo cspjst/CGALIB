@@ -107,19 +107,6 @@ depend:
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 
 #=============================================================================
-# Target rules for targets named CGALIB
-
-# Build rule for target.
-CGALIB: .SYMBOLIC
-CGALIB: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 -h CGALIB
-
-# fast build rule for target.
-CGALIB/fast: .SYMBOLIC
-CGALIB/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/build
-
-#=============================================================================
 # Target rules for targets named TEST
 
 # Build rule for target.
@@ -474,7 +461,6 @@ CGA/cga_row_offsets.obj: CGA/cga_row_offsets.c.obj
 # target to build an object file
 CGA/cga_row_offsets.c.obj: .SYMBOLIC
 CGA/cga_row_offsets.c.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_row_offsets.c.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_row_offsets.c.obj
 
 CGA/cga_row_offsets.i: .SYMBOLIC
@@ -483,7 +469,6 @@ CGA/cga_row_offsets.i: CGA/cga_row_offsets.c.i
 # target to preprocess a source file
 CGA/cga_row_offsets.c.i: .SYMBOLIC
 CGA/cga_row_offsets.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_row_offsets.c.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_row_offsets.c.i
 
 CGA/cga_row_offsets.s: .SYMBOLIC
@@ -492,7 +477,6 @@ CGA/cga_row_offsets.s: CGA/cga_row_offsets.c.s
 # target to generate assembly for a file
 CGA/cga_row_offsets.c.s: .SYMBOLIC
 CGA/cga_row_offsets.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_row_offsets.c.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_row_offsets.c.s
 
 CGA/cga_version.obj: .SYMBOLIC
@@ -501,7 +485,6 @@ CGA/cga_version.obj: CGA/cga_version.c.obj
 # target to build an object file
 CGA/cga_version.c.obj: .SYMBOLIC
 CGA/cga_version.c.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_version.c.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_version.c.obj
 
 CGA/cga_version.i: .SYMBOLIC
@@ -510,7 +493,6 @@ CGA/cga_version.i: CGA/cga_version.c.i
 # target to preprocess a source file
 CGA/cga_version.c.i: .SYMBOLIC
 CGA/cga_version.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_version.c.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_version.c.i
 
 CGA/cga_version.s: .SYMBOLIC
@@ -519,7 +501,6 @@ CGA/cga_version.s: CGA/cga_version.c.s
 # target to generate assembly for a file
 CGA/cga_version.c.s: .SYMBOLIC
 CGA/cga_version.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_version.c.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_version.c.s
 
 CGA/cga_vram.obj: .SYMBOLIC
@@ -528,7 +509,6 @@ CGA/cga_vram.obj: CGA/cga_vram.c.obj
 # target to build an object file
 CGA/cga_vram.c.obj: .SYMBOLIC
 CGA/cga_vram.c.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_vram.c.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_vram.c.obj
 
 CGA/cga_vram.i: .SYMBOLIC
@@ -537,7 +517,6 @@ CGA/cga_vram.i: CGA/cga_vram.c.i
 # target to preprocess a source file
 CGA/cga_vram.c.i: .SYMBOLIC
 CGA/cga_vram.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_vram.c.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_vram.c.i
 
 CGA/cga_vram.s: .SYMBOLIC
@@ -546,7 +525,6 @@ CGA/cga_vram.s: CGA/cga_vram.c.s
 # target to generate assembly for a file
 CGA/cga_vram.c.s: .SYMBOLIC
 CGA/cga_vram.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/CGALIB.dir/build.make -h CMakeFiles/CGALIB.dir/CGA/cga_vram.c.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/cga_vram.c.s
 
 TEST/test_cga.obj: .SYMBOLIC
@@ -726,7 +704,6 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
-	@echo "... CGALIB"
 	@echo "... TEST"
 	@echo "... BENCH/bench_cga.obj"
 	@echo "... BENCH/bench_cga.i"

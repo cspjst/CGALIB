@@ -13,5 +13,7 @@
  * Both use 80-byte rows with even rows at 0000h, odd rows at 2000h.
  */
 extern const unsigned short CGA_ROW_OFFSETS[CGA_ROWS_PER_SCREEN];
+// "*" = export undecorated (no Watcom underscore) so .asm can extrn CGA_ROW_OFFSETS by its plain name
+#pragma aux CGA_ROW_OFFSETS "*";
 
 #endif

@@ -45,6 +45,32 @@ file(GLOB TEST_SOURCES
     BENCH/*.c
 )
 
+# Assembly sources: ../asm/*.asm -> WASM -> .obj, linked as external objects
+# WASM does not see add_compile_options: keep -0 -ml in step with the C flags
+find_program(WASM wasm REQUIRED)
+file(GLOB ASM_SOURCES
+    CONFIGURE_DEPENDS
+    CGA/*.asm
+    CGA/HI/*.asm
+    #CGA/MED/*.asm
+)
+set(ASM_OBJECTS)
+foreach(src ${ASM_SOURCES})
+    get_filename_component(name ${src} NAME_WE)
+    set(obj ${CMAKE_CURRENT_BINARY_DIR}/${name}.obj)
+    add_custom_command(
+        OUTPUT  ${obj}
+        COMMAND ${WASM} -zq -0 -ml -d1 -fo=${obj} ${src}
+        DEPENDS ${src}
+        COMMENT "WASM ${name}.asm"
+    )
+    list(APPEND ASM_OBJECTS ${obj})
+endforeach()
+set_source_files_properties(${ASM_OBJECTS} PROPERTIES
+    EXTERNAL_OBJECT TRUE
+    GENERATED TRUE
+)
+
 # Versioning
 configure_file(
     ${CMAKE_CURRENT_SOURCE_DIR}/../README.md.in
@@ -58,16 +84,16 @@ configure_file(
 )
 
 # Build mode options
-set(MAKE_LIB ON)  # Comment out to build TEST.exe only
+# set(MAKE_LIB ON)  # Comment out to build TEST.exe only
 
 if(MAKE_LIB)
-    # CGA.LIB from library code; TEST.exe gets CGA code only via the lib
-    add_library(CGALIB STATIC ${CGA_SOURCES})
+    # CGA.LIB from library code (C + asm)
+    add_library(CGALIB STATIC ${CGA_SOURCES} ${ASM_OBJECTS})
     set_target_properties(CGALIB PROPERTIES OUTPUT_NAME CGA)
     add_executable(TEST ${TEST_SOURCES})
     target_link_libraries(TEST PRIVATE CGALIB ${ENV_LIB} ${BIOS_LIB})
 else()
     # Everything compiled straight into TEST.exe
-    add_executable(TEST ${TEST_SOURCES} ${CGA_SOURCES})
+    add_executable(TEST ${TEST_SOURCES} ${CGA_SOURCES} ${ASM_OBJECTS})
     target_link_libraries(TEST PRIVATE ${ENV_LIB} ${BIOS_LIB})
 endif()
