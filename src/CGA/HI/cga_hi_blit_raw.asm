@@ -1,4 +1,4 @@
-; cga_hi_sprite_paste
+; cga_hi_blit_paste
 ; paste a bitmap to CGA mode 6 VRAM at pixel x,y using the pre-rotated
 ; block for x mod 8, handles the odd/even bank interleave per row
 ; no clipping, caller ensures bitmap lies within 640 x 200
@@ -15,8 +15,8 @@ include cga_hi_defs.inc
 extrn   CGA_ROW_OFFSETS:word
 
 .code
-    public  cga_hi_sprite_paste_raw
-    cga_hi_sprite_paste_raw PROC
+    public  cga_hi_blit_paste_raw
+    cga_hi_blit_paste_raw PROC
         push    ds
         cld
         ; 0. byte width, then patch strides into the loops
@@ -98,6 +98,6 @@ EB0:    sub     di, RUN_PATCH
 
         DONE:   pop     ds
         ret
-    cga_hi_sprite_paste_raw ENDP
+    cga_hi_blit_paste_raw ENDP
 
 end
