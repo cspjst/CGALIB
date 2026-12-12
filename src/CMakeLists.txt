@@ -33,6 +33,8 @@ set(BIOS_LIB ${CMAKE_CURRENT_SOURCE_DIR}/lib/BIOS.lib)
 file(GLOB CGA_SOURCES
     CONFIGURE_DEPENDS
     CGA/*.c
+    CGA/MED/*.c
+    CGA/HI/*.c
 )
 # Test harness
 file(GLOB TEST_SOURCES
