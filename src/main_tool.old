@@ -1,0 +1,87 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <dos.h>
+
+#include "include/BIOS/bios_clock_services.h"
+#include "include/BIOS/bios_clock_constants.h"
+
+#include "CGA/HI/cga_hi_bmp.h"
+#include "CGA/HI/cga_hi_bmp_pbm.h"
+
+#define MINARGS 2
+#define NBLOCKS CGA_BMP_HI_MAX_DATA_BLOCKS
+#define CG8_EXT ".CG8"
+#define USAGE "usage: pbm2cg8 <file.pbm> [file2.pbm ...]\n" \
+              "       pbm2cg8 *.pbm\n"
+
+int do_convert(const char* in_file, const char* out_file) {
+    bios_ticks_since_midnight_t t1, t2;
+    bios_read_system_clock(&t1);
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_pbm_P4(in_file, NBLOCKS);
+    if(!bmp) return 1;
+    if(!cga_hi_bmp_invert(bmp->data[0], bmp->data[0], bmp->size)) goto release;   // PBM 1 = black, CGA 1 = white
+    if(!cga_hi_bmp_rotate_right_all(bmp)) goto release;                           // blocks 1..7 from block 0
+    if(!cga_hi_bmp_save_raw(out_file, bmp)) goto release;
+    bios_read_system_clock(&t2);
+    printf("%s -> %s %u x %u x %u blocks, conversion time = %fsec\n",
+           in_file, out_file, bmp->width, bmp->height, bmp->nblocks,
+           (double)(t2 - t1) / BIOS_TICKS_PER_SECOND);
+    cga_hi_bmp_free(bmp);
+    return 0;
+
+release:
+    cga_hi_bmp_free(bmp);
+    return 1;
+}
+
+int do_wildcard(const char* arg) {
+    struct find_t dta;
+    char path[_MAX_PATH];
+    char pbmfile[_MAX_PATH];
+    char cg8file[_MAX_PATH];
+    int err = 0;
+
+    if(_dos_findfirst(arg, _A_NORMAL, &dta) != 0) {
+        fprintf(stderr, "file \"%s\" not found\n", arg);
+        return 1;
+    }
+    strcpy(path, arg);                  // keep any preceding drive and path
+    char* p = strrchr(path, '\\');
+    if(!p) p = strrchr(path, ':');
+    if(p) *++p = '\0';
+    else path[0] = '\0';
+    do {
+        if(strlen(path) + strlen(dta.name) + sizeof(CG8_EXT) > _MAX_PATH) {
+            fprintf(stderr, "path \"%s%s\" too long\n", path, dta.name);
+            err = 1;
+            continue;
+        }
+        strcpy(pbmfile, path);
+        strcat(pbmfile, dta.name);
+        strcpy(cg8file, pbmfile);
+        char* ext = strrchr(cg8file + strlen(path), '.');
+        if(ext) *ext = '\0';            // no extension: append one
+        strcat(cg8file, CG8_EXT);
+        if(do_convert(pbmfile, cg8file)) err = 1;
+    } while(_dos_findnext(&dta) == 0);
+    _dos_findclose(&dta);
+    return err;
+}
+
+int main(int argc, char* argv[]) {
+    int err = 0;
+    if(argc < MINARGS) {
+        fprintf(stderr, USAGE);
+        return 1;
+    }
+    for(int i = 1; i < argc; ++i) {
+        if(strlen(argv[i]) >= _MAX_PATH) {
+            fprintf(stderr, "argv[%i] > _MAX_PATH\n", i);
+            err = 1;
+            continue;
+        }
+        if(do_wildcard(argv[i])) err = 1;
+    }
+    return err;
+}

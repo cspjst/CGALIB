@@ -14,14 +14,10 @@
 
 void test_hi_blit_paste() {
     cga_point_t p;
-    char file[] = "../img/cardpack.pbm";
-    cga_hi_bmp_t* bmp = cga_hi_bmp_load_pbm_P4(file, 8);
+    char file[] = "..\\img\\cardpack.cg8";
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
     if(!bmp) return;
-    printf("file %s read %u bytes\n", file, bmp->size);
-    if(!cga_hi_bmp_invert(bmp->data[0], bmp->data[0], bmp->size)) goto release;
-    printf("file %s inverted\n", file);
-    if(!cga_hi_bmp_rotate_right_all(bmp)) goto release;
-    printf("file %s rotated x %u\n", file, bmp->nblocks);
+    printf("file %s read %u x %u bytes\n", file, bmp->nblocks, bmp->size);
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
@@ -34,7 +30,6 @@ void test_hi_blit_paste() {
     }
     getchar();
     env_set_video_mode(old);
-release:
     cga_hi_bmp_free(bmp);
 }
 
