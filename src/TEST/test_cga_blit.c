@@ -9,7 +9,7 @@
 #include "../CGA/HI/cga_hi_bmp.h"
 #include "../CGA/HI/cga_hi_bmp_pbm.h"
 #include "../CGA/HI/cga_hi_blit.h"
-#include "../CGA/HI/cga_hi_cls.h"
+//#include "../CGA/HI/cga_hi_cls.h"
 #include "../CGA/cga_sync.h"
 
 void test_hi_blit_paste() {
