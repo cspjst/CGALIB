@@ -25,7 +25,7 @@ void test_hi_blit_paste() {
         p.x = 272 + i * 9;              // byte step + i pixel offset, so x & 7 == i
         p.y = 4 + i * 4;                // 4 + 28 + 160 = 192, fits in 200 lines
         cga_sync();
-        cga_hi_blit_paste(bmp->data, p.u, bmp->width, 160);
+        cga_hi_blit_paste((const char**)bmp->data, p.u, bmp->width, 160);
         getchar();
     }
     getchar();

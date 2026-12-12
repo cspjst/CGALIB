@@ -3,7 +3,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <errno.h>
-#include <stdlib.h>
 
 #define PBM_MAGIC_P4    0x3450u
 #define PBM_LINE_SIZE   80
@@ -37,4 +36,30 @@ error:
     fprintf(stderr, "file \"%s\" caused error in function:\n", file_path);
     perror(__FUNCTION__);
     return NULL;
+}
+
+uint32_t cga_hi_bmp_save_pbm_P4(const char* file_path, const cga_hi_bmp_t* bmp) {
+    FILE* f;
+    int n;
+    int err;
+
+    if(!file_path || !bmp || !bmp->data[0]) { errno = EINVAL; goto error; }
+    f = fopen(file_path, "wb");
+    if(!f) goto error;
+    n = fprintf(f, "P4\n%u %u\n", bmp->width, bmp->height);
+    if(n < 0) goto corrupt;
+    if(!fwrite(bmp->data[0], bmp->size, 1, f)) goto corrupt;
+    if(fclose(f) == EOF) { err = EIO; goto discard; }
+    return (uint32_t)n + bmp->size;
+
+corrupt:
+    err = EIO;
+    fclose(f);
+discard:
+    remove(file_path);
+    fprintf(stderr, "write failed, %s removed\n", file_path);
+    errno = err;
+error:
+    perror(__FUNCTION__);
+    return 0;
 }

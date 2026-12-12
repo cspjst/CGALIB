@@ -21,4 +21,16 @@
  */
 cga_hi_bmp_t* cga_hi_bmp_load_pbm_P4(const char* file_path, uint16_t nblocks);
 
+/**
+ * save data block 0 of a bitmap as a PBM (P4) file in the strict header form
+ * read by cga_hi_bmp_load_pbm_P4, with no comment lines:
+ *   P4\n
+ *   <width> <height>\n
+ *   <binary raster data>
+ * The data is written as is, so invert it first to keep PBM's 1 = black.
+ * On a failed write the partial file is removed.
+ * returns bytes written or 0
+ */
+uint32_t cga_hi_bmp_save_pbm_P4(const char* file_path, const cga_hi_bmp_t* bmp);
+
 #endif
