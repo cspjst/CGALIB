@@ -16,13 +16,6 @@
 #include <stdint.h>
 
 /**
- * copy the full 640 x 200 screen from VRAM into buf
- * buf gets a row-order raster, 80 bytes x 200 rows (16,000 bytes), e.g. the
- * data of a cga_hi_bmp_t; the bank interleave is undone here
- */
-void cga_hi_screen_copy(char* buf);
-
-/**
  * paste a full-screen 640 x 200 image from buf to VRAM, the mirror of
  * cga_hi_screen_copy: buf is the same row-order raster, 80 bytes x 200 rows
  * (16,000 bytes); the bank interleave is done here
@@ -30,16 +23,32 @@ void cga_hi_screen_copy(char* buf);
 void cga_hi_screen_paste(const char* buf);
 
 /**
- * copy the byte-aligned area at x,y from VRAM into buf
- * p packs the position: y in the high word, x in the low word
+ * copy the full 640 x 200 screen from VRAM into buf
+ * buf gets a row-order raster, 80 bytes x 200 rows (16,000 bytes), e.g. the
+ * data of a cga_hi_bmp_t; the bank interleave is undone here
  */
-//void cga_hi_block_copy(char* buf, uint32_t p, uint16_t w, uint16_t h);
+void cga_hi_screen_copy(char* buf);
 
 /**
  * paste buf to the byte-aligned area at x,y in VRAM, the mirror of cga_hi_block_copy
  * p packs the position: y in the high word, x in the low word
  */
-//void cga_hi_block_paste(const char* buf, uint32_t p, uint16_t w, uint16_t h);
+void cga_hi_block_paste(const char* buf, uint32_t p, uint16_t w, uint16_t h);
+
+/**
+ * unchecked asm entry for cga_hi_block_paste
+ * caller guarantees buf != NULL, w > 0, h > 0, no clipping
+ */
+void cga_hi_block_paste_raw(const char* buf, uint32_t p, uint16_t w, uint16_t h);
+// "*" undecorated name for .asm; args in regs: buf DX:AX, p CX:BX (CX = y, BX = x); w, h on the stack, routine pops
+// modify: registers the asm clobbers, so the caller won't rely on them surviving (BP preserved by callee)
+#pragma aux cga_hi_block_paste_raw "*" parm routine [dx ax] [cx bx] modify [ax bx cx dx si di ds es];
+
+/**
+ * copy the byte-aligned area at x,y from VRAM into buf
+ * p packs the position: y in the high word, x in the low word
+ */
+//void cga_hi_block_copy(char* buf, uint32_t p, uint16_t w, uint16_t h);
 
 /**
  * opaque paste of the preshifted bitmap for x mod 8 at pixel x,y

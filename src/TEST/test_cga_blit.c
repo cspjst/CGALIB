@@ -95,8 +95,31 @@ void test_hi_screen_copy() {
     cga_hi_bmp_free(bmp);
 }
 
+void test_hi_block_paste() {
+    cga_point_t p;
+    char file[] = "..\\img\\cardpack.cg8";
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // block 0 is the unshifted, inverted strip
+    if(!bmp) return;
+    printf("file %s read %u x %u bytes\n", file, bmp->nblocks, bmp->size);
+    printf("x steps by 1, y by 1: expect a step right only when x & 7 == 0\n");
+    printf("switch mode press <ENTER>\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    for(uint16_t i = 0; i < 20; ++i) {
+        p.x = 275 + i;                  // 275..294: starts mid-byte, crosses 280, 288
+        p.y = 4 + i;                    // 4..23: 20 steps + final ENTER stay under 25 echoed lines, no scroll
+        cga_sync();
+        cga_hi_block_paste(bmp->data[0], p.u, bmp->width, 160);   // card 0, opaque, trail left behind
+        getchar();
+    }
+    getchar();
+    env_set_video_mode(old);
+    cga_hi_bmp_free(bmp);
+}
+
 void test_blit() {
     //test_hi_blit_paste();
     //test_hi_screen_paste();
-    test_hi_screen_copy();
+    //test_hi_screen_copy();
+    test_hi_block_paste();
 }
