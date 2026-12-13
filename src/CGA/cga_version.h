@@ -14,6 +14,7 @@
 #define CGA_VERSION_STRING "0.1.9"
 
 #define CGA_MIN_BIOS_VERSION 0x0009
+#define CGA_MIN_ENV_VERSION  0x0000
 
 /**
 * @brief   Version of CGA.LIB as built.
