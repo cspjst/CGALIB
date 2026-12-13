@@ -56,15 +56,9 @@ void test_hi_screen_paste() {
     cga_hi_bmp_free(bmp);
 }
 
-void test_hi_screen_copy() {
+// border, diagonals, a fan of lines and a row of points over both banks
+static void draw_hi_pattern() {
     cga_point_t p1, p2;
-    cga_hi_bmp_t* bmp = cga_hi_bmp_new(640, 200, 1);
-    if(!bmp) return;
-    if(!cga_hi_bmp_alloc_data(bmp, 1)) { cga_hi_bmp_free(bmp); return; }
-    printf("switch mode press <ENTER>\n");
-    getchar();
-    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
-    // 1. draw: border, diagonals, a fan of lines and a row of points
     p1.x = 0;   p1.y = 0;   cga_hi_hline(p1.u, 640, CGA_HI_COLOUR);
     p1.x = 0;   p1.y = 199; cga_hi_hline(p1.u, 640, CGA_HI_COLOUR);
     p1.x = 0;   p1.y = 0;   cga_hi_vline(p1.u, 200, CGA_HI_COLOUR);
@@ -80,6 +74,17 @@ void test_hi_screen_copy() {
         p1.x = i; p1.y = 180 + (i & 7);     // odd and even rows, every bit position
         cga_hi_plot(p1.u, CGA_HI_COLOUR);
     }
+}
+
+void test_hi_screen_copy() {
+    cga_hi_bmp_t* bmp = cga_hi_bmp_new(640, 200, 1);
+    if(!bmp) return;
+    if(!cga_hi_bmp_alloc_data(bmp, 1)) { cga_hi_bmp_free(bmp); return; }
+    printf("switch mode press <ENTER>\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    // 1. draw the test pattern
+    draw_hi_pattern();
     getchar();
     // 2. copy VRAM into the bitmap, negate it, clear the screen
     cga_sync();
@@ -117,9 +122,43 @@ void test_hi_block_paste() {
     cga_hi_bmp_free(bmp);
 }
 
+void test_hi_block_copy() {
+    cga_point_t p;
+    // 200 x 97 pixels: 25 bytes wide (odd, movsb + rep movsw), odd height
+    cga_hi_bmp_t* bmp = cga_hi_bmp_new(200, 97, 1);
+    if(!bmp) return;
+    if(!cga_hi_bmp_alloc_data(bmp, 1)) { cga_hi_bmp_free(bmp); return; }
+    printf("block %u x %u, %u bytes\n", bmp->width, bmp->height, bmp->size);
+    printf("expect: pattern, then a negative block in place, then the negative alone at 8,8\n");
+    printf("switch mode press <ENTER>\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    // 1. draw the test pattern
+    draw_hi_pattern();
+    getchar();
+    // 2. copy the block at 163,51 (byte 20 = x 160, odd row so bank 1 first), negate it,
+    //    paste it back: the lines must run on unbroken into the negative area
+    p.x = 163; p.y = 51;
+    cga_sync();
+    cga_hi_block_copy(bmp->data[0], p.u, bmp->width, bmp->height);
+    cga_hi_bmp_invert(bmp->data[0], bmp->data[0], bmp->size);
+    cga_hi_block_paste(bmp->data[0], p.u, bmp->width, bmp->height);
+    getchar();
+    // 3. clear and paste the negative alone at 8,8 (even row so bank 0 first)
+    cga_hi_cls();
+    p.x = 8; p.y = 8;
+    cga_sync();
+    cga_hi_block_paste(bmp->data[0], p.u, bmp->width, bmp->height);
+    getchar();
+    env_set_video_mode(old);
+    cga_hi_bmp_free(bmp);
+}
+
 void test_blit() {
     //test_hi_screen_paste();
     //test_hi_screen_copy();
     //test_hi_block_paste();
-    test_hi_blit_paste();
+
+    //test_hi_blit_paste();
+    test_hi_block_copy();
 }

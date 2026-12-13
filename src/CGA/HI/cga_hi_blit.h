@@ -45,10 +45,20 @@ void cga_hi_block_paste_raw(const char* buf, uint32_t p, uint16_t w, uint16_t h)
 #pragma aux cga_hi_block_paste_raw "*" parm routine [dx ax] [cx bx] modify [ax bx cx dx si di ds es];
 
 /**
- * copy the byte-aligned area at x,y from VRAM into buf
+ * copy the byte-aligned area at x,y from VRAM into buf, the mirror of cga_hi_block_paste
  * p packs the position: y in the high word, x in the low word
+ * does nothing if buf is NULL or w or h is 0
  */
-//void cga_hi_block_copy(char* buf, uint32_t p, uint16_t w, uint16_t h);
+void cga_hi_block_copy(char* buf, uint32_t p, uint16_t w, uint16_t h);
+
+/**
+ * unchecked asm entry for cga_hi_block_copy
+ * caller guarantees buf != NULL, w > 0, h > 0, no clipping
+ */
+void cga_hi_block_copy_raw(char* buf, uint32_t p, uint16_t w, uint16_t h);
+// "*" undecorated name for .asm; args in regs: buf DX:AX, p CX:BX (CX = y, BX = x); w, h on the stack, routine pops
+// modify: registers the asm clobbers, so the caller won't rely on them surviving (BP preserved by callee)
+#pragma aux cga_hi_block_copy_raw "*" parm routine [dx ax] [cx bx] modify [ax bx cx dx si di ds es];
 
 /**
  * opaque paste of the preshifted bitmap for x mod 8 at pixel x,y
