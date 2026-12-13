@@ -23,9 +23,9 @@ void test_hi_blit_paste() {
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
-    for(uint16_t i = 0; i < 8; ++i) {
-        p.x = 272 + i * 9;              // byte step + i pixel offset, so x & 7 == i
-        p.y = 4 + i * 4;                // 4 + 28 + 160 = 192, fits in 200 lines
+    for(uint16_t i = 0; i < 20; ++i) {
+        p.x = 275 + i;                  // 275..294: 1 pixel per step, every x mod 8, crosses 280, 288
+        p.y = 4 + i;                    // 4..23: 20 steps + final ENTER stay under 25 echoed lines, no scroll
         cga_sync();
         cga_hi_blit_paste((const char**)bmp->data, p.u, bmp->width, 160);
         getchar();
