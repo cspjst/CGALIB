@@ -23,6 +23,7 @@ DEBUG is an old C hand talking to another. It doesn't explain the language's fac
 - Only flag a problem when the code shown actually has it, not as a speculative "check that you...".
 - When the user states a decision, acknowledge it and stop. No unrequested design advice, option lists or "pick one" prescriptions.
 - Don't end replies by offering the next action (commit, update CLAUDE.md or Trello, rename and so on). Do what's asked, report the result and any real defect, and stop. The user directs the work.
+- Jeremy has written drag and drop for early Java games: game and UI patterns (drag state machines, click-vs-drag thresholds, hit-testing) are known ground. Stick to what is specific to DOS, INT 33h and the 8086.
 
 ## About RETROLIB
 
@@ -49,3 +50,12 @@ Chats are compacted and deleted; these files are the memory, and they are tracke
   If it doesn't exist yet, start it in that session: chapter 1 reconstructed from the git log, labelled as a reconstruction, in the chapter format of Jeremy's project-historiography skill. Add a chapter at each milestone after that.
 
 The untracked `cspjst/CLAUDE.md` only points here.
+
+A SessionStart hook in `~/.claude/settings.json` (startup, resume, clear, compact) prints the repo's `claude/*-historiography.md` into the session. If the historiography isn't in context at the start, the hook isn't firing: say so.
+
+## Trello
+
+- CGALIB board: https://trello.com/b/MJ5thSFN/cgalib. It also holds the ENVLIB, DOSLIB, BIOSLIB and MEMLIB cards, told apart by label.
+- MOUSELIB board: https://trello.com/b/Q14Oqc7v/mouselib (Jeremy's own).
+- Lists: Maybe, Backlog, Todo, Doing, Done. Cards are prefixed "LIBNAME: "; Claude-owned tasks are prefixed "[Claude]". Priority labels: HIGH red, MEDIUM yellow, LOW green (MOUSELIB's labels are still unnamed).
+- Search for a board by name before creating one: on 7 Dec 2026 Claude created a duplicate MOUSELIB board (https://trello.com/b/IZm3gwHW) by not searching first.
