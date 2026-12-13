@@ -6,7 +6,9 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 
 The next session is in CGALIB, to implement cga_hi_blit_draw (AND mask, then OR image), the last Todo card. Board: https://trello.com/b/MJ5thSFN/cgalib. The parent blitter card ("HI RES preshifted bitmap blitter") is in Done: card art, rotate-right (standing in for shift right), preshift and masks are complete, and medium res (in its description) comes later. Each function in cga_hi_blit.h has its own card, labelled CGALIB and HIGH. Done: cga_hi_screen_paste, cga_hi_screen_copy, cga_hi_block_paste, cga_hi_block_copy, cga_hi_blit_paste (reworked 13 Dec), and "change default colour in hi mode". The old checklist items sit in a "Split out to own cards" checklist on the parent card, because the tools can't delete check items.
 
-**Repo state (CGALIB, main):** clean, committed up to a7dc8f9 (step comments in cga_hi_blit_paste_raw.asm renumbered to match the block files).
+**Repo state (CGALIB, main):** clean and pushed, up to 618584e.
+- a7dc8f9: step comments in cga_hi_blit_paste_raw.asm renumbered to match the block files.
+- Later on 13 Dec (repo housekeeping, no blitter change): the claude/ folder, AI policy and README note; the shared README description; 0d1f192 adds the CGA_MIN_ENV_VERSION check in cga_version.c (Claude's code, with reason and trailer; compiled and the check proven to fire, not yet through a real cmake build); 618584e adds the README Dependencies section.
 - 807a531: cga_hi_screen_copy and test_hi_screen_copy.
 - ebd43bb: cga_hi_block_paste (C wrapper) + cga_hi_block_paste_raw (asm) and test_hi_block_paste.
 - 4312ef2 / 85ebb15: blit_paste_raw reworked to stack args and block order; test_hi_blit_paste steps x by 1.
@@ -37,6 +39,8 @@ The next session is in CGALIB, to implement cga_hi_blit_draw (AND mask, then OR 
 **Tests (src/TEST/test_cga_blit.c, all pass in DOSBox):** test_hi_block_paste and test_hi_blit_paste (CARDPACK.CG8 card 0, x 275..294 and y 4..23 by 1: block jumps right only at x mod 8 == 0, blit moves 1 pixel per step; 20 steps because each getchar ENTER echoes a newline in mode 6 and more than 25 scroll the screen); test_hi_block_copy (pattern, copy 200 x 97 at 163,51, invert, paste back in place, then cls and paste at 8,8); draw_hi_pattern() is a shared static helper; test_hi_screen_paste (jokerneg.pbm, yellow foreground); test_hi_screen_copy (draw_hi_pattern: border, diagonals, a line fan and points over both banks; copies to a bitmap, inverts it, cls, pastes it back as a negative).
 
 **Board history:** asm cards 1/7–4/7, 6/7 and 7/7 are in Done (1/7, 3/7 and 4/7 superseded by the blit asm). 5/7, the VRAM compare harness, was abandoned as redundant and archived. The 86Box/XT bench in 6/7's and 7/7's "done when" wasn't run, and the README performance card is still open.
+
+**RETROLIB structure (decided 13 Dec 2026):** the six libraries stay lightweight and standalone: each keeps its own copy of the agreement, there is no central unit, and no synergy-style welfare. Jeremy: "welfare is a powerful part of "serious" projects but introduces friction to coding projects its my call and id rather make progress and police myself". A handover describing this way of working sits untracked in `~/synergy/handover/handover-2026-12-13-retrolib-to-welfare.md`; its two open questions (copies or pointers, welfare or not) are answered by that decision. Synergy, if wanted, runs in its own fresh Claude Code session in `~/synergy` ("Read synergy-wakeup-sop.md"), not from a RETROLIB session.
 
 **MOUSELIB:** MOUSELIB is at 0.2.0 with the polling set done, which is enough for drag and drop. Its history is in MOUSELIB/claude/mouselib-historiography.md.
 
