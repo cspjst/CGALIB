@@ -32,7 +32,10 @@ A collection of C99 libraries for general and game programming on 16-bit IBM PC,
 
 - Jeremy writes the library code and makes every decision, including what success means.
 - Claude (Anthropic's Claude, through Claude Code) reviews code, writes test harnesses, checks things by disassembly, and helps plan and discuss alternatives.
-- Claude writes or rewrites library code only when Jeremy asks. When Claude makes a commit, the message ends with a `Co-Authored-By: Claude` trailer.
+- Claude writes or rewrites library code only when Jeremy asks, and Jeremy says why: for example trite code (a mirror image of a routine he has written, such as a copy beside his paste) or boilerplate.
+- The commit that adds such code records it, whoever makes the commit: the message says what Claude wrote and gives Jeremy's reason, and ends with a `Co-Authored-By: Claude` trailer.
+- To see where Claude wrote code and why, run `git blame` on the lines and read the commit it names, or list every such commit with `git log --grep="Co-Authored-By: Claude"`.
+- These commit rules apply with effect from 13 Dec 2026. Earlier commits may contain code Claude wrote with no trailer or reason; what is known of them is under "Legacy" in the repo's `claude/<repo>-notes.md`.
 - Claude doesn't commit, push, merge or open a pull request unless asked.
 - Nothing about Jeremy or his machines goes to outside services.
 

@@ -39,3 +39,12 @@ The next session is in CGALIB, to implement cga_hi_blit_draw (AND mask, then OR 
 **Board history:** asm cards 1/7–4/7, 6/7 and 7/7 are in Done (1/7, 3/7 and 4/7 superseded by the blit asm). 5/7, the VRAM compare harness, was abandoned as redundant and archived. The 86Box/XT bench in 6/7's and 7/7's "done when" wasn't run, and the README performance card is still open.
 
 **MOUSELIB:** MOUSELIB is at 0.2.0 with the polling set done, which is enough for drag and drop. Its history is in MOUSELIB/claude/mouselib-historiography.md.
+
+## Legacy: Claude's code before 13 Dec 2026
+
+Before 13 Dec 2026, commits didn't have to say when Claude wrote library code, or why, so `git blame` can't show Claude's part in older lines. Known from the 13 Dec 2026 session and CLAUDE.md; earlier sessions weren't audited. All were committed by Jeremy with no trailer:
+- c8a4010: `cga_hi_bmp_save_pbm_P4`, written by Claude at Jeremy's request (first as a local copy in main.c, which led to the library-gaps rule).
+- ebd43bb: `cga_hi_block_paste_raw.asm`. Jeremy wrote the routine as inline asm; Claude moved it into its own .asm file and changed the entry (registers, then stack args) at his request.
+- 4312ef2: `cga_hi_blit_paste_raw` reworked by Claude at Jeremy's request: stack args for w and h, and the step order of block paste.
+- 2775398: `cga_hi_block_copy_raw.asm`, written by Claude as the mirror of Jeremy's block paste; its C wrapper and header entries.
+- a7dc8f9: comment renumbering in `cga_hi_blit_paste_raw.asm`.
