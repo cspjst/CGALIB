@@ -62,9 +62,9 @@ void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
  * caller guarantees bmps != NULL, w > 0, h > 0, no clipping
  */
 void cga_hi_blit_paste_raw(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
-// "*" undecorated name for .asm; args in regs: bmps DX:AX, p CX:BX (CX = y, BX = x), w DI, h SI
+// "*" undecorated name for .asm; args in regs: bmps DX:AX, p CX:BX (CX = y, BX = x); w, h on the stack, routine pops
 // modify: registers the asm clobbers, so the caller won't rely on them surviving (BP preserved by callee)
-#pragma aux cga_hi_blit_paste_raw "*" parm [dx ax] [cx bx] [di] [si] modify [ax bx cx dx si di ds es];
+#pragma aux cga_hi_blit_paste_raw "*" parm routine [dx ax] [cx bx] modify [ax bx cx dx si di ds es];
 
 /**
  * masked draw at pixel x,y: AND the preshifted mask for x mod 8 into VRAM,

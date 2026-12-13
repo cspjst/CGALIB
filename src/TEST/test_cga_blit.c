@@ -118,8 +118,8 @@ void test_hi_block_paste() {
 }
 
 void test_blit() {
-    //test_hi_blit_paste();
     //test_hi_screen_paste();
     //test_hi_screen_copy();
-    test_hi_block_paste();
+    //test_hi_block_paste();
+    test_hi_blit_paste();
 }
