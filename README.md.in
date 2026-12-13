@@ -17,6 +17,15 @@ Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones
 >
 > How I work with Claude, and what it may do here: [claude/claude-agreement.md](claude/claude-agreement.md)
 
+## Dependencies
+
+Vendored, so this repo builds on its own: headers in `src/include/<LIB>/`, libraries in `src/lib/<LIB>.lib`.
+
+| Library | Vendored as | Version | Minimum |
+|---|---|---|---|
+| [BIOSLIB](https://github.com/cspjst/BIOSLIB) | `BIOS` | 0.9.1 | 0.9 (`CGA_MIN_BIOS_VERSION`) |
+| [ENVLIB](https://github.com/cspjst/ENVLIB) | `ENV` | 0.0.2 | 0.0 (`CGA_MIN_ENV_VERSION`) |
+
 ## Gallery
 
 | | | |
