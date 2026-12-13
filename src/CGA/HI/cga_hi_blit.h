@@ -20,7 +20,7 @@
  * buf gets a row-order raster, 80 bytes x 200 rows (16,000 bytes), e.g. the
  * data of a cga_hi_bmp_t; the bank interleave is undone here
  */
-void cga_hi_screen_copy(char* buf);
+//void cga_hi_screen_copy(char* buf);
 
 /**
  * paste a full-screen 640 x 200 image from buf to VRAM, the mirror of
@@ -33,13 +33,13 @@ void cga_hi_screen_paste(const char* buf);
  * copy the byte-aligned area at x,y from VRAM into buf
  * p packs the position: y in the high word, x in the low word
  */
-void cga_hi_block_copy(char* buf, uint32_t p, uint16_t w, uint16_t h);
+//void cga_hi_block_copy(char* buf, uint32_t p, uint16_t w, uint16_t h);
 
 /**
  * paste buf to the byte-aligned area at x,y in VRAM, the mirror of cga_hi_block_copy
  * p packs the position: y in the high word, x in the low word
  */
-void cga_hi_block_paste(const char* buf, uint32_t p, uint16_t w, uint16_t h);
+//void cga_hi_block_paste(const char* buf, uint32_t p, uint16_t w, uint16_t h);
 
 /**
  * opaque paste of the preshifted bitmap for x mod 8 at pixel x,y
@@ -55,13 +55,13 @@ void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
 void cga_hi_blit_paste_raw(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
 // "*" undecorated name for .asm; args in regs: bmps DX:AX, p CX:BX (CX = y, BX = x), w DI, h SI
 // modify: registers the asm clobbers, so the caller won't rely on them surviving (DS, BP preserved by callee)
-#pragma aux cga_hi_blit_paste_raw "*" parm [dx ax] [cx bx] [di] [si] modify [ax bx cx dx si di es];
+#pragma aux cga_hi_blit_paste_raw "*" parm [dx ax] [cx bx] [di] [si] modify [ax bx cx dx si di ds es];
 
 /**
  * masked draw at pixel x,y: AND the preshifted mask for x mod 8 into VRAM,
  * then OR the matching preshifted image
  * p packs the position: y in the high word, x in the low word
  */
-void cga_hi_blit_draw(const char** bmps, const char** masks, uint32_t p, uint16_t w, uint16_t h);
+//void cga_hi_blit_draw(const char** bmps, const char** masks, uint32_t p, uint16_t w, uint16_t h);
 
 #endif

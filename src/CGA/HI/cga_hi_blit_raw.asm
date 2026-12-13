@@ -17,7 +17,6 @@ extrn   CGA_ROW_OFFSETS:word
 .code
     public  cga_hi_blit_paste_raw
     cga_hi_blit_paste_raw PROC
-        push    ds
         cld
         ; 0. byte width, then patch strides into the loops
         add     di, 7                   ; round up to row stride
@@ -96,8 +95,7 @@ EBANK1: mov     cx, ax
 EB0:    sub     di, RUN_PATCH
         jmp     EBANK0
 
-        DONE:   pop     ds
-        ret
+DONE:   ret
     cga_hi_blit_paste_raw ENDP
 
 end

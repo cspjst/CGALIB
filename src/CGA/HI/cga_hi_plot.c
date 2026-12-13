@@ -6,8 +6,6 @@
 void cga_hi_plot(uint32_t p, cga_hi_colour_t c) {
     // __watcall DX = y, AX = x, BL = c
     __asm {
-        push    ds
-
         mov     di, CGA_VIDEO_RAM_SEGMENT   ; load the VRAM segment address
         mov     es, di                      ; transer segment into ES
         xchg    bx, dx                      ; DL = colour BX = y
@@ -26,7 +24,5 @@ void cga_hi_plot(uint32_t p, cga_hi_colour_t c) {
         add     bx, ax                      ; add in column byte
         and		es:[bx], dh		            ; mask out the pixel bits
         or		es:[bx], dl		            ; or in the pixel colour
-
-        pop     ds
     }
 }

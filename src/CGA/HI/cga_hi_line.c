@@ -12,7 +12,6 @@ void cga_hi_hline(uint32_t p, uint16_t len, cga_hi_colour_t c) {
     // __watcall DX = y, AX = x, BX = len, CL = c
     __asm {
         .8086
-        push    ds
         cld                                                 ; clear direction flag
         // 0. len 0 draws nothing
         test    bx, bx                                      ; len == 0?
@@ -93,7 +92,7 @@ J0:     // 6.3.0 special case same byte (saves 48 clock cycles on 8086 line leng
         and     es:[di + bx], dl                            ; mask out target bits  - 16 + EA(8)
         or      es:[di + bx], al                            ; colour target bits    - 16 + EA(8)
 
-END:    pop ds
+END:
     }
 }
 
@@ -101,7 +100,6 @@ void cga_hi_vline(uint32_t p, uint16_t len, cga_hi_colour_t c) {
     // __watcall DX = y, AX = x, BX = len, CL = c
     __asm {
         .8086
-        push    ds
         cld                                                 ; lodsw / stosb count up
         // 0. len 0 draws nothing
         test    bx, bx
@@ -140,7 +138,7 @@ VL0:    lodsw                                               ; AX = row offset, S
         stosb                                               ; write
         loop    VL0
 
-END:    pop     ds
+END:
     }
 }
 
@@ -167,7 +165,6 @@ void cga_hi_bresenham_line(uint32_t p1, uint32_t p2, cga_hi_colour_t c) {
     // __watcall DX:AX = p1 (y0:x0), CX:BX = p2 (y1:x1), c on the stack
     __asm {
         .8086
-        push    ds
         cld                                                 ; stosb / stosw / lodsw count up
         mov     si, CGA_VIDEO_RAM_SEGMENT
         mov     es, si                                      ; ES = VRAM for every path
@@ -509,6 +506,6 @@ HJ0:    and     dl, dh                                      ; special case same 
 
 DONE:   pop     bp                                          ; diagonal paths pushed BP
 
-HVDONE: pop     ds
+HVDONE:
     }
 }

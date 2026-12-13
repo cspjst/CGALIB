@@ -5,7 +5,7 @@
         .code
 
         public cga_puts
-        cga_puts PROC uses ds si
+        cga_puts PROC uses si
             cld                         ; advance SI
             mov     ds, dx              ; DS:DI -> nul terminated c  string
             mov     si, ax

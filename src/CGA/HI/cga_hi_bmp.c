@@ -77,7 +77,6 @@ char* cga_hi_bmp_invert(char* src, char* dst, uint16_t size) {
     if(!src || !dst || !size) { errno = EINVAL; goto error; }
     __asm {
         // 1. setup the registers
-        push    ds                  ; protect DS
         cld                         ; lodsw/stosw go forwards
         mov     cx, size            ; CX = byte counter
         lds     si, src             ; DS:SI -> source bitmap
@@ -94,7 +93,7 @@ ODD:    jnc     DONE                ; CF from shr still intact
         lodsb
         not     al
         stosb
-DONE:   pop     ds                  ; restore DS
+DONE:
     }
     return dst;
 error:
@@ -106,7 +105,6 @@ char* cga_hi_bmp_rotate_right(char* src, char* dst, uint16_t w, uint16_t h) {
     if(!src || !dst) { errno = EINVAL; goto error; }
     __asm {
         // 1. setup the registers
-        push    ds                  ; protect DS
         cld                         ; lodsb/stosb go forwards
         mov     dx, h               ; DX = height
         mov     cx, w               ; CX = width
@@ -133,7 +131,7 @@ COL:    lodsb                       ; grab next byte of the row
         // 4. next row
         dec     dx
         jnz     ROW
-DONE:   pop     ds                  ; restore DS
+DONE:
     }
     return dst;
 error:

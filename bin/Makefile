@@ -335,6 +335,30 @@ CGA/HI/cga_hi_cls.c.s: .SYMBOLIC
 CGA/HI/cga_hi_cls.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/HI/cga_hi_cls.c.s
 
+CGA/HI/cga_hi_fgcol.obj: .SYMBOLIC
+CGA/HI/cga_hi_fgcol.obj: CGA/HI/cga_hi_fgcol.c.obj
+
+# target to build an object file
+CGA/HI/cga_hi_fgcol.c.obj: .SYMBOLIC
+CGA/HI/cga_hi_fgcol.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/HI/cga_hi_fgcol.c.obj
+
+CGA/HI/cga_hi_fgcol.i: .SYMBOLIC
+CGA/HI/cga_hi_fgcol.i: CGA/HI/cga_hi_fgcol.c.i
+
+# target to preprocess a source file
+CGA/HI/cga_hi_fgcol.c.i: .SYMBOLIC
+CGA/HI/cga_hi_fgcol.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/HI/cga_hi_fgcol.c.i
+
+CGA/HI/cga_hi_fgcol.s: .SYMBOLIC
+CGA/HI/cga_hi_fgcol.s: CGA/HI/cga_hi_fgcol.c.s
+
+# target to generate assembly for a file
+CGA/HI/cga_hi_fgcol.c.s: .SYMBOLIC
+CGA/HI/cga_hi_fgcol.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/HI/cga_hi_fgcol.c.s
+
 CGA/HI/cga_hi_line.obj: .SYMBOLIC
 CGA/HI/cga_hi_line.obj: CGA/HI/cga_hi_line.c.obj
 
@@ -732,6 +756,9 @@ help:
 	@echo "... CGA/HI/cga_hi_cls.obj"
 	@echo "... CGA/HI/cga_hi_cls.i"
 	@echo "... CGA/HI/cga_hi_cls.s"
+	@echo "... CGA/HI/cga_hi_fgcol.obj"
+	@echo "... CGA/HI/cga_hi_fgcol.i"
+	@echo "... CGA/HI/cga_hi_fgcol.s"
 	@echo "... CGA/HI/cga_hi_line.obj"
 	@echo "... CGA/HI/cga_hi_line.i"
 	@echo "... CGA/HI/cga_hi_line.s"

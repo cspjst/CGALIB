@@ -48,6 +48,14 @@
 /** @} */
 
 /**
+ *  @name    BIOS data area
+ *  @{
+ */
+#define CGA_BDA_SEGMENT         0x40        // BIOS data area segment 0040h
+#define CGA_BDA_PALETTE         0x66        // 0040:0066h byte: BIOS shadow of the Colour Select Register (3D9h)
+/** @} */
+
+/**
  *  @name    I/O ports
  *  @{
  */
