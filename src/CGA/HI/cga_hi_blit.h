@@ -20,7 +20,7 @@
  * buf gets a row-order raster, 80 bytes x 200 rows (16,000 bytes), e.g. the
  * data of a cga_hi_bmp_t; the bank interleave is undone here
  */
-//void cga_hi_screen_copy(char* buf);
+void cga_hi_screen_copy(char* buf);
 
 /**
  * paste a full-screen 640 x 200 image from buf to VRAM, the mirror of
@@ -54,7 +54,7 @@ void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
  */
 void cga_hi_blit_paste_raw(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
 // "*" undecorated name for .asm; args in regs: bmps DX:AX, p CX:BX (CX = y, BX = x), w DI, h SI
-// modify: registers the asm clobbers, so the caller won't rely on them surviving (DS, BP preserved by callee)
+// modify: registers the asm clobbers, so the caller won't rely on them surviving (BP preserved by callee)
 #pragma aux cga_hi_blit_paste_raw "*" parm [dx ax] [cx bx] [di] [si] modify [ax bx cx dx si di ds es];
 
 /**

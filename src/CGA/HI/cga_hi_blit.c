@@ -9,6 +9,26 @@ void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h) {
     cga_hi_blit_paste_raw(bmps, p, w, h);
 }
 
+void cga_hi_screen_copy(char* buf) {
+    __asm {
+        cld                                 ; incremental MOVSW
+        les     di, buf                     ; ES:DI -> linear destination
+        mov     si, CGA_VIDEO_RAM_SEGMENT   ; load even VRAM segment address
+        mov     ds, si                      ; DS:SI -> VRAM
+        xor     si, si                      ; 0 is an even number so bank 0
+        mov     dx, CGA_ROWS_PER_BANK       ; 100 rows/bank
+
+ROWS:   mov     cx, CGA_WORDS_PER_ROW       ; load REP count
+        rep     movsw                       ; copy 40 word row from bank 0
+        add     si, 1FB0h                   ; 2000h - 80: start of bank 1 row
+        mov     cx, CGA_WORDS_PER_ROW       ; load REP count
+        rep     movsw                       ; copy 40 word row from bank 1
+        sub     si, 2000h                   ; start of next bank 0 row
+        dec     dx                          ; next 2 rows
+        jnz     ROWS                        ; until done
+    }
+}
+
 void cga_hi_screen_paste(const char* buf) {
     __asm {
         cld                                 ; incremental MOVSW

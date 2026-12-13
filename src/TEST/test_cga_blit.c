@@ -8,7 +8,9 @@
 #include "../CGA/HI/cga_hi_bmp.h"
 #include "../CGA/HI/cga_hi_bmp_pbm.h"
 #include "../CGA/HI/cga_hi_blit.h"
-//#include "../CGA/HI/cga_hi_cls.h"
+#include "../CGA/HI/cga_hi_cls.h"
+#include "../CGA/HI/cga_hi_line.h"
+#include "../CGA/HI/cga_hi_plot.h"
 #include "../CGA/cga_sync.h"
 #include "../CGA/HI/cga_hi_fgcol.h"
 
@@ -54,7 +56,47 @@ void test_hi_screen_paste() {
     cga_hi_bmp_free(bmp);
 }
 
+void test_hi_screen_copy() {
+    cga_point_t p1, p2;
+    cga_hi_bmp_t* bmp = cga_hi_bmp_new(640, 200, 1);
+    if(!bmp) return;
+    if(!cga_hi_bmp_alloc_data(bmp, 1)) { cga_hi_bmp_free(bmp); return; }
+    printf("switch mode press <ENTER>\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    // 1. draw: border, diagonals, a fan of lines and a row of points
+    p1.x = 0;   p1.y = 0;   cga_hi_hline(p1.u, 640, CGA_HI_COLOUR);
+    p1.x = 0;   p1.y = 199; cga_hi_hline(p1.u, 640, CGA_HI_COLOUR);
+    p1.x = 0;   p1.y = 0;   cga_hi_vline(p1.u, 200, CGA_HI_COLOUR);
+    p1.x = 639; p1.y = 0;   cga_hi_vline(p1.u, 200, CGA_HI_COLOUR);
+    p1.x = 0;   p1.y = 0;   p2.x = 639; p2.y = 199; cga_hi_bresenham_line(p1.u, p2.u, CGA_HI_COLOUR);
+    p1.x = 639; p1.y = 0;   p2.x = 0;   p2.y = 199; cga_hi_bresenham_line(p1.u, p2.u, CGA_HI_COLOUR);
+    p1.x = 320; p1.y = 100;
+    for(uint16_t i = 0; i < 640; i += 40) {
+        p2.x = i; p2.y = 10;
+        cga_hi_bresenham_line(p1.u, p2.u, CGA_HI_COLOUR);
+    }
+    for(uint16_t i = 0; i < 640; i += 4) {
+        p1.x = i; p1.y = 180 + (i & 7);     // odd and even rows, every bit position
+        cga_hi_plot(p1.u, CGA_HI_COLOUR);
+    }
+    getchar();
+    // 2. copy VRAM into the bitmap, negate it, clear the screen
+    cga_sync();
+    cga_hi_screen_copy(bmp->data[0]);
+    cga_hi_bmp_invert(bmp->data[0], bmp->data[0], bmp->size);
+    cga_hi_cls();
+    getchar();
+    // 3. paste back: expect the same drawing in negative
+    cga_sync();
+    cga_hi_screen_paste(bmp->data[0]);
+    getchar();
+    env_set_video_mode(old);
+    cga_hi_bmp_free(bmp);
+}
+
 void test_blit() {
     //test_hi_blit_paste();
-    test_hi_screen_paste();
+    //test_hi_screen_paste();
+    test_hi_screen_copy();
 }
