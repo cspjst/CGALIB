@@ -10,6 +10,11 @@
 # CGALIB
 A C library for programming IBM CGA graphics and text modes on the IBM PC/XT, built with Open Watcom.
 
+> [!NOTE]
+> I write my own code and use Claude for code review, test harnesses and planning; it writes library code only when I ask.
+>
+> How I work with Claude, and what it may do here: [claude/claude-agreement.md](claude/claude-agreement.md)
+
 ## Gallery
 
 | | | |
