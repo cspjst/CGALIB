@@ -2,6 +2,22 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Handover (15 Dec 2026)
+
+Next session: finish cga_hi_blit_draw (the OR half), then the bitmap strip manager.
+
+- **Repo state:** clean and pushed, up to b946c50.
+  - 7f135ef: cga_hi_blit_and_raw (CGA/HI/cga_hi_blit_and_raw.asm) and its checked wrapper; header entries for AND and OR; cga_hi_blit_draw as an `inline` wrapper in cga_hi_blit.h; odd-width byte-copy loop setup corrected in the paste routines and block_copy_raw.
+  - b946c50: the AND routine updated; the cga_hi_blit_paste wrapper; the test runner switched to test_hi_blit_paste; the OR path disabled.
+- **Decided (Jeremy, 15 Dec):** blit_draw is an AND pass with the masks, then an OR pass with the bitmaps: two raw asm routines, each in its own file, called from a C wrapper. Inner loop `lodsw / and ax,es:[di] / stosw`: the same clocks as `and es:[di],ax / inc di` x2 on the 8086, 286 and 386, and a byte shorter, which helps the bus-bound 8088.
+- **Open, found by Claude on 15 Dec** (compiled with the Debug flags, not linked):
+  - The commented-out OR pragma still names `cga_hi_blit_and_raw`. When it is uncommented it must name `cga_hi_blit_or_raw`, or the call goes to Watcom's decorated `cga_hi_blit_or_raw_` and won't match the asm's public.
+  - `inline` on cga_hi_blit_draw in the header: the Debug build doesn't inline it. Each .c that includes the header emits its own `cga_hi_blit_draw_` and calls it. Whether two such objects collide at link isn't checked.
+  - `cga_hi_blit_or_raw.asm` holds only `end`.
+- **Bitmap strip manager (to design, no decisions yet):** takes a strip of vertical bitmaps as a resource (a cga_hi_bmp_t from load_raw, e.g. CARDPACK.CG8) and hands out the nth bitmap. Points raised: it must hand out an 8-pointer table (tab[k] = data[k] + n * bytewidth * h), not a char*; precompute every table (32 bytes each, 1,664 for 52 cards) or build one on demand (a static buffer is overwritten, and draw needs a bitmap table and a mask table at once); masks are a second strip with the same geometry; count = height / h; n >= count gives NULL; it either owns or borrows the cga_hi_bmp_t.
+- **Historiography:** still missing. The agreement says to start it in a session in this repo, and this one didn't. Start it next session (chapter 1 reconstructed from the git log).
+- **Elsewhere:** synergy's WELFARE has received the RETROLIB handover (synergy 4fb3857, history chapter 9). BIOSLIB is one commit behind origin (0dd86eb "Update README to include progress section", made on GitHub) and hasn't been pulled.
+
 ## Handover (13 Dec 2026)
 
 The next session is in CGALIB, to implement cga_hi_blit_draw (AND mask, then OR image), the last Todo card. Board: https://trello.com/b/MJ5thSFN/cgalib. The parent blitter card ("HI RES preshifted bitmap blitter") is in Done: card art, rotate-right (standing in for shift right), preshift and masks are complete, and medium res (in its description) comes later. Each function in cga_hi_blit.h has its own card, labelled CGALIB and HIGH. Done: cga_hi_screen_paste, cga_hi_screen_copy, cga_hi_block_paste, cga_hi_block_copy, cga_hi_blit_paste (reworked 13 Dec), and "change default colour in hi mode". The old checklist items sit in a "Split out to own cards" checklist on the parent card, because the tools can't delete check items.
