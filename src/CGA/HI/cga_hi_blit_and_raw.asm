@@ -94,17 +94,21 @@ OB0:    add     di, RUN_PATCH               ; patched: bank 0 next + byte width
         ; 5.0 even byte width ergo 1 or more words per row
 WEVEN:  test    di, CGA_BANK_BIT
         jnz     EBANK1
-        ; 5.1 copy bank 0 row
-EBANK0: mov     cx, ax                      ; load word width counter
-EROW0   lodsw                               ; AX pixel word
+        ; 5.1 AND bank 0 row
+EBANK0: mov     cx, bx                      ; load word width counter
+EROW0:  lodsw                               ; AX pixel word
         and     ax, es:[di]                 ; AX &= VRAM
         stosw                               ; VRAM = AX, DI += 2
+        loop    EROW0                       ; for whole row
         dec     dx
         jz      DONE
 EB1:    add     di, RUN_PATCH
-        ; 5.2 copy bank 1 row
-EBANK1: mov     cx, ax
-        rep     movsw
+        ; 5.2 AND bank 1 row
+EBANK1: mov     cx, bx
+EROW1:  lodsw                               ; AX pixel word
+        and     ax, es:[di]                 ; AX &= VRAM
+        stosw                               ; VRAM = AX, DI += 2
+        loop    EROW1                       ; for whole row
         dec     dx
         jz      DONE
 EB0:    sub     di, RUN_PATCH

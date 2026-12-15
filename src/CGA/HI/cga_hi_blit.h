@@ -97,16 +97,16 @@ void cga_hi_blit_and_raw(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
  * p packs the position: y in the high word, x in the low word
  * does nothing if bmps is NULL or w or h is 0
  */
-void cga_hi_blit_or(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
+//void cga_hi_blit_or(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
 
 /**
  * unchecked asm entry for cga_hi_blit_or
  * caller guarantees bmps != NULL, w > 0, h > 0, no clipping
  */
-void cga_hi_blit_or_raw(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
+//void cga_hi_blit_or_raw(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
 // "*" undecorated name for .asm; args in regs: bmps DX:AX, p CX:BX (CX = y, BX = x); w, h on the stack, routine pops
 // modify: registers the asm clobbers, so the caller won't rely on them surviving
-#pragma aux cga_hi_blit_and_raw "*" parm routine [dx ax] [cx bx] modify [ax bx cx dx si di ds es];
+//#pragma aux cga_hi_blit_and_raw "*" parm routine [dx ax] [cx bx] modify [ax bx cx dx si di ds es];
 
 
 /**
@@ -117,7 +117,7 @@ void cga_hi_blit_or_raw(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
 inline void cga_hi_blit_draw(const char** bmps, const char** masks, uint32_t p, uint16_t w, uint16_t h) {
     if (!bmps || !masks || !w || !h) return;
     cga_hi_blit_and_raw(masks, p, w, h);
-    cga_hi_blit_or_raw(bmps, p, w, h);
+    //cga_hi_blit_or_raw(bmps, p, w, h);
 }
 
 

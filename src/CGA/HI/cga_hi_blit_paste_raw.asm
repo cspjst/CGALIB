@@ -80,7 +80,7 @@ OBANK1: movsb
         rep     movsw
         dec     dx
         jz      DONE
-OB0:    sub     di, RUN_PATCH           ; patched: bank 0 next + byte width
+OB0:    sub     di, RUN_PATCH
         jmp     OBANK0
         ; 5.0 even byte width ergo 1 or more words per row
 WEVEN:  test    di, CGA_BANK_BIT
