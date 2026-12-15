@@ -5,11 +5,6 @@
 #include "../cga_constants.h"
 #include "../cga_row_offsets.h" // IWYU pragma: keep
 
-void cga_hi_blit_paste(const char** bmps, uint32_t p, uint16_t w, uint16_t h) {
-    if (!bmps || !w || !h) return;
-    cga_hi_blit_paste_raw(bmps, p, w, h);
-}
-
 void cga_hi_screen_paste(const char* buf) {
     __asm {
         .8086

@@ -1,4 +1,4 @@
-; cga_hi_block_copy
+; cga_hi_block_copy_raw
 ; copy the byte-aligned area at x,y from CGA mode 6 VRAM into a row-order raster
 ; the low 3 bits of x are ignored, handles the odd/even bank interleave per row
 ; no clipping, caller ensures the area lies within 640 x 200

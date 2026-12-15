@@ -1,4 +1,4 @@
-; cga_hi_blit_paste
+; cga_hi_blit_paste_raw
 ; paste a bitmap to CGA mode 6 VRAM at pixel x,y using the pre-rotated
 ; block for x mod 8, handles the odd/even bank interleave per row
 ; no clipping, caller ensures bitmap lies within 640 x 200
@@ -7,7 +7,8 @@
 ; patched into the loop's add/sub imm16s at runtime (placeholder RUN_PATCH),
 ; where cga_hi_block_paste_raw keeps the same strides in BP and BX
 ;
-; entry: DX:AX -> char* const* bmps[8]   BX x   CX y   stack: w, h (routine pops)
+; entry: DX:AX -> char* const* bmps[8]   BX x   CX y
+; stack: w, h (routine pops)
 
 RUN_PATCH   equ 0C0DEh      ; placeholder imm16, overwritten at runtime
 
@@ -67,15 +68,15 @@ extrn   CGA_ROW_OFFSETS:word
 WODD:   test    di, CGA_BANK_BIT
         jnz     OBANK1
         ; 4.1 copy bank 0 row
-OBANK0: mov     cx, ax
-        movsb
+OBANK0: movsb
+        mov     cx, ax
         rep     movsw
         dec     dx
         jz      DONE
 OB1:    add     di, RUN_PATCH           ; patched: bank 1 stride - byte width
         ; 4.2 copy bank 1 row
-OBANK1: mov     cx, ax
-        movsb
+OBANK1: movsb
+        mov     cx, ax
         rep     movsw
         dec     dx
         jz      DONE
