@@ -3,7 +3,7 @@
 
 #include "cga_hi_bmp.h"
 
-typedef struct cga_hi_bmp_stack cga_hi_bmp_stack_t;
+typedef struct cga_hi_bmp_stack_private_t cga_hi_bmp_stack_t;
 
 void cga_hi_bmp_stack_load(const char* file_path);
 
