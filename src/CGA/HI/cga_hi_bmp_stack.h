@@ -5,7 +5,7 @@
 
 typedef struct cga_hi_bmp_stack_private_t cga_hi_bmp_stack_t;
 
-void cga_hi_bmp_stack_load(const char* file_path);
+void cga_hi_bmp_stack_load_raw(const char* file_path);
 
 void cga_hi_bmp_stack_free(cga_hi_bmp_stack_t* bmp_stack); 
 
