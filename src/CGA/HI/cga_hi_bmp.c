@@ -6,12 +6,11 @@
 #include <stdlib.h>
 
 cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t nblocks) {
-    cga_hi_bmp_t* bmp;
     uint16_t size;
     if (nblocks == 0 || nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
     size = ((width + 7) >> 3) * height;
     if (!size) { errno = EINVAL; goto error; }
-    bmp = malloc(sizeof(*bmp));
+    cga_hi_bmp_t* bmp = malloc(sizeof(*bmp));
     if(!bmp) { errno = ENOMEM; goto error; }
     bmp->width = width;
     bmp->height = height;
@@ -169,18 +168,14 @@ error:
 }
 
 uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp) {
-    FILE* f;
-    uint32_t size;
-    uint16_t i;
-    int err;
-
+    int i, err;
     if(!file_path || !bmp) { errno = EINVAL; goto error; }
     if(bmp->nblocks == 0 || bmp->nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
     for(i = 0; i < bmp->nblocks; ++i)
         if(!bmp->data[i]) { errno = EINVAL; goto error; }
-    f = fopen(file_path, "wb");
+    FILE* f = fopen(file_path, "wb");
     if(!f) goto error;
-    size = CGA_BMP_HI_OFFSET_DATA;                  // header only, no stale pointers
+    uint32_t size = CGA_BMP_HI_OFFSET_DATA;                  // header only, no stale pointers
     if(!fwrite(bmp, size, 1, f)) goto corrupt;
     for(i = 0; i < bmp->nblocks; ++i) {
         if(!fwrite(bmp->data[i], bmp->size, 1, f)) goto corrupt;
