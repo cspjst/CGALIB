@@ -32,6 +32,34 @@ cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t nblocks);
 void cga_hi_bmp_free(cga_hi_bmp_t* bmp);
 
 /**
+ * save bitmap as a raw file, a minimal header followed by the data blocks
+ *
+ * file layout (little endian):
+ *   0  W   width     pixels
+ *   2  W   height    pixels
+ *   4  W   size      bytes per data block
+ *   6  W   nblocks   number of data blocks
+ *   8  ..  nblocks x size bytes of data, block 0 first
+ *
+ * returns bytes written or 0
+ */
+uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp);
+
+/**
+ * load a raw bitmap file written by cga_hi_bmp_save_raw
+ *
+ * file layout (little endian):
+ *   0  W   width     pixels
+ *   2  W   height    pixels
+ *   4  W   size      bytes per data block
+ *   6  W   nblocks   number of data blocks
+ *   8  ..  nblocks x size bytes of data, block 0 first
+ *
+ * returns bitmap or NULL on error
+ */
+cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path);
+
+/**
  * memory allocate nblocks of data
  * returns pointer to data array or NULL on error
  */
@@ -75,33 +103,5 @@ cga_hi_bmp_t* cga_hi_bmp_rotate_right_all(cga_hi_bmp_t* bmp);
  * dump bitmap header and first CGA_BMP_HI_TOP_BYTES bytes of each block
  */
 void cga_hi_bmp_top(const cga_hi_bmp_t* bmp);
-
-/**
- * save bitmap as a raw file, a minimal header followed by the data blocks
- *
- * file layout (little endian):
- *   0  W   width     pixels
- *   2  W   height    pixels
- *   4  W   size      bytes per data block
- *   6  W   nblocks   number of data blocks
- *   8  ..  nblocks x size bytes of data, block 0 first
- *
- * returns bytes written or 0
- */
-uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp);
-
-/**
- * load a raw bitmap file written by cga_hi_bmp_save_raw
- *
- * file layout (little endian):
- *   0  W   width     pixels
- *   2  W   height    pixels
- *   4  W   size      bytes per data block
- *   6  W   nblocks   number of data blocks
- *   8  ..  nblocks x size bytes of data, block 0 first
- *
- * returns bitmap or NULL on error
- */
-cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path);
 
 #endif
