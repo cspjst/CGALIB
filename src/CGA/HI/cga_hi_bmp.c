@@ -183,7 +183,6 @@ uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp) {
     }
     if(fclose(f) == EOF) { err = EIO; goto discard; }
     return size;
-
 corrupt:
     err = EIO;
     fclose(f);
