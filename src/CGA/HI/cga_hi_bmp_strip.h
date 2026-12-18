@@ -13,10 +13,10 @@ typedef struct {
 
 /**
  * wraps a loaded bitmap, takes ownership of bmp on success
- * block_count = bmp->height / block_height
- * NULL if bmp is NULL, block_height is 0 or bmp->height % block_height != 0
+ * cell_count = bmp->height / cell_height
+ * NULL if bmp is NULL, cell_height is 0 or bmp->height % cell_height != 0
  */
-cga_hi_bmp_strip_t* cga_hi_bmp_strip_new(cga_hi_bmp_t* bmp, uint16_t block_height);
+cga_hi_bmp_strip_t* cga_hi_bmp_strip_new(cga_hi_bmp_t* bmp, uint16_t cell_height);
 
 /**
  * frees the bitmap as well

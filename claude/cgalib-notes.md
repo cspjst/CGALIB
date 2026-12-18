@@ -2,6 +2,18 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Handover (18 Dec 2026)
+
+Next session: write pbm2str8 (Claude), once cga_hi_bmp_strip_save_raw is confirmed; Jeremy writes cga_hi_bmp_strip_load_raw. cga_hi_blit_draw's OR half (15 Dec below) is still open.
+
+- **Repo state:** main is 1 ahead of origin (6a6964f, not pushed). Uncommitted: `if (` spacing in cga_hi_bmp_strip.c (Claude, at Jeremy's request, covers his `new` too), the cell names in cga_hi_bmp_strip.h's `new` comment and prototype (Claude), and the C style line in these notes.
+- **Strip (Jeremy's design, 16 to 18 Dec):** `cga_hi_bmp_strip_t { cga_hi_bmp_t* bmp; uint16_t cell_height; uint16_t cell_count; }` in CGA/HI/cga_hi_bmp_strip.{h,c}. `new(bmp, cell_height)` takes ownership on success and rejects 0 or a height that doesn't divide; `free` frees the bitmap too. Both Jeremy's, reviewed by Claude 18 Dec: correct.
+- **.ST8 file (decided 18 Dec):** a cga_hi_bmp_save_raw file with cell_height then cell_count (2 words) appended, so save and load reuse the bmp pair untouched. Jeremy first wanted the fields at the head; at the head neither bmp function can be reused without a FILE* refactor, so they went at the end. An .ST8 loads as a plain .CG8 with cga_hi_bmp_load_raw.
+- **cga_hi_bmp_strip_save_raw:** Claude's body, from Jeremy's draft ("its a draft pls take it and improve"): save_raw first, reopen "ab", append the two words, remove the file on any failure. Compiled with the build flags, not run. Jeremy committed it in 6a6964f under his name with no Co-Authored-By trailer, so blame shows it as his; correct the message (or note it) before pushing.
+- **cga_hi_bmp_strip_load_raw (Jeremy, to write):** load_raw, reopen "rb", fseek -4L from SEEK_END, read the two words, check cell_height != 0 and `(uint32_t)cell_height * cell_count == bmp->height` (a plain .CG8 has no trailer; the cast stops a 16-bit wrap passing one). Now an empty stub: Watcom W107.
+- **pbm2str8 (Claude, to write):** `pbm2str8 <file.pbm> <cell height>`, one file per run, pbm2cg8 style (src/pbm2cg8.old): load_pbm_P4 with 8 blocks, invert, rotate_right_all, strip_new, strip_save_raw to the same name with .ST8, strip_free. The PBM can't say the cell height, hence the argument.
+- **Historiography:** still missing; not started this session either.
+
 ## Handover (15 Dec 2026)
 
 Next session: finish cga_hi_blit_draw (the OR half), then the bitmap strip manager.
@@ -39,6 +51,7 @@ The next session is in CGALIB, to implement cga_hi_blit_draw (AND mask, then OR 
 
 **Design (decided):**
 - Positioned routines are a C wrapper (NULL / zero checks only) over a *_raw asm routine, one per file (WASM labels are global per file, no `option scoped`): cga_hi_block_paste_raw.asm, cga_hi_block_copy_raw.asm, cga_hi_blit_paste_raw.asm. Convention: #pragma aux name "*" parm routine [dx ax] [cx bx] modify [ax bx cx dx si di ds es]; buf/bmps DX:AX, p CX:BX (CX = y, BX = x), w [bp+6], h [bp+8], ret 4. Same step order in all three: push bp / mov bp,sp / cld; 1. VRAM pointer via CGA_ROW_OFFSETS; 2. buffer pointer; 3.0 byte width, 3.1/3.2 strides; 4.x odd byte width (movsb + rep movsw); 5.x even (rep movsw). Labels WODD etc. are kept even where unused (user's choice).
+- C style (Jeremy, 18 Dec 2026): `if (` with a space. Older files mix `if(` and `if (`; new code, Claude's included, uses `if (`.
 - Block paste/copy keep the strides in BP (2000h - bytes, to bank 1) and BX (1FB0h + bytes, back to bank 0). blit_paste_raw is there to test self-modifying code: it patches the same strides into the loops' add/sub imm16s (placeholder 0C0DEh, first done in 89c5498), and says so in its top comment.
 - screen_copy/paste are inline asm in cga_hi_blit.c: rep movsw 40 words per row, then add 1FB0h to reach the bank 1 row and sub 2000h to return to bank 0, as immediates (registers were no quicker). CGA_BYTES_PER_BANK is 1F40h (8000 visible bytes), not 2000h; using it as the bank step garbled the screen.
 - Naming by alignment, header order screen, block, blit. `screen` = the whole 640 x 200, buf a row-order raster, 80 x 200 = 16,000 bytes (e.g. a cga_hi_bmp_t's data), and the routine does the bank interleave. `block` = byte-aligned (low 3 bits of x ignored), cga_hi_block_copy (VRAM to buf) and cga_hi_block_paste (buf to VRAM). `blit` = preshifted and pixel-positioned (x mod 8 picks the block; "sprite" was tried and dropped), cga_hi_blit_paste (opaque) and cga_hi_blit_draw(bmps, masks, p, w, h) (AND mask, then OR image). w is in pixels, rounded up to whole bytes. No clipping.
