@@ -311,6 +311,30 @@ CGA/HI/cga_hi_bmp_pbm.c.s: .SYMBOLIC
 CGA/HI/cga_hi_bmp_pbm.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/HI/cga_hi_bmp_pbm.c.s
 
+CGA/HI/cga_hi_bmp_strip.obj: .SYMBOLIC
+CGA/HI/cga_hi_bmp_strip.obj: CGA/HI/cga_hi_bmp_strip.c.obj
+
+# target to build an object file
+CGA/HI/cga_hi_bmp_strip.c.obj: .SYMBOLIC
+CGA/HI/cga_hi_bmp_strip.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/HI/cga_hi_bmp_strip.c.obj
+
+CGA/HI/cga_hi_bmp_strip.i: .SYMBOLIC
+CGA/HI/cga_hi_bmp_strip.i: CGA/HI/cga_hi_bmp_strip.c.i
+
+# target to preprocess a source file
+CGA/HI/cga_hi_bmp_strip.c.i: .SYMBOLIC
+CGA/HI/cga_hi_bmp_strip.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/HI/cga_hi_bmp_strip.c.i
+
+CGA/HI/cga_hi_bmp_strip.s: .SYMBOLIC
+CGA/HI/cga_hi_bmp_strip.s: CGA/HI/cga_hi_bmp_strip.c.s
+
+# target to generate assembly for a file
+CGA/HI/cga_hi_bmp_strip.c.s: .SYMBOLIC
+CGA/HI/cga_hi_bmp_strip.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/CGA/HI/cga_hi_bmp_strip.c.s
+
 CGA/HI/cga_hi_cls.obj: .SYMBOLIC
 CGA/HI/cga_hi_cls.obj: CGA/HI/cga_hi_cls.c.obj
 
@@ -753,6 +777,9 @@ help:
 	@echo "... CGA/HI/cga_hi_bmp_pbm.obj"
 	@echo "... CGA/HI/cga_hi_bmp_pbm.i"
 	@echo "... CGA/HI/cga_hi_bmp_pbm.s"
+	@echo "... CGA/HI/cga_hi_bmp_strip.obj"
+	@echo "... CGA/HI/cga_hi_bmp_strip.i"
+	@echo "... CGA/HI/cga_hi_bmp_strip.s"
 	@echo "... CGA/HI/cga_hi_cls.obj"
 	@echo "... CGA/HI/cga_hi_cls.i"
 	@echo "... CGA/HI/cga_hi_cls.s"

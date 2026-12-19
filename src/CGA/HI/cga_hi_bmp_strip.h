@@ -5,10 +5,15 @@
 
 #include "cga_hi_bmp.h"
 
+// file footer offsets, from the start of the footer after the bitmap data
+#define CGA_BMP_HI_STRIP_FOOTER_CELL_HEIGHT     0
+#define CGA_BMP_HI_STRIP_FOOTER_CELL_COUNT      2
+#define CGA_BMP_HI_STRIP_FOOTER_SIZE            4
+
 typedef struct {
-    cga_hi_bmp_t* bmp;
-    uint16_t cell_height;
-    uint16_t cell_count;
+    cga_hi_bmp_t* bmp;          // 0    DW   bitmap
+    uint16_t cell_height;       // 4    W
+    uint16_t cell_count;        // 6    W
 } cga_hi_bmp_strip_t;
 
 /**
