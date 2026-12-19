@@ -2,21 +2,29 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
-## Handover (18 Dec 2026)
+## Handover (19 Dec 2026)
 
-Next session: write pbm2str8 (Claude), once cga_hi_bmp_strip_save_raw is confirmed; Jeremy writes cga_hi_bmp_strip_load_raw. cga_hi_blit_draw's OR half (15 Dec below) is still open.
+Next session: `cga_hi_bmp_strip_get_ptr`, the nth cell of a strip. cga_hi_blit_draw's OR half (15 Dec below) is still open.
 
-- **Repo state:** main is 1 ahead of origin (6a6964f, not pushed). Uncommitted: `if (` spacing in cga_hi_bmp_strip.c (Claude, at Jeremy's request, covers his `new` too), the cell names in cga_hi_bmp_strip.h's `new` comment and prototype (Claude), and the C style line in these notes.
-- **Strip (Jeremy's design, 16 to 18 Dec):** `cga_hi_bmp_strip_t { cga_hi_bmp_t* bmp; uint16_t cell_height; uint16_t cell_count; }` in CGA/HI/cga_hi_bmp_strip.{h,c}. `new(bmp, cell_height)` takes ownership on success and rejects 0 or a height that doesn't divide; `free` frees the bitmap too. Both Jeremy's, reviewed by Claude 18 Dec: correct.
-- **.ST8 file (decided 18 Dec):** a cga_hi_bmp_save_raw file with cell_height then cell_count (2 words) appended, so save and load reuse the bmp pair untouched. Jeremy first wanted the fields at the head; at the head neither bmp function can be reused without a FILE* refactor, so they went at the end. An .ST8 loads as a plain .CG8 with cga_hi_bmp_load_raw.
-- **cga_hi_bmp_strip_save_raw:** Claude's body, from Jeremy's draft ("its a draft pls take it and improve"): save_raw first, reopen "ab", append the two words, remove the file on any failure. Compiled with the build flags, not run. Jeremy committed it in 6a6964f under his name with no Co-Authored-By trailer, so blame shows it as his; correct the message (or note it) before pushing.
-- **cga_hi_bmp_strip_load_raw (Jeremy, to write):** load_raw, reopen "rb", fseek -4L from SEEK_END, read the two words, check cell_height != 0 and `(uint32_t)cell_height * cell_count == bmp->height` (a plain .CG8 has no trailer; the cast stops a 16-bit wrap passing one). Now an empty stub: Watcom W107.
-- **pbm2str8 (Claude, to write):** `pbm2str8 <file.pbm> <cell height>`, one file per run, pbm2cg8 style (src/pbm2cg8.old): load_pbm_P4 with 8 blocks, invert, rotate_right_all, strip_new, strip_save_raw to the same name with .ST8, strip_free. The PBM can't say the cell height, hence the argument.
+- **Repo state:** main is clean against origin at 364ffc5, apart from Jeremy's tool build state: src/main.c holds the pbm2str8 main swapped in, and bin/TEST.exe is rebuilt. Swap main.c back (the test runner is commented out at its top) before the next test build. dos/PBM2STR8.EXE isn't built yet.
+- **Strip, done 16 to 19 Dec** (CGA/HI/cga_hi_bmp_strip.{h,c}):
+  - `cga_hi_bmp_strip_t { cga_hi_bmp_t* bmp; uint16_t cell_height; uint16_t cell_count; }` (Jeremy). "cell" is a bitmap in the strip; "block" stays the preshift (`nblocks`).
+  - `new(bmp, cell_height)` takes ownership on success and rejects 0 or a height that doesn't divide; `free` frees the bitmap too (Jeremy, reviewed 18 Dec).
+  - `save_raw` and `load_raw`, the .ST8 file: a cga_hi_bmp_save_raw file with a footer appended, cell_height then cell_count, offsets `CGA_BMP_HI_STRIP_FOOTER_*` in the header. At the end rather than the head so the bmp pair is reused unchanged (at the head it would need a FILE* refactor); an .ST8 still loads as a plain .CG8. The load checks the count through `new`, which already proves the height divides, so no overflow case.
+  - Authorship: Claude wrote the save body from Jeremy's draft, corrected Jeremy's load (missing fseek, f not closed on success, strip leaked on a count mismatch), and put the footer offsets into both. Jeremy committed these in 6a6964f, 2727188 and 985bdd5 under his name with no Co-Authored-By trailer, so blame shows them as his. Claude's struct offsets (`CGA_BMP_HI_STRIP_OFFSET_*`) were dropped by Jeremy in 985bdd5.
+- **pbm2str8** (364ffc5, Claude's, src/pbm2str8.old): `pbm2str8 <file.pbm> <cell height>`. Run headless in DOSBox-X on CARDPACK.PBM at 48: 96,012 bytes, the first 96,008 identical to img/CARDPACK.CG8, footer 0030 0032. Its stderr messages (bad height, no args) weren't seen, since DOS can't redirect stderr. Jeremy confirmed it works.
+- **get_ptr, points to settle** (the 15 Dec design below still applies):
+  - The 16 Dec draft was `cga_hi_bmp_t* cga_hi_bmp_strip_get_ptr(uint16_t bmp_id)`. It needs the strip as a parameter now that there is a type to pass.
+  - The blit routines take `const char**`, 8 preshift pointers, so the nth cell is a table: `tab[k] = bmp->data[k] + n * ((bmp->width + 7) >> 3) * cell_height`, k = 0..7. It isn't a cga_hi_bmp_t or a single char*.
+  - Where the table lives: precomputed per cell, caller's buffer, or static. A static one is overwritten, and draw needs a cell table and a mask table at once.
+  - n >= cell_count gives NULL.
+- **C style:** `if (` (Jeremy, 18 Dec), under "Design (decided)".
+- **DOSBox-X headless** works for checking a tool: `/Applications/dosbox-x.app/Contents/MacOS/dosbox-x -defaultconf -nopromptfolder -fastlaunch -c "mount c <dir>" -c "c:" -c "RUN.BAT"`, with `exit` at the end of RUN.BAT and output redirected to files; wrap it in `perl -e 'alarm 60; exec @ARGV'` (macOS has no `timeout`). Its "8087 only fpu code" log lines are the emulator's, not errors.
 - **Historiography:** still missing; not started this session either.
 
 ## Handover (15 Dec 2026)
 
-Next session: finish cga_hi_blit_draw (the OR half), then the bitmap strip manager.
+Next session (15 Dec): finish cga_hi_blit_draw (the OR half), then the bitmap strip manager. Superseded by 19 Dec above for the strip.
 
 - **Repo state:** clean and pushed, up to b946c50.
   - 7f135ef: cga_hi_blit_and_raw (CGA/HI/cga_hi_blit_and_raw.asm) and its checked wrapper; header entries for AND and OR; cga_hi_blit_draw as an `inline` wrapper in cga_hi_blit.h; odd-width byte-copy loop setup corrected in the paste routines and block_copy_raw.
