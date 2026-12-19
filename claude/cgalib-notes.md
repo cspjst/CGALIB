@@ -2,23 +2,18 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
-## Handover (19 Dec 2026)
+## Handover (19 Dec 2026, late)
 
-Next session: `cga_hi_bmp_strip_get_ptr`, the nth cell of a strip. cga_hi_blit_draw's OR half (15 Dec below) is still open.
+Next session: write the body of `cga_hi_bmp_strip_slice` (declared in the header, no body yet), then use it in a test. cga_hi_blit_draw's OR half (15 Dec below) is still open.
 
-- **Repo state:** main is clean against origin at 364ffc5, apart from Jeremy's tool build state: src/main.c holds the pbm2str8 main swapped in, and bin/TEST.exe is rebuilt. Swap main.c back (the test runner is commented out at its top) before the next test build. dos/PBM2STR8.EXE isn't built yet.
-- **Strip, done 16 to 19 Dec** (CGA/HI/cga_hi_bmp_strip.{h,c}):
-  - `cga_hi_bmp_strip_t { cga_hi_bmp_t* bmp; uint16_t cell_height; uint16_t cell_count; }` (Jeremy). "cell" is a bitmap in the strip; "block" stays the preshift (`nblocks`).
-  - `new(bmp, cell_height)` takes ownership on success and rejects 0 or a height that doesn't divide; `free` frees the bitmap too (Jeremy, reviewed 18 Dec).
-  - `save_raw` and `load_raw`, the .ST8 file: a cga_hi_bmp_save_raw file with a footer appended, cell_height then cell_count, offsets `CGA_BMP_HI_STRIP_FOOTER_*` in the header. At the end rather than the head so the bmp pair is reused unchanged (at the head it would need a FILE* refactor); an .ST8 still loads as a plain .CG8. The load checks the count through `new`, which already proves the height divides, so no overflow case.
-  - Authorship: Claude wrote the save body from Jeremy's draft, corrected Jeremy's load (missing fseek, f not closed on success, strip leaked on a count mismatch), and put the footer offsets into both. Jeremy committed these in 6a6964f, 2727188 and 985bdd5 under his name with no Co-Authored-By trailer, so blame shows them as his. Claude's struct offsets (`CGA_BMP_HI_STRIP_OFFSET_*`) were dropped by Jeremy in 985bdd5.
+- **Repo state:** clean and pushed, up to 8a03558. src/main.c still holds the pbm2str8 main (the test runner is commented out at its top); swap it back before a test build.
+- **Naming refactor (decided 19 Dec):** done in edbf9ec. Macro prefix `CGA_HI_BMP_` (was `CGA_BMP_HI_`). "block" = one preshift copy, "cell" = one bitmap in a strip: `block_size`, `block_count`, `blocks[]`, `cga_hi_bmp_alloc_blocks` / `free_blocks`, `CGA_HI_BMP_MAX_BLOCKS`, `CGA_HI_BMP_OFFSET_BLOCK_SIZE` / `_BLOCK_COUNT` / `_BLOCKS`. PBM functions are `cga_hi_bmp_load_pbm` / `save_pbm` (P4 is the only form, so the suffix was dropped). Rejected by Jeremy: the block-operation renames (invert, rotate_right, rotate_right_all -> preshift, top -> dump) and `_raw` -> `_cg8` / `_st8`; those keep their names. File formats unchanged.
+- **Slice (Jeremy's design, 19 Dec):** `cga_hi_bmp_slice_t`, same 40-byte layout as `cga_hi_bmp_t` but `const char* blocks[]` that point into a parent bitmap; owns nothing but itself. A separate type so it can't be passed to `cga_hi_bmp_free` (only a warning in C, not an error). `cga_hi_bmp_slice_new(bmp, y, height)` mallocs just the struct; `cga_hi_bmp_slice_free` frees just the struct. Reason: a copied bitmap per card costs too much memory, and a view as a `cga_hi_bmp_t` would corrupt the heap if freed. Valid only while the parent is.
+  - Claude corrected Jeremy's slice_new: block pointers weren't offset by `y * bytewidth`; the bounds check was off by one and could wrap (now `y >= height || height > bmp->height - y`).
+- **Strip slice:** `cga_hi_bmp_slice_t* cga_hi_bmp_strip_slice(const cga_hi_bmp_strip_t* strip, uint16_t n)` declared (renamed from select / get_ptr). Body to write: NULL with EINVAL if `!strip || n >= cell_count`, else `cga_hi_bmp_slice_new(strip->bmp, n * strip->cell_height, strip->cell_height)`. **cga_hi_bmp_strip.c still holds the first draft `const char** cga_hi_bmp_strip_select`**, which adds to the bitmap's own `blocks[]` in place (corrupts it, then the heap on free), uses a whole block as the stride, and loops to cell_count over an 8-entry array. Delete it when the slice body goes in. Nothing calls it.
+- **Test (517503d, Claude's):** test_hi_blit_paste fans 13 cards, each a 40-row `cga_hi_bmp_slice_new` of CARDPACK.CG8 (cards are 40 x 40, 60 in the pack), pasted at x = 37 + 13i, y = 20 + 4i: overlapping, and the first 8 hit every x mod 8. Jeremy: "lovely test" (confirmed working).
+- **Authorship not in blame:** Claude's code committed by Jeremy with no Co-Authored-By trailer: 6a6964f (strip save body), 2727188 (load fixes), 985bdd5 (footer offsets in save and load), edbf9ec (the whole naming refactor), 5f8fbb9 (the slice_new corrections). These notes are the record.
 - **pbm2str8** (364ffc5, Claude's, src/pbm2str8.old): `pbm2str8 <file.pbm> <cell height>`. Run headless in DOSBox-X on CARDPACK.PBM at 48: 96,012 bytes, the first 96,008 identical to img/CARDPACK.CG8, footer 0030 0032. Its stderr messages (bad height, no args) weren't seen, since DOS can't redirect stderr. Jeremy confirmed it works.
-- **get_ptr, points to settle** (the 15 Dec design below still applies):
-  - The 16 Dec draft was `cga_hi_bmp_t* cga_hi_bmp_strip_get_ptr(uint16_t bmp_id)`. It needs the strip as a parameter now that there is a type to pass.
-  - The blit routines take `const char**`, 8 preshift pointers, so the nth cell is a table: `tab[k] = bmp->data[k] + n * ((bmp->width + 7) >> 3) * cell_height`, k = 0..7. It isn't a cga_hi_bmp_t or a single char*.
-  - Where the table lives: precomputed per cell, caller's buffer, or static. A static one is overwritten, and draw needs a cell table and a mask table at once.
-  - n >= cell_count gives NULL.
-- **C style:** `if (` (Jeremy, 18 Dec), under "Design (decided)".
 - **DOSBox-X headless** works for checking a tool: `/Applications/dosbox-x.app/Contents/MacOS/dosbox-x -defaultconf -nopromptfolder -fastlaunch -c "mount c <dir>" -c "c:" -c "RUN.BAT"`, with `exit` at the end of RUN.BAT and output redirected to files; wrap it in `perl -e 'alarm 60; exec @ARGV'` (macOS has no `timeout`). Its "8087 only fpu code" log lines are the emulator's, not errors.
 - **Historiography:** still missing; not started this session either.
 
