@@ -55,6 +55,13 @@ uint32_t cga_hi_bmp_strip_save_raw(const char* file_path, const cga_hi_bmp_strip
  */
 cga_hi_bmp_strip_t* cga_hi_bmp_strip_load_raw(const char* file_path);
 
-const char** cga_hi_bmp_strip_select(const cga_hi_bmp_strip_t* strip, uint16_t cell);
+/**
+ * memory allocate a new slice, a view of cell n of the strip,
+ * i.e. rows n * cell_height .. n * cell_height + cell_height - 1 of the strip's bitmap
+ * @note 1. only the slice is allocated, its blocks point into the strip's blocks.
+ * @note 2. valid only while the strip is extant
+ * returns slice or NULL if strip is NULL or n >= cell_count
+ */
+cga_hi_bmp_slice_t* cga_hi_bmp_strip_slice(const cga_hi_bmp_strip_t* strip, uint16_t n);
 
 #endif
