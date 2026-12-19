@@ -68,15 +68,19 @@ cga_hi_bmp_strip_t* cga_hi_bmp_strip_load_raw(const char* file_path) {
     uint16_t ftr[2];            // cell_height, cell count
 
     // 1. open and read bitmap
-    if(!file_path) { errno = EINVAL; goto error; }
+    if (!file_path) { errno = EINVAL; goto error; }
     f = fopen(file_path, "rb");
-    if(!f) goto error;
+    if (!f) goto error;
     bmp = cga_hi_bmp_load_raw(file_path);
-    if(!bmp) goto close;
-    // 2. read strip footer
-    if(!fread(ftr, sizeof ftr, 1, f)) { errno = EIO; goto release; }
+    if (!bmp) goto close;
+    // 2. read strip footer, the last 2 words of the file
+    if (fseek(f, -(long)sizeof ftr, SEEK_END)) { errno = EIO; goto release; }
+    if (!fread(ftr, sizeof ftr, 1, f)) { errno = EIO; goto release; }
+    // 3. wrap the bitmap, new checks cell_height divides the height exactly
     strip = cga_hi_bmp_strip_new(bmp, ftr[0]);
-    if(!strip || strip->cell_count != ftr[1])  { errno = EIO; goto release; }
+    if (!strip) { errno = EIO; goto release; }
+    if (strip->cell_count != ftr[1]) { cga_hi_bmp_strip_free(strip); errno = EIO; goto close; }   // frees bmp too
+    fclose(f);                  // read only, nothing to flush
     return strip;
 
 release:
@@ -85,7 +89,7 @@ release:
     errno = err;
 close:
     err = errno;
-    if(feof(f)) fprintf(stderr, "file \"%s\" is shorter than expected\n", file_path);
+    if (feof(f)) fprintf(stderr, "file \"%s\" is shorter than expected\n", file_path);
     fclose(f);
     errno = err;
 error:
