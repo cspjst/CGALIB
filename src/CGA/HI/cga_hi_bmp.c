@@ -7,10 +7,12 @@
 
 cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t nblocks) {
     uint16_t size;
+    cga_hi_bmp_t* bmp;
+
     if (nblocks == 0 || nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
     size = ((width + 7) >> 3) * height;
     if (!size) { errno = EINVAL; goto error; }
-    cga_hi_bmp_t* bmp = malloc(sizeof(*bmp));
+    bmp = malloc(sizeof(*bmp));
     if(!bmp) { errno = ENOMEM; goto error; }
     bmp->width = width;
     bmp->height = height;
@@ -19,6 +21,7 @@ cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t nblocks) 
     for(uint16_t i = 0; i < nblocks; ++i)
         bmp->data[i] = NULL;
     return bmp;
+
 error:
     perror(__FUNCTION__);
     return NULL;
@@ -28,6 +31,91 @@ void cga_hi_bmp_free(cga_hi_bmp_t* bmp) {
     if (!bmp) return;
     cga_hi_bmp_free_data(bmp, bmp->nblocks);
     free(bmp);
+}
+
+uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp) {
+    int i, err;
+    FILE* f;
+    uint32_t size;
+
+    if(!file_path || !bmp) { errno = EINVAL; goto error; }
+    if(bmp->nblocks == 0 || bmp->nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
+    for(i = 0; i < bmp->nblocks; ++i)
+        if(!bmp->data[i]) { errno = EINVAL; goto error; }
+    f = fopen(file_path, "wb");
+    if(!f) goto error;
+    size = CGA_BMP_HI_OFFSET_DATA;                  // header only, no stale pointers
+    if(!fwrite(bmp, size, 1, f)) goto corrupt;
+    for(i = 0; i < bmp->nblocks; ++i) {
+        if(!fwrite(bmp->data[i], bmp->size, 1, f)) goto corrupt;
+        size += bmp->size;
+    }
+    if(fclose(f) == EOF) { err = EIO; goto discard; }
+    return size;
+
+corrupt:
+    err = EIO;
+    fclose(f);
+discard:
+    remove(file_path);
+    fprintf(stderr, "write failed, %s removed\n", file_path);
+    errno = err;
+error:
+    perror(__FUNCTION__);
+    return 0;
+}
+
+/**
+ * load a raw bitmap file written by cga_hi_bmp_save_raw
+ *
+ * file layout (little endian):
+ *   0  W   width     pixels
+ *   2  W   height    pixels
+ *   4  W   size      bytes per data block
+ *   6  W   nblocks   number of data blocks
+ *   8  ..  nblocks x size bytes of data, block 0 first
+ *
+ * the stored size is checked against the size calculated from width x height
+ * returns bitmap or NULL on error
+ */
+cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path) {
+    int err;                    // errno preserved across cleanup
+    FILE* f;
+    cga_hi_bmp_t* bmp;
+    uint16_t hdr[CGA_BMP_HI_OFFSET_DATA >> 1];  // width, height, size, nblocks
+    uint16_t i;
+
+    // 1. open and read the header
+    if(!file_path) { errno = EINVAL; goto error; }
+    f = fopen(file_path, "rb");
+    if(!f) goto error;
+    if(!fread(hdr, sizeof hdr, 1, f)) { errno = EIO; goto close; }
+    // 2. create the bitmap, cga_hi_bmp_new validates dimensions and nblocks
+    bmp = cga_hi_bmp_new(hdr[CGA_BMP_HI_OFFSET_WIDTH >> 1],
+                         hdr[CGA_BMP_HI_OFFSET_HEIGHT >> 1],
+                         hdr[CGA_BMP_HI_OFFSET_NBLOCKS >> 1]);
+    if(!bmp) goto close;
+    // 3. stored size must agree, catches corrupt or foreign files
+    if(bmp->size != hdr[CGA_BMP_HI_OFFSET_SIZE >> 1]) { errno = EINVAL; goto release; }
+    // 4. allocate and read each data block in order
+    if(!cga_hi_bmp_alloc_data(bmp, bmp->nblocks)) goto release;
+    for(i = 0; i < bmp->nblocks; ++i)
+        if(!fread(bmp->data[i], bmp->size, 1, f)) { errno = EIO; goto release; }
+    fclose(f);                  // read only, nothing to flush
+    return bmp;
+
+release:
+    err = errno;
+    cga_hi_bmp_free(bmp);       // frees all blocks and struct
+    errno = err;
+close:
+    err = errno;
+    if(feof(f)) fprintf(stderr, "file \"%s\" is shorter than expected\n", file_path);
+    fclose(f);
+    errno = err;                                    // undo any clobbering by cleanup
+error:
+    perror(__FUNCTION__);
+    return NULL;
 }
 
 char** cga_hi_bmp_alloc_data(cga_hi_bmp_t* bmp, uint16_t nblocks) {
@@ -165,85 +253,4 @@ void cga_hi_bmp_top(const cga_hi_bmp_t* bmp) {
     return;
 error:
     perror(__FUNCTION__);
-}
-
-uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp) {
-    int i, err;
-    if(!file_path || !bmp) { errno = EINVAL; goto error; }
-    if(bmp->nblocks == 0 || bmp->nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
-    for(i = 0; i < bmp->nblocks; ++i)
-        if(!bmp->data[i]) { errno = EINVAL; goto error; }
-    FILE* f = fopen(file_path, "wb");
-    if(!f) goto error;
-    uint32_t size = CGA_BMP_HI_OFFSET_DATA;                  // header only, no stale pointers
-    if(!fwrite(bmp, size, 1, f)) goto corrupt;
-    for(i = 0; i < bmp->nblocks; ++i) {
-        if(!fwrite(bmp->data[i], bmp->size, 1, f)) goto corrupt;
-        size += bmp->size;
-    }
-    if(fclose(f) == EOF) { err = EIO; goto discard; }
-    return size;
-corrupt:
-    err = EIO;
-    fclose(f);
-discard:
-    remove(file_path);
-    fprintf(stderr, "write failed, %s removed\n", file_path);
-    errno = err;
-error:
-    perror(__FUNCTION__);
-    return 0;
-}
-
-/**
- * load a raw bitmap file written by cga_hi_bmp_save_raw
- *
- * file layout (little endian):
- *   0  W   width     pixels
- *   2  W   height    pixels
- *   4  W   size      bytes per data block
- *   6  W   nblocks   number of data blocks
- *   8  ..  nblocks x size bytes of data, block 0 first
- *
- * the stored size is checked against the size calculated from width x height
- * returns bitmap or NULL on error
- */
-cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path) {
-    FILE* f;
-    cga_hi_bmp_t* bmp = NULL;
-    uint16_t hdr[CGA_BMP_HI_OFFSET_DATA >> 1];      // width, height, size, nblocks
-    uint16_t i;
-    int err;                                        // errno preserved across cleanup
-
-    // 1. open and read the header
-    if(!file_path) { errno = EINVAL; goto error; }
-    f = fopen(file_path, "rb");
-    if(!f) goto error;
-    if(!fread(hdr, sizeof hdr, 1, f)) { errno = EIO; goto close; }
-    // 2. create the bitmap, cga_hi_bmp_new validates dimensions and nblocks
-    bmp = cga_hi_bmp_new(hdr[CGA_BMP_HI_OFFSET_WIDTH >> 1],
-                         hdr[CGA_BMP_HI_OFFSET_HEIGHT >> 1],
-                         hdr[CGA_BMP_HI_OFFSET_NBLOCKS >> 1]);
-    if(!bmp) goto close;
-    // 3. stored size must agree, catches corrupt or foreign files
-    if(bmp->size != hdr[CGA_BMP_HI_OFFSET_SIZE >> 1]) { errno = EINVAL; goto release; }
-    // 4. allocate and read each data block in order
-    if(!cga_hi_bmp_alloc_data(bmp, bmp->nblocks)) goto release;
-    for(i = 0; i < bmp->nblocks; ++i)
-        if(!fread(bmp->data[i], bmp->size, 1, f)) { errno = EIO; goto release; }
-    fclose(f);                                      // read only, nothing to flush
-    return bmp;
-
-release:
-    err = errno;
-    cga_hi_bmp_free(bmp);                           // frees all blocks and struct
-    errno = err;
-close:
-    err = errno;
-    if(feof(f)) fprintf(stderr, "file \"%s\" is shorter than expected\n", file_path);
-    fclose(f);
-    errno = err;                                    // undo any clobbering by cleanup
-error:
-    perror(__FUNCTION__);
-    return NULL;
 }

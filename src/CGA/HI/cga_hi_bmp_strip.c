@@ -8,13 +8,16 @@
 #include "cga_hi_bmp.h"
 
 cga_hi_bmp_strip_t* cga_hi_bmp_strip_new(cga_hi_bmp_t* bmp, uint16_t cell_height) {
+    cga_hi_bmp_strip_t* strip;
+
     if (!bmp || !cell_height || bmp->height % cell_height != 0) { errno = EINVAL; goto error; }
-    cga_hi_bmp_strip_t* strip = malloc(sizeof(*strip));
+    strip = malloc(sizeof(*strip));
     if (!strip) { errno = ENOMEM; goto error; }
     strip->bmp = bmp;
     strip->cell_height = cell_height;
     strip->cell_count = bmp->height / cell_height;
     return strip;
+
 error:
     perror(__FUNCTION__);
     return NULL;
@@ -28,12 +31,15 @@ void cga_hi_bmp_strip_free(cga_hi_bmp_strip_t* strip) {
 
 uint32_t cga_hi_bmp_strip_save_raw(const char* file_path, const cga_hi_bmp_strip_t* strip) {
     int err;
+    FILE* f;
+    uint32_t size;
+
     if (!file_path || !strip) { errno = EINVAL; goto error; }
     // 1. the bitmap, save_raw creates the file and removes it on its own failure
-    uint32_t size = cga_hi_bmp_save_raw(file_path, strip->bmp);
+    size = cga_hi_bmp_save_raw(file_path, strip->bmp);
     if (!size) goto error;
     // 2. append the cell fields in struct order
-    FILE* f = fopen(file_path, "ab");
+    f = fopen(file_path, "ab");
     if (!f) { err = errno; goto discard; }           // a .CG8 without cell fields, remove it
     if (!fwrite(&strip->cell_height, sizeof(strip->cell_height), 1, f)) goto corrupt;
     size += sizeof(strip->cell_height);
@@ -41,6 +47,7 @@ uint32_t cga_hi_bmp_strip_save_raw(const char* file_path, const cga_hi_bmp_strip
     size += sizeof(strip->cell_count);
     if (fclose(f) == EOF) { err = EIO; goto discard; }
     return size;
+
 corrupt:
     err = EIO;
     fclose(f);
@@ -54,5 +61,34 @@ error:
 }
 
 cga_hi_bmp_strip_t* cga_hi_bmp_strip_load_raw(const char* file_path) {
+    int err;
+    FILE* f;
+    cga_hi_bmp_t* bmp;
+    cga_hi_bmp_strip_t* strip;
+    uint16_t ftr[2];            // cell_height, cell count
 
+    // 1. open and read bitmap
+    if(!file_path) { errno = EINVAL; goto error; }
+    f = fopen(file_path, "rb");
+    if(!f) goto error;
+    bmp = cga_hi_bmp_load_raw(file_path);
+    if(!bmp) goto close;
+    // 2. read strip footer
+    if(!fread(ftr, sizeof ftr, 1, f)) { errno = EIO; goto release; }
+    strip = cga_hi_bmp_strip_new(bmp, ftr[0]);
+    if(!strip || strip->cell_count != ftr[1])  { errno = EIO; goto release; }
+    return strip;
+
+release:
+    err = errno;
+    cga_hi_bmp_free(bmp);       // frees bmp on failed footer
+    errno = err;
+close:
+    err = errno;
+    if(feof(f)) fprintf(stderr, "file \"%s\" is shorter than expected\n", file_path);
+    fclose(f);
+    errno = err;
+error:
+    perror(__FUNCTION__);
+    return NULL;
 }
