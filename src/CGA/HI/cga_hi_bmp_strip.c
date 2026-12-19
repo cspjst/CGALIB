@@ -97,3 +97,20 @@ error:
     perror(__FUNCTION__);
     return NULL;
 }
+
+const char** cga_hi_bmp_strip_select(const cga_hi_bmp_strip_t* strip, uint16_t cell) {
+    const char** blocks;
+    uint16_t stride;
+
+    if(!strip) { errno = EINVAL; goto error; }
+    blocks = strip->bmp->blocks;
+    stride = cell * strip->bmp->block_size;
+    //test stride is within the strip
+    for(int i = 0; i < strip->cell_count; ++i)
+        blocks[i] = blocks[i] + stride;
+    return blocks;
+
+error:
+    perror(__FUNCTION__);
+    return NULL;
+}

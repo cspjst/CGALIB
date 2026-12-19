@@ -19,7 +19,16 @@ typedef struct {
     uint16_t block_size;                    // 4    W   bytes per block, max 64K
     uint16_t block_count;                   // 6    W   number of blocks, 1, 8 preshifts or other combination
     char* blocks[CGA_HI_BMP_MAX_BLOCKS];    // 8    DW x 8
-} cga_hi_bmp_t;         // 40 bytes
+} cga_hi_bmp_t;                             // 40 bytes
+
+typedef struct {
+    uint16_t width;                             // 0    W   as the parent bitmap
+    uint16_t height;                            // 2    W   rows in the slice
+    uint16_t block_size;                        // 4    W   bytes per block in the slice
+    uint16_t block_count;                       // 6    W   as the parent bitmap
+    const char* blocks[CGA_HI_BMP_MAX_BLOCKS];  // 8    DW x 8   point into the parent's blocks
+} cga_hi_bmp_slice_t;                           // 40 bytes, owns nothing
+
 
 /**
  * memory allocate a new bitmap with block_count null block pointers
@@ -30,6 +39,20 @@ cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t block_cou
  * free up all of the memory used by a bitmap
  */
 void cga_hi_bmp_free(cga_hi_bmp_t* bmp);
+
+/**
+ * memory allocate a new slice, a view of rows y..y+height-1 of a bitmap
+ * only the slice is allocated, its blocks point into the blocks of the bitmap
+ * valid only while the bitmap is extant
+ * returns slice or NULL if bmp is NULL, height is 0 or the rows run past bmp->height
+ */
+cga_hi_bmp_slice_t* cga_hi_bmp_slice_new(const cga_hi_bmp_t* bmp, uint16_t y, uint16_t height);
+
+/**
+ * free up the memory used by a slice
+ * @note the parent bitmap is untouched
+ */
+void cga_hi_bmp_slice_free(cga_hi_bmp_slice_t* slice);
 
 /**
  * save bitmap as a raw file, a minimal header followed by the blocks

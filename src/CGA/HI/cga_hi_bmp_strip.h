@@ -55,6 +55,6 @@ uint32_t cga_hi_bmp_strip_save_raw(const char* file_path, const cga_hi_bmp_strip
  */
 cga_hi_bmp_strip_t* cga_hi_bmp_strip_load_raw(const char* file_path);
 
-
+const char** cga_hi_bmp_strip_select(const cga_hi_bmp_strip_t* strip, uint16_t cell);
 
 #endif
