@@ -5,21 +5,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t nblocks) {
+cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t block_count) {
     uint16_t size;
     cga_hi_bmp_t* bmp;
 
-    if (nblocks == 0 || nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
+    if (block_count == 0 || block_count > CGA_HI_BMP_MAX_BLOCKS) { errno = EINVAL; goto error; }
     size = ((width + 7) >> 3) * height;
     if (!size) { errno = EINVAL; goto error; }
     bmp = malloc(sizeof(*bmp));
     if(!bmp) { errno = ENOMEM; goto error; }
     bmp->width = width;
     bmp->height = height;
-    bmp->size = size;
-    bmp->nblocks = nblocks;
-    for(uint16_t i = 0; i < nblocks; ++i)
-        bmp->data[i] = NULL;
+    bmp->block_size = size;
+    bmp->block_count = block_count;
+    for(uint16_t i = 0; i < block_count; ++i)
+        bmp->blocks[i] = NULL;
     return bmp;
 
 error:
@@ -29,7 +29,7 @@ error:
 
 void cga_hi_bmp_free(cga_hi_bmp_t* bmp) {
     if (!bmp) return;
-    cga_hi_bmp_free_data(bmp, bmp->nblocks);
+    cga_hi_bmp_free_blocks(bmp, bmp->block_count);
     free(bmp);
 }
 
@@ -39,16 +39,16 @@ uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp) {
     uint32_t size;
 
     if(!file_path || !bmp) { errno = EINVAL; goto error; }
-    if(bmp->nblocks == 0 || bmp->nblocks > CGA_BMP_HI_MAX_DATA_BLOCKS) { errno = EINVAL; goto error; }
-    for(i = 0; i < bmp->nblocks; ++i)
-        if(!bmp->data[i]) { errno = EINVAL; goto error; }
+    if(bmp->block_count == 0 || bmp->block_count > CGA_HI_BMP_MAX_BLOCKS) { errno = EINVAL; goto error; }
+    for(i = 0; i < bmp->block_count; ++i)
+        if(!bmp->blocks[i]) { errno = EINVAL; goto error; }
     f = fopen(file_path, "wb");
     if(!f) goto error;
-    size = CGA_BMP_HI_OFFSET_DATA;                  // header only, no stale pointers
+    size = CGA_HI_BMP_OFFSET_BLOCKS;                  // header only, no stale pointers
     if(!fwrite(bmp, size, 1, f)) goto corrupt;
-    for(i = 0; i < bmp->nblocks; ++i) {
-        if(!fwrite(bmp->data[i], bmp->size, 1, f)) goto corrupt;
-        size += bmp->size;
+    for(i = 0; i < bmp->block_count; ++i) {
+        if(!fwrite(bmp->blocks[i], bmp->block_size, 1, f)) goto corrupt;
+        size += bmp->block_size;
     }
     if(fclose(f) == EOF) { err = EIO; goto discard; }
     return size;
@@ -69,11 +69,11 @@ error:
  * load a raw bitmap file written by cga_hi_bmp_save_raw
  *
  * file layout (little endian):
- *   0  W   width     pixels
- *   2  W   height    pixels
- *   4  W   size      bytes per data block
- *   6  W   nblocks   number of data blocks
- *   8  ..  nblocks x size bytes of data, block 0 first
+ *   0  W   width         pixels
+ *   2  W   height        pixels
+ *   4  W   block_size    bytes per block
+ *   6  W   block_count   number of blocks
+ *   8  ..  block_count x block_size bytes, block 0 first
  *
  * the stored size is checked against the size calculated from width x height
  * returns bitmap or NULL on error
@@ -82,7 +82,7 @@ cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path) {
     int err;                    // errno preserved across cleanup
     FILE* f;
     cga_hi_bmp_t* bmp;
-    uint16_t hdr[CGA_BMP_HI_OFFSET_DATA >> 1];  // width, height, size, nblocks
+    uint16_t hdr[CGA_HI_BMP_OFFSET_BLOCKS >> 1];  // width, height, block_size, block_count
     uint16_t i;
 
     // 1. open and read the header
@@ -90,17 +90,17 @@ cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path) {
     f = fopen(file_path, "rb");
     if(!f) goto error;
     if(!fread(hdr, sizeof hdr, 1, f)) { errno = EIO; goto close; }
-    // 2. create the bitmap, cga_hi_bmp_new validates dimensions and nblocks
-    bmp = cga_hi_bmp_new(hdr[CGA_BMP_HI_OFFSET_WIDTH >> 1],
-                         hdr[CGA_BMP_HI_OFFSET_HEIGHT >> 1],
-                         hdr[CGA_BMP_HI_OFFSET_NBLOCKS >> 1]);
+    // 2. create the bitmap, cga_hi_bmp_new validates dimensions and block_count
+    bmp = cga_hi_bmp_new(hdr[CGA_HI_BMP_OFFSET_WIDTH >> 1],
+                         hdr[CGA_HI_BMP_OFFSET_HEIGHT >> 1],
+                         hdr[CGA_HI_BMP_OFFSET_BLOCK_COUNT >> 1]);
     if(!bmp) goto close;
     // 3. stored size must agree, catches corrupt or foreign files
-    if(bmp->size != hdr[CGA_BMP_HI_OFFSET_SIZE >> 1]) { errno = EINVAL; goto release; }
+    if(bmp->block_size != hdr[CGA_HI_BMP_OFFSET_BLOCK_SIZE >> 1]) { errno = EINVAL; goto release; }
     // 4. allocate and read each data block in order
-    if(!cga_hi_bmp_alloc_data(bmp, bmp->nblocks)) goto release;
-    for(i = 0; i < bmp->nblocks; ++i)
-        if(!fread(bmp->data[i], bmp->size, 1, f)) { errno = EIO; goto release; }
+    if(!cga_hi_bmp_alloc_blocks(bmp, bmp->block_count)) goto release;
+    for(i = 0; i < bmp->block_count; ++i)
+        if(!fread(bmp->blocks[i], bmp->block_size, 1, f)) { errno = EIO; goto release; }
     fclose(f);                  // read only, nothing to flush
     return bmp;
 
@@ -118,21 +118,21 @@ error:
     return NULL;
 }
 
-char** cga_hi_bmp_alloc_data(cga_hi_bmp_t* bmp, uint16_t nblocks) {
-    if (!bmp || nblocks == 0 || nblocks > bmp->nblocks) { errno = EINVAL; goto error; }
-    for (uint16_t i = 0; i < nblocks; ++i)
+char** cga_hi_bmp_alloc_blocks(cga_hi_bmp_t* bmp, uint16_t block_count) {
+    if (!bmp || block_count == 0 || block_count > bmp->block_count) { errno = EINVAL; goto error; }
+    for (uint16_t i = 0; i < block_count; ++i)
         if (!cga_hi_bmp_alloc_block(bmp, i)) goto release;
-    return bmp->data;
+    return bmp->blocks;
 release:
-    cga_hi_bmp_free_data(bmp, nblocks);
+    cga_hi_bmp_free_blocks(bmp, block_count);
 error:
     perror(__FUNCTION__);
     return NULL;
 }
 
-void cga_hi_bmp_free_data(cga_hi_bmp_t* bmp, uint16_t nblocks) {
-    if (!bmp || nblocks > bmp->nblocks) goto error;
-    for (uint16_t i = 0; i < nblocks; ++i)
+void cga_hi_bmp_free_blocks(cga_hi_bmp_t* bmp, uint16_t block_count) {
+    if (!bmp || block_count > bmp->block_count) goto error;
+    for (uint16_t i = 0; i < block_count; ++i)
         cga_hi_bmp_free_block(bmp, i);
     return;
 error:
@@ -141,20 +141,20 @@ error:
 }
 
 char* cga_hi_bmp_alloc_block(cga_hi_bmp_t* bmp, uint16_t i) {
-    if (!bmp || i >= bmp->nblocks) { errno = EINVAL; goto error; }
-    if (bmp->data[i]) return bmp->data[i];
-    bmp->data[i] = malloc(bmp->size);
-    if (!bmp->data[i]) { errno = ENOMEM; goto error; }
-    return bmp->data[i];
+    if (!bmp || i >= bmp->block_count) { errno = EINVAL; goto error; }
+    if (bmp->blocks[i]) return bmp->blocks[i];
+    bmp->blocks[i] = malloc(bmp->block_size);
+    if (!bmp->blocks[i]) { errno = ENOMEM; goto error; }
+    return bmp->blocks[i];
 error:
     perror(__FUNCTION__);
     return NULL;
 }
 
 void cga_hi_bmp_free_block(cga_hi_bmp_t* bmp, uint16_t i) {
-    if (!bmp || i >= bmp->nblocks) { errno = EINVAL; goto error; }
-    free(bmp->data[i]);
-    bmp->data[i] = NULL;
+    if (!bmp || i >= bmp->block_count) { errno = EINVAL; goto error; }
+    free(bmp->blocks[i]);
+    bmp->blocks[i] = NULL;
     return;
 error:
     perror(__FUNCTION__);
@@ -228,8 +228,8 @@ error:
 
 cga_hi_bmp_t* cga_hi_bmp_rotate_right_all(cga_hi_bmp_t* bmp) {
     if(!bmp) { errno = EINVAL; goto error; }
-    for(uint16_t i = 1; i < bmp->nblocks; ++i)
-        if(!cga_hi_bmp_rotate_right(bmp->data[i - 1], bmp->data[i], bmp->width, bmp->height)) return NULL;
+    for(uint16_t i = 1; i < bmp->block_count; ++i)
+        if(!cga_hi_bmp_rotate_right(bmp->blocks[i - 1], bmp->blocks[i], bmp->width, bmp->height)) return NULL;
     return bmp;
 error:
     perror(__FUNCTION__);
@@ -238,14 +238,14 @@ error:
 
 void cga_hi_bmp_top(const cga_hi_bmp_t* bmp) {
     if(!bmp) { errno = EINVAL; goto error; }
-    uint16_t n = (bmp->size < CGA_BMP_HI_TOP_BYTES) ? bmp->size : CGA_BMP_HI_TOP_BYTES;
+    uint16_t n = (bmp->block_size < CGA_HI_BMP_TOP_BYTES) ? bmp->block_size : CGA_HI_BMP_TOP_BYTES;
     printf("cga_hi_bmp_t @%p\n%u x %u pixels, %u bytes x %u block(s)\n",
-           (void*)bmp, bmp->width, bmp->height, bmp->size, bmp->nblocks);
-    for(uint16_t i = 0; i < bmp->nblocks; ++i) {
-        printf("[%u] %p ", i, (void*)bmp->data[i]);
-        if(bmp->data[i])
+           (void*)bmp, bmp->width, bmp->height, bmp->block_size, bmp->block_count);
+    for(uint16_t i = 0; i < bmp->block_count; ++i) {
+        printf("[%u] %p ", i, (void*)bmp->blocks[i]);
+        if(bmp->blocks[i])
             for(uint16_t j = 0; j < n; ++j)
-                printf("%02X ", (unsigned char)bmp->data[i][j]);
+                printf("%02X ", (unsigned char)bmp->blocks[i][j]);
         else
             printf("NULL");
         printf("\n");

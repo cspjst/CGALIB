@@ -21,7 +21,7 @@ int main() {
 #include "CGA/HI/cga_hi_bmp_strip.h"
 
 #define NARGS   3
-#define NBLOCKS CGA_BMP_HI_MAX_DATA_BLOCKS
+#define NBLOCKS CGA_HI_BMP_MAX_BLOCKS
 #define ST8_EXT ".ST8"
 #define USAGE   "usage: pbm2str8 <file.pbm> <cell height>\n"
 
@@ -29,21 +29,21 @@ int do_convert(const char* in_file, const char* out_file, uint16_t cell_height) 
     bios_ticks_since_midnight_t t1, t2;
     cga_hi_bmp_strip_t* strip;
     bios_read_system_clock(&t1);
-    cga_hi_bmp_t* bmp = cga_hi_bmp_load_pbm_P4(in_file, NBLOCKS);
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_pbm(in_file, NBLOCKS);
     if (!bmp) return 1;
     if (bmp->height % cell_height) {
         fprintf(stderr, "file \"%s\" height %u is not a multiple of cell height %u\n",
                 in_file, bmp->height, cell_height);
         goto release;
     }
-    if (!cga_hi_bmp_invert(bmp->data[0], bmp->data[0], bmp->size)) goto release;  // PBM 1 = black, CGA 1 = white
+    if (!cga_hi_bmp_invert(bmp->blocks[0], bmp->blocks[0], bmp->block_size)) goto release;  // PBM 1 = black, CGA 1 = white
     if (!cga_hi_bmp_rotate_right_all(bmp)) goto release;                          // blocks 1..7 from block 0
     strip = cga_hi_bmp_strip_new(bmp, cell_height);
     if (!strip) goto release;                                                     // bmp still ours
     if (!cga_hi_bmp_strip_save_raw(out_file, strip)) goto free_strip;
     bios_read_system_clock(&t2);
     printf("%s -> %s %u x %u x %u blocks, %u cells x %u high, conversion time = %fsec\n",
-           in_file, out_file, bmp->width, bmp->height, bmp->nblocks,
+           in_file, out_file, bmp->width, bmp->height, bmp->block_count,
            strip->cell_count, strip->cell_height,
            (double)(t2 - t1) / BIOS_TICKS_PER_SECOND);
     cga_hi_bmp_strip_free(strip);                                                 // frees bmp too

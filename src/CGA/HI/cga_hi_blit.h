@@ -25,7 +25,7 @@ void cga_hi_screen_paste(const char* buf);
 /**
  * copy the full 640 x 200 screen from VRAM into buf
  * buf gets a row-order raster, 80 bytes x 200 rows (16,000 bytes), e.g. the
- * data of a cga_hi_bmp_t; the bank interleave is undone here
+ * blocks[0] of a cga_hi_bmp_t; the bank interleave is undone here
  */
 void cga_hi_screen_copy(char* buf);
 

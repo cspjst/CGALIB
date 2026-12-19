@@ -19,11 +19,11 @@
  * The looser form allowed by the netpbm spec, with fields separated by any
  * whitespace (e.g. "P4 64 32\n" on one line), is not supported.
  */
-cga_hi_bmp_t* cga_hi_bmp_load_pbm_P4(const char* file_path, uint16_t nblocks);
+cga_hi_bmp_t* cga_hi_bmp_load_pbm(const char* file_path, uint16_t block_count);
 
 /**
  * save data block 0 of a bitmap as a PBM (P4) file in the strict header form
- * read by cga_hi_bmp_load_pbm_P4, with no comment lines:
+ * read by cga_hi_bmp_load_pbm, with no comment lines:
  *   P4\n
  *   <width> <height>\n
  *   <binary raster data>
@@ -31,6 +31,6 @@ cga_hi_bmp_t* cga_hi_bmp_load_pbm_P4(const char* file_path, uint16_t nblocks);
  * On a failed write the partial file is removed.
  * returns bytes written or 0
  */
-uint32_t cga_hi_bmp_save_pbm_P4(const char* file_path, const cga_hi_bmp_t* bmp);
+uint32_t cga_hi_bmp_save_pbm(const char* file_path, const cga_hi_bmp_t* bmp);
 
 #endif

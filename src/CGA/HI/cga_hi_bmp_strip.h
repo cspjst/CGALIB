@@ -6,9 +6,9 @@
 #include "cga_hi_bmp.h"
 
 // file footer offsets, from the start of the footer after the bitmap data
-#define CGA_BMP_HI_STRIP_FOOTER_CELL_HEIGHT     0
-#define CGA_BMP_HI_STRIP_FOOTER_CELL_COUNT      2
-#define CGA_BMP_HI_STRIP_FOOTER_SIZE            4
+#define CGA_HI_BMP_STRIP_FOOTER_CELL_HEIGHT     0
+#define CGA_HI_BMP_STRIP_FOOTER_CELL_COUNT      2
+#define CGA_HI_BMP_STRIP_FOOTER_SIZE            4
 
 typedef struct {
     cga_hi_bmp_t* bmp;          // 0    DW   bitmap
@@ -34,9 +34,9 @@ void cga_hi_bmp_strip_free(cga_hi_bmp_strip_t* strip);
  * file layout (little endian):
  *   0  W   width         pixels
  *   2  W   height        pixels, whole strip
- *   4  W   size          bytes per data block
- *   6  W   nblocks       number of data blocks
- *   8  ..  nblocks x size bytes of data, block 0 first
+ *   4  W   block_size    bytes per block
+ *   6  W   block_count   number of blocks
+ *   8  ..  block_count x block_size bytes, block 0 first
  *   then
  *   +0 W   cell_height   pixels, one cell
  *   +2 W   cell_count    number of cells in the strip

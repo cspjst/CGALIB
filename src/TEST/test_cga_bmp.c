@@ -17,16 +17,16 @@ static int failures;
     printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
 /**
- * write a bare raw header, no data, for negative tests
+ * write a bare raw header, no blocks, for negative tests
  */
-static void write_header(uint16_t width, uint16_t height, uint16_t size, uint16_t nblocks) {
-    uint16_t hdr[CGA_BMP_HI_OFFSET_DATA >> 1];
+static void write_header(uint16_t width, uint16_t height, uint16_t size, uint16_t block_count) {
+    uint16_t hdr[CGA_HI_BMP_OFFSET_BLOCKS >> 1];
     FILE* f = fopen(TEST_RAW_FILE, "wb");
     if(!f) { perror(__FUNCTION__); return; }
-    hdr[CGA_BMP_HI_OFFSET_WIDTH >> 1]   = width;
-    hdr[CGA_BMP_HI_OFFSET_HEIGHT >> 1]  = height;
-    hdr[CGA_BMP_HI_OFFSET_SIZE >> 1]    = size;
-    hdr[CGA_BMP_HI_OFFSET_NBLOCKS >> 1] = nblocks;
+    hdr[CGA_HI_BMP_OFFSET_WIDTH >> 1]   = width;
+    hdr[CGA_HI_BMP_OFFSET_HEIGHT >> 1]  = height;
+    hdr[CGA_HI_BMP_OFFSET_BLOCK_SIZE >> 1]    = size;
+    hdr[CGA_HI_BMP_OFFSET_BLOCK_COUNT >> 1] = block_count;
     fwrite(hdr, sizeof hdr, 1, f);
     fclose(f);
 }
@@ -43,28 +43,28 @@ static void test_round_trip(void) {
     src = cga_hi_bmp_new(TEST_WIDTH, TEST_HEIGHT, TEST_NBLOCKS);
     CHECK(src);
     if(!src) return;
-    CHECK(src->size == ((TEST_WIDTH + 7) >> 3) * TEST_HEIGHT);
-    data = cga_hi_bmp_alloc_data(src, src->nblocks);
+    CHECK(src->block_size == ((TEST_WIDTH + 7) >> 3) * TEST_HEIGHT);
+    data = cga_hi_bmp_alloc_blocks(src, src->block_count);
     CHECK(data);
     if(!data) goto release;
     // 1. distinct pattern per block so a block mix-up is caught
-    for(i = 0; i < src->nblocks; ++i)
-        for(j = 0; j < src->size; ++j)
-            src->data[i][j] = (char)(i * 31 + j);
+    for(i = 0; i < src->block_count; ++i)
+        for(j = 0; j < src->block_size; ++j)
+            src->blocks[i][j] = (char)(i * 31 + j);
     // 2. save, size returned is header + all blocks
     CHECK(cga_hi_bmp_save_raw(TEST_RAW_FILE, src) ==
-          CGA_BMP_HI_OFFSET_DATA + (uint32_t)src->nblocks * src->size);
+          CGA_HI_BMP_OFFSET_BLOCKS + (uint32_t)src->block_count * src->block_size);
     // 3. load and compare
     dst = cga_hi_bmp_load_raw(TEST_RAW_FILE);
     CHECK(dst);
     if(!dst) goto release;
     CHECK(dst->width == src->width);
     CHECK(dst->height == src->height);
-    CHECK(dst->size == src->size);
-    CHECK(dst->nblocks == src->nblocks);
-    for(i = 0; i < src->nblocks; ++i) {
-        CHECK(dst->data[i] && dst->data[i] != src->data[i]);
-        CHECK(!memcmp(dst->data[i], src->data[i], src->size));
+    CHECK(dst->block_size == src->block_size);
+    CHECK(dst->block_count == src->block_count);
+    for(i = 0; i < src->block_count; ++i) {
+        CHECK(dst->blocks[i] && dst->blocks[i] != src->blocks[i]);
+        CHECK(!memcmp(dst->blocks[i], src->blocks[i], src->block_size));
     }
 release:
     cga_hi_bmp_free(dst);
@@ -109,7 +109,7 @@ static void test_load_invalid(void) {
     write_header(TEST_WIDTH, TEST_HEIGHT, size + 1, TEST_NBLOCKS);
     CHECK(!cga_hi_bmp_load_raw(TEST_RAW_FILE));
     // 4. too many blocks
-    write_header(TEST_WIDTH, TEST_HEIGHT, size, CGA_BMP_HI_MAX_DATA_BLOCKS + 1);
+    write_header(TEST_WIDTH, TEST_HEIGHT, size, CGA_HI_BMP_MAX_BLOCKS + 1);
     CHECK(!cga_hi_bmp_load_raw(TEST_RAW_FILE));
     remove(TEST_RAW_FILE);
 }

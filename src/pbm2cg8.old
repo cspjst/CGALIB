@@ -10,7 +10,7 @@
 #include "CGA/HI/cga_hi_bmp_pbm.h"
 
 #define MINARGS 2
-#define NBLOCKS CGA_BMP_HI_MAX_DATA_BLOCKS
+#define NBLOCKS CGA_HI_BMP_MAX_BLOCKS
 #define CG8_EXT ".CG8"
 #define USAGE "usage: pbm2cg8 <file.pbm> [file2.pbm ...]\n" \
               "       pbm2cg8 *.pbm\n"
@@ -18,14 +18,14 @@
 int do_convert(const char* in_file, const char* out_file) {
     bios_ticks_since_midnight_t t1, t2;
     bios_read_system_clock(&t1);
-    cga_hi_bmp_t* bmp = cga_hi_bmp_load_pbm_P4(in_file, NBLOCKS);
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_pbm(in_file, NBLOCKS);
     if(!bmp) return 1;
-    if(!cga_hi_bmp_invert(bmp->data[0], bmp->data[0], bmp->size)) goto release;   // PBM 1 = black, CGA 1 = white
+    if(!cga_hi_bmp_invert(bmp->blocks[0], bmp->blocks[0], bmp->block_size)) goto release;   // PBM 1 = black, CGA 1 = white
     if(!cga_hi_bmp_rotate_right_all(bmp)) goto release;                           // blocks 1..7 from block 0
     if(!cga_hi_bmp_save_raw(out_file, bmp)) goto release;
     bios_read_system_clock(&t2);
     printf("%s -> %s %u x %u x %u blocks, conversion time = %fsec\n",
-           in_file, out_file, bmp->width, bmp->height, bmp->nblocks,
+           in_file, out_file, bmp->width, bmp->height, bmp->block_count,
            (double)(t2 - t1) / BIOS_TICKS_PER_SECOND);
     cga_hi_bmp_free(bmp);
     return 0;
