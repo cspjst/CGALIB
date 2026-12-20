@@ -21,6 +21,12 @@ Next session: Jeremy sets it. Open: the version 2 drag bench on the real XT (Tre
 - **Cutoff rule:** CGA mode 6 vsync is at line 224 of 262, so display line 0 starts about 38 lines (2.4 ms) after the retrace; a line takes 63.5 us. With the update U lines long, race is safe while top >= U - 38, and chase while bottom <= 224 - U. For 6.3 ms (99 lines), race works from line 61 and chase up to a bottom of 125.
 - **Decided (Jeremy, 20 Dec): cutoff 70, not 62.** The cutoff doesn't change fps; it only trades spare CPU per frame (race leaves about 10 ms, chase near the cutoff about 1 ms). 62 is the tearing edge; 70 is mid-overlap with about 0.5 ms slack either way. Recompute it from the real XT's update time if CPU gets tight. Jeremy: `cga_sync_area` gains nothing measurable over the C branch, but it is more intuitive and self-documenting, so it stays.
 - **Unsynced:** Jeremy: for drag and drop, not syncing may be acceptable; to be seen on hardware.
+- **Next (Jeremy, 20 Dec late): a retrace detector**, because sync choices differ between real or 86Box and DOSBox-X. Jeremy writes it; this is Claude's suggested design:
+  - **Test the behaviour, not the identity:** the question is whether 3DAh bit 3 pulses twice per refresh in mode 6, not whether this is DOSBox. Measuring that covers future DOSBox-X fixes and other emulators with the same quirk.
+  - **How:** with mode 6 set, count rising edges of bit 3 over 4 BIOS ticks (about 220 ms). Expect about 13 at 60 Hz (real CGA, 86Box) and about 26 at 120 Hz (DOSBox-X); split at about 20. Claude's diagnostic: 599 edges in 10 s in text mode, 1,198 in mode 6. It must run in mode 6, since DOSBox-X gives a correct 60 Hz in text mode. Run it once at startup.
+  - **Use:** no new code path, just the cutoff for `cga_sync_area`. Single pulse: 70 (race or chase). Double pulse: 0xFFFF (always chase), which gave a clean 60 in DOSBox-X; racing is what tears there.
+  - **Identity checks** (a "DOSBox" string in the BIOS ROM, DOSBox-X's integration I/O ports) are possible but unverified by Claude, and they don't say whether a given build has the quirk.
+  - **Where (Jeremy to choose):** CGALIB, as a CGA timing property next to `cga_sync` (e.g. retrace pulses per second in the current mode), or ENVLIB, as environment detection beside the adapter detection.
 - **Attribution:** cga_sync_row and cga_sync_area are Claude's (new logic). The one-pass draw and paste-copy are Jeremy's, as workshop work (see the evening handover).
 - **Historiography:** still missing.
 
