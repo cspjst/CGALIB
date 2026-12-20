@@ -1,6 +1,7 @@
 #include "test_cga_blit.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "../include/ENV/env_video_mode.h"
 
@@ -166,11 +167,47 @@ void test_hi_block_copy() {
     cga_hi_bmp_free(bmp);
 }
 
+#define TEST_MASK_CELL      53      // CARDPACK.CG8 cell 53 is the card mask
+#define TEST_HOLES          12      // all drawn before one ENTER
+
+// AND the card mask over a white screen: each blit should punch a card-shaped black hole
+void test_hi_blit_and() {
+    cga_point_t p;
+    char file[] = "..\\img\\cardpack.cg8";
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
+    if(!bmp) return;
+    cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
+    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
+    if(!mask) { cga_hi_bmp_strip_free(strip); return; }
+    printf("file %s, %u cells, mask is cell %u, %u x %u\n", file, strip->cell_count, TEST_MASK_CELL, mask->width, mask->height);
+    printf("expect a white screen, then %u card-shaped black holes\n", TEST_HOLES);
+    printf("switch mode press <ENTER>\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    // 1. clear to white
+    cga_sync();
+    cga_hi_cls_colour(CGA_HI_COLOUR);
+    getchar();
+    // 2. scatter the holes, fixed seed so every run is the same, all on screen
+    srand(1);
+    for(uint16_t i = 0; i < TEST_HOLES; ++i) {
+        p.x = rand() % (640 - mask->width + 1);
+        p.y = rand() % (200 - mask->height + 1);
+        cga_sync();
+        cga_hi_blit_and_raw(mask->blocks, p.u, mask->width, mask->height);
+    }
+    getchar();
+    env_set_video_mode(old);
+    cga_hi_bmp_slice_free(mask);
+    cga_hi_bmp_strip_free(strip);                   // frees bmp too
+}
+
 void test_blit() {
     //test_hi_screen_paste();
     //test_hi_screen_copy();
     //test_hi_block_paste();
     //test_hi_block_copy();
-    test_hi_blit_paste();
-
+    //test_hi_blit_paste();
+    test_hi_blit_and();
 }
