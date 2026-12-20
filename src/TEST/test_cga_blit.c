@@ -405,9 +405,9 @@ static uint32_t drag_run_free(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_
 #define DRAG_RACE_Y         70
 
 // one synced drag along drag_path: as drag_run_free, with one wait per frame:
-// race (cga_sync) when both the old and the new position start at or below DRAG_RACE_Y,
-// otherwise chase (cga_sync_row past the bottom of both), so the update finishes
-// within the refresh and the beam never catches the card
+// cga_sync_area over the union of the old and the new position, racing when its top
+// is at or below DRAG_RACE_Y and chasing otherwise, so the update finishes within
+// the refresh and the beam never catches the card
 // returns ticks taken
 static uint32_t drag_run_sync(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
                               cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
@@ -415,8 +415,7 @@ static uint32_t drag_run_sync(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_
     for(uint16_t i = 1; i < frames; ++i) {
         uint16_t y_old = (uint16_t)(drag_path[i - 1] >> 16);
         uint16_t y_new = (uint16_t)(drag_path[i] >> 16);
-        if((y_old < y_new ? y_old : y_new) >= DRAG_RACE_Y) cga_sync();                  // race
-        else cga_sync_row((y_old > y_new ? y_old : y_new) + under->height);             // chase
+        cga_sync_area(y_old < y_new ? y_old : y_new, (y_old > y_new ? y_old : y_new) + under->height, DRAG_RACE_Y);
         cga_hi_block_paste_copy(under->blocks[0], drag_path[i - 1], drag_path[i], under->width, under->height);
         cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[i], card->width, card->height);
     }

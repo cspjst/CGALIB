@@ -168,6 +168,7 @@ diag  sync     640    194   60.0     16649
   - 62 would gain that time only for cards with a top between lines 62 and 69, a thin band, and 62 is the edge where the race only just works on 86Box's 6.3 ms. A timer interrupt mid-update or slower VRAM on the real XT would tear the card there.
   - 70 sits near the middle of the 62..80 overlap, with about 8 lines (0.5 ms) of slack either way; that margin is worth more than the CPU.
   - If spare CPU becomes the limit (more actors, game logic), set the threshold from the update time measured on the real XT, not by tuning on 86Box.
+- **`cga_sync_area` (20 Dec 2026, later):** the race-or-chase choice moved into one raw asm routine, `cga_sync_area(top, bottom, cutoff)`, called once per frame. The 86Box run (00:28:29) is identical to the one above: synced fps is capped at 60, so the saving (one C branch and one far call per frame) can only show as spare CPU, which this bench doesn't measure. Kept because it reads better and documents the rule where it is used.
 - In DOSBox-X the same run reports 120 fps (horizontal) and 83.8 (vertical, diagonal) synced and tears worse than free running, because `cga_sync` there can return on the second, mid-screen pulse. Race or chase can only be judged on 86Box or real hardware.
 
 ### IBM XT (8088 4.77 MHz, CGA)
