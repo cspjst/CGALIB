@@ -7,9 +7,10 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 Next session: Jeremy sets it. Open items: the version 2 drag bench on 86Box and the real XT (blit_bench.md has an empty slot); the earlier open items (wrapper bodies for `cga_hi_blit_and` / `_or`, `inline` in the header, the 5140 run) still stand.
 
 - **Repo state:** clean and pushed, up to 270705b.
-  - 330cece: Claude's own files (the three .asm and test_cga_blit.c).
+  - 330cece: committed by Claude with the trailer as all Claude's own; that overclaims. Jeremy's ruling (20 Dec): cga_sync_row.asm and the test changes are Claude's own work. cga_hi_blit_draw_raw.asm and cga_hi_block_paste_copy_raw.asm are workshop work, Claude reshuffling Jeremy's own routines (his AND and OR blits, his block paste and copy) into one pass and one call, so they are Jeremy's. The pushed commit was left as it is; this note is the correction.
   - 270705b (Jeremy): the workshop edits to cga_hi_blit.h, cga_hi_blit.c and cga_sync.h, plus blit_bench.md (Claude's version 2 write-up, committed under Jeremy's name), bin/TEST.exe and bin/DRAGTIME.TXT.
-- **What changed (Jeremy's requests, Claude wrote the code):**
+  - **For next time:** combining or rearranging Jeremy's existing routines counts as workshop work even when it lands in a new file. Claude's own is new logic (here cga_sync_row), tests, tools and their exes.
+- **What changed (Jeremy's requests, Claude did the work; see the attribution above):**
   - `cga_hi_blit_draw` is now one pass: `cga_hi_blit_draw_raw.asm`, VRAM = (VRAM AND mask) OR image, `lodsw / and ax,es:[di] / or ax,[si+bx-2] / stosw`. Mask at DS:SI, image at DS:SI+BX, so `@warn` bmps[x mod 8] and masks[x mod 8] must share a segment (true for slices of one strip). Raw signature `(bmps, p, masks, w, h)`: masks (far), w and h on the stack, `ret 8`. The old two-pass inline draw is gone; `cga_hi_blit_and_raw` / `_or_raw` remain. Jeremy chose the wrapper to check entry only (no FP_SEG fallback, no i86.h).
   - `cga_hi_block_paste_copy(buf, p_old, p_new, w, h)`: `cga_hi_block_paste_copy_raw.asm` pastes the save-under at the old position, then copies the new position into it. The paste finishes first, so the areas may overlap.
   - Neither routine syncs (Jeremy: sync pulled out of both, one wait per frame by the caller). Sync-inside versions were tried first: two waits per frame halve the rate on a real CGA.
