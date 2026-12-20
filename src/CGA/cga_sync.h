@@ -47,4 +47,18 @@ void cga_sync(void);
     0x74 0xFB               /* jz   -5, wait for start */           \
     modify exact [ax dx];
 
+/**
+ * wait for the start of CGA vertical retrace, then for the beam to finish
+ * the first row display lines (0..200), so an area wholly above that line can be
+ * updated without the beam catching it (chase the beam)
+ * returns as display line row - 1 ends; row 0 returns as line 0 starts,
+ * row 200 as the last line ends
+ * an interrupt longer than one line (63.5 us) mid-count makes the wait end late
+ * the CPU waits up to row x 63.5 us, 12.7 ms for row 200
+ * @warn hangs on non CGA hardware, as cga_sync
+ */
+void cga_sync_row(uint16_t row);
+// "*" undecorated name for .asm; row in AX
+#pragma aux cga_sync_row "*" parm [ax] modify exact [ax cx dx];
+
 #endif
