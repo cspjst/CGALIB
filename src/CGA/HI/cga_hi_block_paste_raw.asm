@@ -1,3 +1,4 @@
+; (c) 2026 Jeremy Simon Thornton
 ; cga_hi_block_paste_raw
 ; paste a row-order raster to CGA mode 6 VRAM at the byte containing x,y
 ; the low 3 bits of x are ignored, handles the odd/even bank interleave per row

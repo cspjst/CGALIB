@@ -1,9 +1,7 @@
-#ifndef CGA_SYNC_H
-#define CGA_SYNC_H
-
-#include <stdint.h>
-
 /**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ *
  * CGA vertical retrace helpers, inlined by Watcom #pragma aux
  *
  * both read the CGA status register, port 3DAh, bit 3 set during vertical retrace
@@ -11,9 +9,12 @@
  *   3DAh = CGA_STATUS_PORT
  *   08h  = CGA_STATUS_VRETRACE
  *
- * non CGA hardware (e.g. MDA status at 3BAh) never sets this bit on 3DAh,
- * so cga_sync will hang there
+ * @warn non CGA hardware (e.g. MDA status at 3BAh) never sets this bit on 3DAh, so cga_sync will hang there
  */
+#ifndef CGA_SYNC_H
+#define CGA_SYNC_H
+
+#include <stdint.h>
 
 /**
  * test CGA vertical retrace, never waits
@@ -48,11 +49,10 @@ void cga_sync(void);
     modify exact [ax dx];
 
 /**
- * wait for the start of CGA vertical retrace, then for the beam to finish
- * the first row display lines (0..200), so an area wholly above that line can be
- * updated without the beam catching it (chase the beam)
- * returns as display line row - 1 ends; row 0 returns as line 0 starts,
- * row 200 as the last line ends
+ * 1. wait for the start of CGA vertical retrace
+ * 2. then for the beam to finish the first row display lines (0..200)
+ * Thus an area wholly above that line can be updated without the beam catching it (chase the beam)
+ * returns as display line row - 1 ends; row 0 returns as line 0 starts, row 200 as the last line ends
  * an interrupt longer than one line (63.5 us) mid-count makes the wait end late
  * the CPU waits up to row x 63.5 us, 12.7 ms for row 200
  * @warn hangs on non CGA hardware, as cga_sync

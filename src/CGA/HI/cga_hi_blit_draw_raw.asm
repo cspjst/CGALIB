@@ -1,9 +1,10 @@
+; (c) 2026 Jeremy Simon Thornton
 ; cga_hi_blit_draw_raw
 ; draw a masked bitmap to CGA mode 6 VRAM at pixel x,y in one pass:
 ; VRAM = (VRAM AND mask) OR image, using the pre-rotated blocks for x mod 8
 ; handles the odd/even bank interleave per row
 ; no clipping, caller ensures bitmap lies within 640 x 200
-; caller ensures masks[x mod 8] and bmps[x mod 8] share a segment
+; NB caller ensures masks[x mod 8] and bmps[x mod 8] share a segment
 ; (true for slices of one strip, which share each preshift block)
 ;
 ; entry: DX:AX -> char* const* bmps[8]   BX x   CX y
@@ -109,13 +110,15 @@ OBYTE1: dec     dx
 OB0:    sub     di, RUN_PATCH               ; patched: bank 0 next + byte width
         jmp     OBANK0
         ; 5.0 even byte width ergo 1 or more words per row
-WEVEN:  test    di, CGA_BANK_BIT
+WEVEN:  dec     bx                          ; setup BX for image
+        dec     bx
+        test    di, CGA_BANK_BIT
         jnz     EBANK1
         ; 5.1 draw bank 0 row
 EBANK0: mov     cx, bp                      ; load word width counter
 EROW0:  lodsw                               ; AX mask word, SI += 2
         and     ax, es:[di]                 ; AX &= VRAM
-        or      ax, [si + bx - 2]           ; AX |= image word
+        or      ax, [si + bx]               ; AX |= image word
         stosw                               ; VRAM = AX, DI += 2
         loop    EROW0                       ; for whole row
         dec     dx
@@ -125,7 +128,7 @@ EB1:    add     di, RUN_PATCH               ; patched: bank 1 stride - byte widt
 EBANK1: mov     cx, bp                      ; load word width counter
 EROW1:  lodsw                               ; AX mask word, SI += 2
         and     ax, es:[di]                 ; AX &= VRAM
-        or      ax, [si + bx - 2]           ; AX |= image word
+        or      ax, [si + bx]               ; AX |= image word
         stosw                               ; VRAM = AX, DI += 2
         loop    EROW1                       ; for whole row
         dec     dx

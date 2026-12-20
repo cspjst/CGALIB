@@ -1,3 +1,4 @@
+; (c) 2026 Jeremy Simon Thornton
 ; cga_hi_blit_and_raw
 ; AND a bitmap to CGA mode 6 VRAM at pixel x,y using the pre-rotated
 ; block for x mod 8, handles the odd/even bank interleave per row

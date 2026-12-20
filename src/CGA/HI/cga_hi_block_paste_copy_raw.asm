@@ -1,3 +1,4 @@
+; (c) 2026 Jeremy Simon Thornton
 ; cga_hi_block_paste_copy_raw
 ; move a save-under in one call: paste buf to the byte-aligned area at the old x,y,
 ; then copy the byte-aligned area at the new x,y from VRAM into buf

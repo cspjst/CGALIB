@@ -1,16 +1,15 @@
 ; cga_sync_row
-; wait for the start of CGA vertical retrace, then for the beam to finish
-; drawing the first row display lines, so the caller can update any area
-; above that line without the beam catching it (chase the beam)
+; 1. wait for the start of CGA vertical retrace
+; 2. then for the beam to finish drawing the first row display lines
+; thus, the caller can update any area above that line without the beam catching it
+; aka "chase the beam"
 ; returns as display line row - 1 ends; row 0 returns as line 0 starts,
 ; row 200 as the last line ends, at the start of vertical blanking
 ;
 ; reads the CGA status register 3DAh:
-;   bit 3 set during vertical retrace
-;   bit 0 set whenever the display is blanked, horizontal or vertical,
-;   so it stays set from the end of line 199 to the start of line 0
-; an interrupt longer than one line (63.5 us) mid-count misses a line,
-; so the wait ends late, the safe direction
+; + bit 3 set during vertical retrace
+; + bit 0 set whenever the display is blanked, horizontal or vertical - ie it stays set from the end of line 199 to the start of line 0
+; NB an interrupt longer than one line (63.5 us) mid-count misses a line, so the wait ends late, the safe direction
 ; non CGA hardware never sets bit 3 on 3DAh, so this hangs there, as cga_sync
 ;
 ; entry: AX row (0..200)
