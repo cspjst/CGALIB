@@ -2,6 +2,25 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Handover (20 Dec 2026, evening): 60 fps drag with no tearing
+
+Next session: Jeremy sets it. Open items: the version 2 drag bench on 86Box and the real XT (blit_bench.md has an empty slot); the earlier open items (wrapper bodies for `cga_hi_blit_and` / `_or`, `inline` in the header, the 5140 run) still stand.
+
+- **Repo state:** clean and pushed, up to 270705b.
+  - 330cece: Claude's own files (the three .asm and test_cga_blit.c).
+  - 270705b (Jeremy): the workshop edits to cga_hi_blit.h, cga_hi_blit.c and cga_sync.h, plus blit_bench.md (Claude's version 2 write-up, committed under Jeremy's name), bin/TEST.exe and bin/DRAGTIME.TXT.
+- **What changed (Jeremy's requests, Claude wrote the code):**
+  - `cga_hi_blit_draw` is now one pass: `cga_hi_blit_draw_raw.asm`, VRAM = (VRAM AND mask) OR image, `lodsw / and ax,es:[di] / or ax,[si+bx-2] / stosw`. Mask at DS:SI, image at DS:SI+BX, so `@warn` bmps[x mod 8] and masks[x mod 8] must share a segment (true for slices of one strip). Raw signature `(bmps, p, masks, w, h)`: masks (far), w and h on the stack, `ret 8`. The old two-pass inline draw is gone; `cga_hi_blit_and_raw` / `_or_raw` remain. Jeremy chose the wrapper to check entry only (no FP_SEG fallback, no i86.h).
+  - `cga_hi_block_paste_copy(buf, p_old, p_new, w, h)`: `cga_hi_block_paste_copy_raw.asm` pastes the save-under at the old position, then copies the new position into it. The paste finishes first, so the areas may overlap.
+  - Neither routine syncs (Jeremy: sync pulled out of both, one wait per frame by the caller). Sync-inside versions were tried first: two waits per frame halve the rate on a real CGA.
+  - `cga_sync_row(row)`: `src/CGA/cga_sync_row.asm`, a far routine. Waits for retrace start (3DAh bit 3), then for display line 0 (bit 0 low), then counts line ends (bit 0 high) and returns as line row - 1 ends. Pragma `parm [ax] modify exact [ax cx dx]`.
+  - test_cga_blit.c: `drag_start`, `drag_end`, `drag_run_free` (paste_copy, draw) and `drag_run_sync` (`cga_sync_row(max(y_old, y_new) + h)`, paste_copy, draw), with no `if` in either loop.
+- **Results (DOSBox-X, machine=cga, cycles=324; Jeremy's run matched Claude's headless run):** free 6.7 ms per frame, 149 fps (version 1 took 9.7 ms, 103 fps). Synced 60.0 on all paths, and Jeremy saw no tearing. Details in src/BENCH/blit_bench.md.
+- **Found on the way:** DOSBox-X raises 3DAh bit 3 twice per refresh in mode 6 (1,198 rising edges in 10 s, against 599 in text mode). A frame short enough to catch the second pulse reports 120 fps synced and tears, because the beam is mid-screen. Seen with both sync-inside versions: the horizontal card showed only its top third, and the vertical and diagonal cards sank at the ends of their runs. A real CGA has one vertical sync per refresh in mode 6, so DOSBox-X synced figures in mode 6 aren't trustworthy without the beam chase.
+- **Beam chase reasoning:** the beam reaches display line 0 about 2.4 ms after the retrace starts, then 63.5 us per line. Updating behind the beam leaves about 14 ms (16.7 ms less the card's 2.5 ms) before it comes back to the card. The CPU waits up to 12.7 ms at the bottom of the screen.
+- **ACTORLIB:** its vendored CGA headers and CGA.lib predate all of this; its notes say to re-vendor.
+- **Historiography:** still missing.
+
 ## Handover (20 Dec 2026)
 
 Next session: Jeremy sets it. Open items: bodies for the checked wrappers `cga_hi_blit_and` and `cga_hi_blit_or` (declared in cga_hi_blit.h, no body in cga_hi_blit.c; tests call the raw entries or `cga_hi_blit_draw`); whether `cga_hi_blit_draw` stays `inline` in the header; the drag bench on the real IBM XT and on Jeremy's IBM 5140 Convertible (Trello "CGALIB: blit drag bench on the real IBM XT").
