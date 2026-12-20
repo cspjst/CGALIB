@@ -2,6 +2,28 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Handover (20 Dec 2026, late): race or chase, 60 fps on the 86Box XT
+
+Next session: Jeremy sets it. Open: the version 2 drag bench on the real XT (Trello https://trello.com/c/s7Fn4KDc); wrapper bodies for `cga_hi_blit_and` / `_or`; `inline` in the header; the 5140 run. The earlier "evening" handover below still holds except where this one updates it.
+
+- **Repo state:** clean and pushed, up to 0f5ec39.
+  - 9ddad1a (Jeremy): optimised masked blit indexing.
+  - 86f2af0 (Claude): drag_run_sync races or chases; the 86Box version 2 results in blit_bench.md.
+  - a4fc938 (Claude): `src/CGA/cga_sync_area.asm`; drag_run_sync uses it.
+  - 0f5ec39 (Jeremy): the `cga_sync_area` declaration in cga_sync.h (workshop), bin/DRAGTIME.TXT, bin/TEST.exe.
+- **86Box XT, version 2, chase only:** free 6.3 ms per frame (159 fps, version 1 took 8.3 ms); synced only 52.8 fps horizontal and 40.4 vertical/diagonal. Each frame waited for a fresh retrace and then for the beam, so a card low on the screen finished after the next retrace and lost a whole refresh. DOSBox-X had shown 60 only because of its second, mid-screen retrace pulse.
+- **Race or chase (Jeremy asked; Claude wrote):** `cga_sync_area(top, bottom, cutoff)`, raw asm, `parm [ax] [bx] [cx] modify exact [ax cx dx]`.
+  - Race when top >= cutoff: wait for the retrace and go, finishing before the beam reaches the card.
+  - Chase otherwise: wait for the retrace, then for the beam to pass line bottom - 1.
+  - It compares once up front, and each path has its own retrace wait.
+  - The drag calls `cga_sync_area(min y, max y + 40, DRAG_RACE_Y)`.
+  - **Result on the 86Box XT:** 60.0 on every path, no tearing (Jeremy: "it looks beautiful on 86box!"). In DOSBox-X it shows 120 / 83.8 and tears worse than free running, because `cga_sync` there returns on the fake pulse: judge sync only on 86Box or hardware.
+- **Cutoff rule:** CGA mode 6 vsync is at line 224 of 262, so display line 0 starts about 38 lines (2.4 ms) after the retrace; a line takes 63.5 us. With the update U lines long, race is safe while top >= U - 38, and chase while bottom <= 224 - U. For 6.3 ms (99 lines), race works from line 61 and chase up to a bottom of 125.
+- **Decided (Jeremy, 20 Dec): cutoff 70, not 62.** The cutoff doesn't change fps; it only trades spare CPU per frame (race leaves about 10 ms, chase near the cutoff about 1 ms). 62 is the tearing edge; 70 is mid-overlap with about 0.5 ms slack either way. Recompute it from the real XT's update time if CPU gets tight. Jeremy: `cga_sync_area` gains nothing measurable over the C branch, but it is more intuitive and self-documenting, so it stays.
+- **Unsynced:** Jeremy: for drag and drop, not syncing may be acceptable; to be seen on hardware.
+- **Attribution:** cga_sync_row and cga_sync_area are Claude's (new logic). The one-pass draw and paste-copy are Jeremy's, as workshop work (see the evening handover).
+- **Historiography:** still missing.
+
 ## Handover (20 Dec 2026, evening): 60 fps drag with no tearing
 
 Next session: Jeremy sets it. Open items: the version 2 drag bench on 86Box and the real XT (blit_bench.md has an empty slot); the earlier open items (wrapper bodies for `cga_hi_blit_and` / `_or`, `inline` in the header, the 5140 run) still stand.
