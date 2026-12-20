@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "../include/ENV/env_video_mode.h"
 
@@ -203,11 +204,138 @@ void test_hi_blit_and() {
     cga_hi_bmp_strip_free(strip);                   // frees bmp too
 }
 
+#define TEST_FACES          52      // CARDPACK.CG8 cells 0..51 are the card faces
+#define TEST_BACK_FIRST     54      // cells 54..59 are the card backs
+#define TEST_BACKS          6
+#define TEST_SCATTER        24      // cards per background
+
+// a 50% dithered grey screen, AAh even rows and 55h odd rows, as a row-order 640 x 200 raster for cga_hi_screen_paste
+static cga_hi_bmp_t* new_grey() {
+    cga_hi_bmp_t* grey = cga_hi_bmp_new(640, 200, 1);
+    if(!grey) return NULL;
+    if(!cga_hi_bmp_alloc_blocks(grey, 1)) { cga_hi_bmp_free(grey); return NULL; }
+    for(uint16_t y = 0; y < 200; ++y)
+        memset(grey->blocks[0] + y * 80, (y & 1) ? 0x55 : 0xAA, 80);
+    return grey;
+}
+
+// draw TEST_SCATTER random cards, faces and backs (mask AND, then card OR), at random on-screen positions
+static void scatter_cards(const cga_hi_bmp_strip_t* strip, cga_hi_bmp_slice_t* mask) {
+    cga_point_t p;
+    srand(1);                                       // same cards and places on every background
+    for(uint16_t i = 0; i < TEST_SCATTER; ++i) {
+        uint16_t n = rand() % (TEST_FACES + TEST_BACKS);
+        if(n >= TEST_FACES) n += TEST_BACK_FIRST - TEST_FACES;     // skip cells 52 and 53
+        cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, n);
+        if(!card) return;
+        p.x = rand() % (640 - card->width + 1);
+        p.y = rand() % (200 - card->height + 1);
+        cga_hi_blit_draw(card->blocks, mask->blocks, p.u, card->width, card->height);
+        cga_hi_bmp_slice_free(card);
+    }
+}
+
+// scatter masked cards over black, then over a 50% dithered grey (AAh even rows, 55h odd rows)
+void test_hi_blit_draw() {
+    char file[] = "..\\img\\cardpack.cg8";
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
+    if(!bmp) return;
+    cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
+    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
+    if(!mask) { cga_hi_bmp_strip_free(strip); return; }
+    cga_hi_bmp_t* grey = new_grey();
+    if(!grey) goto release;
+    printf("file %s, %u cells, mask is cell %u\n", file, strip->cell_count, TEST_MASK_CELL);
+    printf("expect %u faces and backs with clean rounded corners over black, then the same over grey\n", TEST_SCATTER);
+    printf("switch mode press <ENTER>\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    // 1. black background
+    cga_hi_cls();
+    scatter_cards(strip, mask);
+    getchar();
+    // 2. dithered grey background: the corners and the margin must keep the dither
+    cga_sync();
+    cga_hi_screen_paste(grey->blocks[0]);
+    scatter_cards(strip, mask);
+    getchar();
+    env_set_video_mode(old);
+release:
+    cga_hi_bmp_free(grey);                          // NULL safe
+    cga_hi_bmp_slice_free(mask);
+    cga_hi_bmp_strip_free(strip);                   // frees bmp too
+}
+
+// sin(2 pi i / 256) x 256, cos(a) = TEST_SIN[(a + 64) & 255], no floating point on the 8086
+static const int16_t TEST_SIN[256] = {
+       0,    6,   13,   19,   25,   31,   38,   44,   50,   56,   62,   68,   74,   80,   86,   92,
+      98,  104,  109,  115,  121,  126,  132,  137,  142,  147,  152,  157,  162,  167,  172,  177,
+     181,  185,  190,  194,  198,  202,  206,  209,  213,  216,  220,  223,  226,  229,  231,  234,
+     237,  239,  241,  243,  245,  247,  248,  250,  251,  252,  253,  254,  255,  255,  256,  256,
+     256,  256,  256,  255,  255,  254,  253,  252,  251,  250,  248,  247,  245,  243,  241,  239,
+     237,  234,  231,  229,  226,  223,  220,  216,  213,  209,  206,  202,  198,  194,  190,  185,
+     181,  177,  172,  167,  162,  157,  152,  147,  142,  137,  132,  126,  121,  115,  109,  104,
+      98,   92,   86,   80,   74,   68,   62,   56,   50,   44,   38,   31,   25,   19,   13,    6,
+       0,   -6,  -13,  -19,  -25,  -31,  -38,  -44,  -50,  -56,  -62,  -68,  -74,  -80,  -86,  -92,
+     -98, -104, -109, -115, -121, -126, -132, -137, -142, -147, -152, -157, -162, -167, -172, -177,
+    -181, -185, -190, -194, -198, -202, -206, -209, -213, -216, -220, -223, -226, -229, -231, -234,
+    -237, -239, -241, -243, -245, -247, -248, -250, -251, -252, -253, -254, -255, -255, -256, -256,
+    -256, -256, -256, -255, -255, -254, -253, -252, -251, -250, -248, -247, -245, -243, -241, -239,
+    -237, -234, -231, -229, -226, -223, -220, -216, -213, -209, -206, -202, -198, -194, -190, -185,
+    -181, -177, -172, -167, -162, -157, -152, -147, -142, -137, -132, -126, -121, -115, -109, -104,
+     -98,  -92,  -86,  -80,  -74,  -68,  -62,  -56,  -50,  -44,  -38,  -31,  -25,  -19,  -13,   -6,
+};
+
+#define TEST_CIRCLE_CARDS   (TEST_FACES + TEST_BACKS)   // the whole strip but cells 52 and 53
+#define TEST_CIRCLE_RY      80      // rows: card centre stays 20..180, the card on screen
+#define TEST_CIRCLE_RX      192     // columns: 80 x 2.4, mode 6 pixels are 2.4 times taller than wide on 4:3
+
+// every face and back, cells 0..51 then 54..59, drawn masked around a circle over the grey
+void test_hi_blit_circle() {
+    cga_point_t p;
+    char file[] = "..\\img\\cardpack.cg8";
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
+    if(!bmp) return;
+    cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
+    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
+    if(!mask) { cga_hi_bmp_strip_free(strip); return; }
+    cga_hi_bmp_t* grey = new_grey();
+    if(!grey) goto release;
+    printf("file %s, %u cells, %u cards around a circle\n", file, strip->cell_count, TEST_CIRCLE_CARDS);
+    printf("expect a ring of faces then backs over grey, clean corners, each card over the last\n");
+    printf("switch mode press <ENTER>\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    cga_sync();
+    cga_hi_screen_paste(grey->blocks[0]);
+    for(uint16_t i = 0; i < TEST_CIRCLE_CARDS; ++i) {
+        uint16_t n = (i < TEST_FACES) ? i : i + TEST_BACK_FIRST - TEST_FACES;   // skip cells 52 and 53
+        uint8_t a = (uint8_t)((i * 256u) / TEST_CIRCLE_CARDS);                  // angle, 0 = 3 o'clock, clockwise
+        cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, n);
+        if(!card) break;
+        // centre 320,100, then card top left: offset by half the card
+        p.x = 320 + (int16_t)(((int32_t)TEST_CIRCLE_RX * TEST_SIN[(uint8_t)(a + 64)]) >> 8) - (card->width >> 1);
+        p.y = 100 + (int16_t)(((int32_t)TEST_CIRCLE_RY * TEST_SIN[a]) >> 8) - (card->height >> 1);
+        cga_hi_blit_draw(card->blocks, mask->blocks, p.u, card->width, card->height);
+        cga_hi_bmp_slice_free(card);
+    }
+    getchar();
+    env_set_video_mode(old);
+release:
+    cga_hi_bmp_free(grey);                          // NULL safe
+    cga_hi_bmp_slice_free(mask);
+    cga_hi_bmp_strip_free(strip);                   // frees bmp too
+}
+
 void test_blit() {
     //test_hi_screen_paste();
     //test_hi_screen_copy();
     //test_hi_block_paste();
     //test_hi_block_copy();
     //test_hi_blit_paste();
-    test_hi_blit_and();
+    //test_hi_blit_and();
+    //test_hi_blit_draw();
+    test_hi_blit_circle();
 }

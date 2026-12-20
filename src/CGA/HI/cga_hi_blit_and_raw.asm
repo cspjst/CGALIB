@@ -89,7 +89,7 @@ OROW1:  lodsw                               ; AX pixel word
         loop    OROW1                       ; for whole row
 OBYTE1: dec     dx
         jz      DONE
-OB0:    add     di, RUN_PATCH               ; patched: bank 0 next + byte width
+OB0:    sub     di, RUN_PATCH               ; patched: bank 0 next + byte width
         jmp     OBANK0
         ; 5.0 even byte width ergo 1 or more words per row
 WEVEN:  test    di, CGA_BANK_BIT

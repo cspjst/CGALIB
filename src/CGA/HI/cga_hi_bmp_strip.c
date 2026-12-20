@@ -101,9 +101,9 @@ error:
 cga_hi_bmp_slice_t* cga_hi_bmp_strip_slice(const cga_hi_bmp_strip_t* strip, uint16_t n) {
     cga_hi_bmp_slice_t* slice;
 
-    if (!strip || n > strip->cell_count) { errno = EINVAL; goto error; }
+    if (!strip || n >= strip->cell_count) { errno = EINVAL; goto error; }
     slice = cga_hi_bmp_slice_new(strip->bmp, n * strip->cell_height, strip->cell_height);
-    if (!slice) { errno = EINVAL; goto error; };
+    if (!slice) goto error;
     return slice;
 
 error:
