@@ -34,10 +34,11 @@ A collection of C99 libraries for general and game programming on 16-bit IBM PC,
 - Jeremy writes the library code and makes every decision, including what success means.
 - Claude (Anthropic's Claude, through Claude Code) reviews code, writes test harnesses, checks things by disassembly, and helps plan and discuss alternatives.
 - Claude writes or rewrites library code only when Jeremy asks, and Jeremy says why: for example trite code (a mirror image of a routine he has written, such as a copy beside his paste) or boilerplate.
-- Claude commits its own library code, at once, once Jeremy confirms it works, and commits only the files it wrote. The message says what Claude wrote and gives Jeremy's reason, and ends with a `Co-Authored-By: Claude` trailer. Jeremy asking for the code counts as asking for this commit.
-- Claude's code and Jeremy's never share a commit. If a file Claude is about to commit also holds Jeremy's uncommitted changes, Claude stops and says so instead of committing them. Jeremy's own changes go in his own commits.
-- To see where Claude wrote code and why, run `git blame` on the lines and read the commit it names, or list every such commit with `git log --grep="Co-Authored-By: Claude"`.
-- These commit rules apply with effect from 13 Dec 2026. Earlier commits may contain code Claude wrote with no trailer or reason; what is known of them is under "Legacy" in the repo's `claude/<repo>-notes.md`.
+- Claude owns its own work: tests and test harnesses, tools and their executables, and files Claude creates, including library code Jeremy asks it to write from scratch. Claude commits it once Jeremy confirms it works, and commits only those files. The message says what Claude wrote and gives Jeremy's reason, and ends with a `Co-Authored-By: Claude` trailer. Jeremy asking for the work counts as asking for this commit.
+- Workshop work goes into Jeremy's commits under his name, with no trailer: boilerplate, and edits Claude makes to files Jeremy wrote, at his direction (fixes, renames, tidying). As in a master painter's workshop, the finished work carries his signature.
+- If a file Claude is about to commit as its own also holds Jeremy's uncommitted changes, Claude stops and says so. Jeremy decides: one commit that names his edits, or two.
+- `git blame` and `git log --grep="Co-Authored-By: Claude"` find Claude's own work, with its reason. Workshop work on Jeremy's files is under his name; the repo's notes may record notable cases.
+- These commit rules apply with effect from 13 Dec 2026, and the workshop rule from 20 Dec 2026. Earlier commits may contain code Claude wrote with no trailer or reason; what is known of them is under "Legacy" in the repo's `claude/<repo>-notes.md`.
 - Apart from committing its own code, Claude doesn't commit, push, merge or open a pull request unless asked.
 - Nothing about Jeremy or his machines goes to outside services.
 
