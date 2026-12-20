@@ -59,5 +59,6 @@ A SessionStart hook in `~/.claude/settings.json` (startup, resume, clear, compac
 
 - CGALIB board: https://trello.com/b/MJ5thSFN/cgalib. It also holds the ENVLIB, DOSLIB, BIOSLIB and MEMLIB cards, told apart by label.
 - MOUSELIB board: https://trello.com/b/Q14Oqc7v/mouselib (Jeremy's own).
+- ACTORLIB board: https://trello.com/b/hCMGm98o/actorlib (created 20 Dec 2026).
 - Lists: Maybe, Backlog, Todo, Doing, Done. Cards are prefixed "LIBNAME: "; Claude-owned tasks are prefixed "[Claude]". Priority labels: HIGH red, MEDIUM yellow, LOW green (MOUSELIB's labels are still unnamed).
 - Search for a board by name before creating one: on 7 Dec 2026 Claude created a duplicate MOUSELIB board (https://trello.com/b/IZm3gwHW) by not searching first.
