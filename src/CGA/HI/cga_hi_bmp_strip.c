@@ -98,17 +98,13 @@ error:
     return NULL;
 }
 
-const char** cga_hi_bmp_strip_select(const cga_hi_bmp_strip_t* strip, uint16_t cell) {
-    const char** blocks;
-    uint16_t stride;
+cga_hi_bmp_slice_t* cga_hi_bmp_strip_slice(const cga_hi_bmp_strip_t* strip, uint16_t n) {
+    cga_hi_bmp_slice_t* slice;
 
-    if(!strip) { errno = EINVAL; goto error; }
-    blocks = strip->bmp->blocks;
-    stride = cell * strip->bmp->block_size;
-    //test stride is within the strip
-    for(int i = 0; i < strip->cell_count; ++i)
-        blocks[i] = blocks[i] + stride;
-    return blocks;
+    if (!strip || n > strip->cell_count) { errno = EINVAL; goto error; }
+    slice = cga_hi_bmp_slice_new(strip->bmp, n * strip->cell_height, strip->cell_height);
+    if (!slice) { errno = EINVAL; goto error; };
+    return slice;
 
 error:
     perror(__FUNCTION__);

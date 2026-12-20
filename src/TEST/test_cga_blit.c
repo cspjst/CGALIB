@@ -13,6 +13,7 @@
 #include "../CGA/HI/cga_hi_plot.h"
 #include "../CGA/cga_sync.h"
 #include "../CGA/HI/cga_hi_fgcol.h"
+#include "../CGA/HI/cga_hi_bmp_strip.h"
 
 #define TEST_CARD_HEIGHT    40      // CARDPACK.CG8 is a strip of 40 x 40 cards
 #define TEST_CARDS          13      // one suit, 13 ENTERs + final stay under 25 echoed lines
@@ -20,15 +21,19 @@
 void test_hi_blit_paste() {
     cga_point_t p;
     char file[] = "..\\img\\cardpack.cg8";
-    cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
-    if(!bmp) return;
-    printf("file %s read %u x %u bytes, %u cards\n", file, bmp->block_count, bmp->block_size, bmp->height / TEST_CARD_HEIGHT);
+    //cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
+    cga_hi_bmp_strip_t* strip =cga_hi_bmp_strip_new(
+        cga_hi_bmp_load_raw(file),
+        TEST_CARD_HEIGHT
+    );
+    if(!strip) return;
+    printf("file %s read %u x %u bytes, %u cards\n", file, strip->bmp->block_count, strip->bmp->block_size, strip->bmp->height / TEST_CARD_HEIGHT);
     printf("expect a fanned suit, each card over the last, every x mod 8 in the first 8\n");
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
     for(uint16_t i = 0; i < TEST_CARDS; ++i) {
-        cga_hi_bmp_slice_t* card = cga_hi_bmp_slice_new(bmp, i * TEST_CARD_HEIGHT, TEST_CARD_HEIGHT);
+        cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, i);
         if(!card) break;
         p.x = 37 + i * 13;              // 13 is odd: x mod 8 = 5,2,7,4,1,6,3,0 over the first 8 cards
         p.y = 20 + i * 4;               // each card overlaps the last by 27 x 36 pixels
@@ -39,7 +44,7 @@ void test_hi_blit_paste() {
     }
     getchar();
     env_set_video_mode(old);
-    cga_hi_bmp_free(bmp);
+    cga_hi_bmp_strip_free(strip);
 }
 
 void test_hi_screen_paste() {
