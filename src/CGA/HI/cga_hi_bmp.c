@@ -119,7 +119,7 @@ cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path) {
     // 1. open and read the header
     if(!file_path) { errno = EINVAL; goto error; }
     f = fopen(file_path, "rb");
-    if(!f) goto error;
+    if (!f) { err = errno; fprintf(stderr, "file \"%s\" cannot be opened\n", file_path); errno = err; goto error; }   // perror gives the reason
     if(!fread(hdr, sizeof hdr, 1, f)) { errno = EIO; goto close; }
     // 2. create the bitmap, cga_hi_bmp_new validates dimensions and block_count
     bmp = cga_hi_bmp_new(hdr[CGA_HI_BMP_OFFSET_WIDTH >> 1],

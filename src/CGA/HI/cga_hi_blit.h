@@ -118,7 +118,6 @@ void cga_hi_blit_or_raw(const char** bmps, uint32_t p, uint16_t w, uint16_t h);
  */
 inline void cga_hi_blit_draw(const char** bmps, const char** masks, uint32_t p, uint16_t w, uint16_t h) {
     if (!bmps || !masks || !w || !h) return;
-    cga_sync();
     cga_hi_blit_and_raw(masks, p, w, h);
     cga_hi_blit_or_raw(bmps, p, w, h);
 }

@@ -3,8 +3,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "../include/ENV/env_video_mode.h"
+#include "../include/BIOS/bios_clock_services.h"
 
 #include "../CGA/cga_types.h"
 #include "../CGA/HI/cga_hi_bmp.h"
@@ -329,6 +331,123 @@ release:
     cga_hi_bmp_strip_free(strip);                   // frees bmp too
 }
 
+#define DRAG_FILE           "DRAGTIME.TXT"  // appended, one block per run, 8.3
+#define DRAG_CELL           0       // the card dragged
+#define DRAG_TRIPS          2       // there and back, per path
+#define DRAG_MAX_FRAMES     (DRAG_TRIPS * 2 * 600)  // horizontal is the longest path
+#define DRAG_TICKS_PER_DAY  0x1800B0UL              // midnight rollover
+#define DRAG_US_PER_TICK    54925UL                 // 1 / 18.2065 Hz
+
+static uint32_t drag_path[DRAG_MAX_FRAMES];         // positions, prepared before timing
+
+// fill drag_path with DRAG_TRIPS round trips from x0,y0 by dx,dy for steps steps, returns the frame count
+static uint16_t drag_make_path(uint16_t x0, uint16_t y0, int16_t dx, int16_t dy, uint16_t steps) {
+    cga_point_t p;
+    uint16_t n = 0;
+    for(uint16_t t = 0; t < DRAG_TRIPS; ++t) {
+        for(uint16_t i = 0; i < steps; ++i) {           // there
+            p.x = x0 + dx * i; p.y = y0 + dy * i;
+            drag_path[n++] = p.u;
+        }
+        for(uint16_t i = steps; i > 0; --i) {           // and back
+            p.x = x0 + dx * i; p.y = y0 + dy * i;
+            drag_path[n++] = p.u;
+        }
+    }
+    return n;
+}
+
+static uint32_t drag_ticks() {
+    bios_ticks_since_midnight_t t;
+    bios_read_system_clock(&t);
+    return (uint32_t)t;
+}
+
+// one drag along drag_path: restore the save-under, save the new background, draw the card
+// synced: wait for retrace first, so the whole update starts in the retrace; free: no wait
+// returns ticks taken
+static uint32_t drag_run(uint16_t frames, int synced, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
+                         cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
+    uint32_t start, end;
+    cga_sync();
+    cga_hi_screen_paste(grey->blocks[0]);
+    // first frame outside the timing: nothing to restore yet
+    cga_hi_block_copy(under->blocks[0], drag_path[0], under->width, under->height);
+    cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[0], card->width, card->height);
+    start = drag_ticks();
+    while((end = drag_ticks()) == start) ;              // align to a tick edge
+    start = end;
+    for(uint16_t i = 1; i < frames; ++i) {
+        if(synced) cga_sync();
+        cga_hi_block_paste(under->blocks[0], drag_path[i - 1], under->width, under->height);
+        cga_hi_block_copy(under->blocks[0], drag_path[i], under->width, under->height);
+        cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[i], card->width, card->height);
+    }
+    end = drag_ticks();
+    if(end < start) end += DRAG_TICKS_PER_DAY;
+    return end - start;
+}
+
+// drag a card over the grey: horizontal across the centre, vertical, diagonal, each free and synced
+// times every run and appends the results to DRAG_FILE, for 86Box and the IBM XT
+void test_hi_blit_drag() {
+    static const char* names[3] = { "horiz", "vert", "diag" };
+    uint16_t frames[3];
+    uint32_t ticks[3][2];
+    char file[] = "cardpack.cg8";
+    cga_hi_bmp_t* under = NULL;
+    cga_hi_bmp_t* grey = NULL;
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
+    if(!bmp) return;
+    cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
+    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
+    cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, DRAG_CELL);
+    if(!mask || !card) goto release;
+    // the save-under: block copy and paste are byte aligned, and the card's 8 pixel margin
+    // takes the shift, so a card-sized block at the same x,y covers every byte drawn
+    under = cga_hi_bmp_new(card->width, card->height, 1);
+    if(!under || !cga_hi_bmp_alloc_blocks(under, 1)) goto release;
+    grey = new_grey();
+    if(!grey) goto release;
+    printf("drag card %u over grey: horizontal, vertical, diagonal, %u round trips each,\n", DRAG_CELL, DRAG_TRIPS);
+    printf("free running then synced to retrace, results appended to %s\n", DRAG_FILE);
+    printf("switch mode press <ENTER>\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    for(uint16_t k = 0; k < 3; ++k) {
+        if(k == 0) frames[k] = drag_make_path(0, 80, 1, 0, 600);      // x 0..600 at the centre row
+        if(k == 1) frames[k] = drag_make_path(300, 0, 0, 1, 160);     // y 0..160 at the centre column
+        if(k == 2) frames[k] = drag_make_path(220, 0, 1, 1, 160);     // x 220..380, y 0..160
+        ticks[k][0] = drag_run(frames[k], 0, card, mask, under, grey);
+        ticks[k][1] = drag_run(frames[k], 1, card, mask, under, grey);
+    }
+    env_set_video_mode(old);
+    // frames/s x 10 and us/frame in whole numbers, no floating point
+    FILE* f = fopen(DRAG_FILE, "a");
+    time_t now = time(NULL);
+    if(f) fprintf(f, "run %s", ctime(&now));
+    printf("path  sync  frames  ticks  fps     us/frame\n");
+    if(f) fprintf(f, "path  sync  frames  ticks  fps     us/frame\n");
+    for(uint16_t k = 0; k < 3; ++k)
+        for(uint16_t s = 0; s < 2; ++s) {
+            uint32_t t = ticks[k][s] ? ticks[k][s] : 1;
+            uint32_t fps10 = (uint32_t)frames[k] * 182065UL / (t * 1000UL);
+            uint32_t us = t * DRAG_US_PER_TICK / frames[k];
+            printf("%-5s %-5s %6u  %5lu  %3lu.%lu  %8lu\n", names[k], s ? "sync" : "free", frames[k], t, fps10 / 10, fps10 % 10, us);
+            if(f) fprintf(f, "%-5s %-5s %6u  %5lu  %3lu.%lu  %8lu\n", names[k], s ? "sync" : "free", frames[k], t, fps10 / 10, fps10 % 10, us);
+        }
+    if(f) { fprintf(f, "\n"); fclose(f); }
+    else printf("could not open %s\n", DRAG_FILE);
+    getchar();
+release:
+    cga_hi_bmp_free(grey);                          // NULL safe
+    cga_hi_bmp_free(under);
+    cga_hi_bmp_slice_free(card);
+    cga_hi_bmp_slice_free(mask);
+    cga_hi_bmp_strip_free(strip);                   // frees bmp too
+}
+
 void test_blit() {
     //test_hi_screen_paste();
     //test_hi_screen_copy();
@@ -337,5 +456,6 @@ void test_blit() {
     //test_hi_blit_paste();
     //test_hi_blit_and();
     //test_hi_blit_draw();
-    test_hi_blit_circle();
+    //test_hi_blit_circle();
+    test_hi_blit_drag();
 }

@@ -1,0 +1,18 @@
+run Sun Dec 20 17:05:49 2026
+path  sync  frames  ticks  fps     us/frame
+horiz free    2400    424  103.0      9703
+horiz sync    2400    728   60.0     16660
+vert  free     640    113  103.1      9697
+vert  sync     640    194   60.0     16649
+diag  free     640    113  103.1      9697
+diag  sync     640    194   60.0     16649
+
+run Sun Dec 20 17:22:18 2026
+path  sync  frames  ticks  fps     us/frame
+horiz free    2400    424  103.0      9703
+horiz sync    2400    728   60.0     16660
+vert  free     640    113  103.1      9697
+vert  sync     640    194   60.0     16649
+diag  free     640    113  103.1      9697
+diag  sync     640    194   60.0     16649
+

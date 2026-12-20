@@ -71,7 +71,7 @@ cga_hi_bmp_strip_t* cga_hi_bmp_strip_load_raw(const char* file_path) {
     // 1. open and read bitmap
     if (!file_path) { errno = EINVAL; goto error; }
     f = fopen(file_path, "rb");
-    if (!f) goto error;
+    if (!f) { err = errno; fprintf(stderr, "file \"%s\" cannot be opened\n", file_path); errno = err; goto error; }   // perror gives the reason
     bmp = cga_hi_bmp_load_raw(file_path);
     if (!bmp) goto close;
     // 2. read strip footer, the end of the file
