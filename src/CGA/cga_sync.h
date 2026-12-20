@@ -61,4 +61,19 @@ void cga_sync_row(uint16_t row);
 // "*" undecorated name for .asm; row in AX
 #pragma aux cga_sync_row "*" parm [ax] modify exact [ax cx dx];
 
+/**
+ * wait so that an update of display lines top .. bottom - 1 isn't caught by the beam
+ * race:  top >= cutoff, returns at the start of vertical retrace (as cga_sync);
+ *        the update must finish before the beam reaches line top
+ * chase: top < cutoff, also waits for the beam to finish line bottom - 1 (as cga_sync_row);
+ *        the update must finish before the next retrace
+ * the cutoff depends on how long the update takes, in display lines of 63.5 us:
+ *   race is safe while top >= update lines - 38, chase while bottom <= 224 - update lines
+ * e.g. a 6.3 ms update (99 lines): race from line 61, chase to bottom 125, cutoff about 70
+ * @warn hangs on non CGA hardware, as cga_sync
+ */
+void cga_sync_area(uint16_t top, uint16_t bottom, uint16_t cutoff);
+// "*" undecorated name for .asm; top in AX, bottom in BX, cutoff in CX
+#pragma aux cga_sync_area "*" parm [ax] [bx] [cx] modify exact [ax cx dx];
+
 #endif

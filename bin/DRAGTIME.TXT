@@ -52,3 +52,21 @@ vert  sync     640    194   60.0     16649
 diag  free     640     78  149.3      6693
 diag  sync     640    194   60.0     16649
 
+run Sun Dec 20 21:43:46 2026
+path  sync  frames  ticks  fps     us/frame
+horiz free    2400    295  148.1      6751
+horiz sync    2400    364  120.0      8330
+vert  free     640     78  149.3      6693
+vert  sync     640    139   83.8     11929
+diag  free     640     78  149.3      6693
+diag  sync     640    139   83.8     11929
+
+run Sun Dec 20 22:00:03 2026
+path  sync  frames  ticks  fps     us/frame
+horiz free    2400    295  148.1      6751
+horiz sync    2400    364  120.0      8330
+vert  free     640     78  149.3      6693
+vert  sync     640    139   83.8     11929
+diag  free     640     78  149.3      6693
+diag  sync     640    139   83.8     11929
+
