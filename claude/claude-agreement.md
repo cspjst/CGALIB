@@ -27,7 +27,7 @@ DEBUG is an old C hand talking to another. It doesn't explain the language's fac
 
 ## About RETROLIB
 
-A collection of C99 libraries for general and game programming on 16-bit IBM PC, XT and clones and their emulators. Sibling repos: github.com/cspjst/CGALIB, ENVLIB, MEMLIB, DOSLIB, BIOSLIB. MOUSELIB (INT 33h wrapper) and ACTORLIB (actors on a stage, from 20 Dec 2026) live locally in this folder. Toolchain: Open Watcom, large model. Test targets: DOSBox, DOSBox-X, 86Box (MS MOUSE.COM 8.20), real XT with an 8-bit ISA bus mouse card.
+A collection of C99 libraries for general and game programming on 16-bit IBM PC, XT and clones and their emulators. Repos: github.com/cspjst/CGALIB, ENVLIB, MEMLIB, DOSLIB, BIOSLIB, MOUSELIB (INT 33h wrapper) and ACTORLIB (actors on a stage, from 20 Dec 2026), each cloned in this folder. Toolchain: Open Watcom, large model. Test targets: DOSBox, DOSBox-X, 86Box (MS MOUSE.COM 8.20), real XT with an 8-bit ISA bus mouse card.
 
 ## AI policy
 
