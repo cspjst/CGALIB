@@ -363,29 +363,53 @@ static uint32_t drag_ticks() {
     return (uint32_t)t;
 }
 
-// one drag along drag_path: restore the save-under, save the new background, draw the card
-// synced: wait for retrace first, so the whole update starts in the retrace; free: no wait
-// returns ticks taken
-static uint32_t drag_run(uint16_t frames, int synced, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
-                         cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
+// start a drag run: grey screen, first frame drawn outside the timing (nothing to restore yet),
+// then wait for a tick edge, returns the start tick
+static uint32_t drag_start(cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask, cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
     uint32_t start, end;
     cga_sync();
     cga_hi_screen_paste(grey->blocks[0]);
-    // first frame outside the timing: nothing to restore yet
     cga_hi_block_copy(under->blocks[0], drag_path[0], under->width, under->height);
     cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[0], card->width, card->height);
     start = drag_ticks();
     while((end = drag_ticks()) == start) ;              // align to a tick edge
-    start = end;
-    for(uint16_t i = 1; i < frames; ++i) {
-        if(synced) cga_sync();
-        cga_hi_block_paste(under->blocks[0], drag_path[i - 1], under->width, under->height);
-        cga_hi_block_copy(under->blocks[0], drag_path[i], under->width, under->height);
-        cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[i], card->width, card->height);
-    }
-    end = drag_ticks();
+    return end;
+}
+
+// ticks since start, across midnight
+static uint32_t drag_end(uint32_t start) {
+    uint32_t end = drag_ticks();
     if(end < start) end += DRAG_TICKS_PER_DAY;
     return end - start;
+}
+
+// one free running drag along drag_path: restore the save-under and save the new background, then draw the card
+// returns ticks taken
+static uint32_t drag_run_free(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
+                              cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
+    uint32_t start = drag_start(card, mask, under, grey);
+    for(uint16_t i = 1; i < frames; ++i) {
+        cga_hi_block_paste_copy(under->blocks[0], drag_path[i - 1], drag_path[i], under->width, under->height);
+        cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[i], card->width, card->height);
+    }
+    return drag_end(start);
+}
+
+// one synced drag along drag_path: as drag_run_free, chasing the beam: once per frame wait
+// for the retrace, then for the beam to pass the bottom of both the old and the new
+// position, so the restore and the draw happen behind it
+// returns ticks taken
+static uint32_t drag_run_sync(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
+                              cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
+    uint32_t start = drag_start(card, mask, under, grey);
+    for(uint16_t i = 1; i < frames; ++i) {
+        uint16_t y_old = (uint16_t)(drag_path[i - 1] >> 16);
+        uint16_t y_new = (uint16_t)(drag_path[i] >> 16);
+        cga_sync_row((y_old > y_new ? y_old : y_new) + under->height);
+        cga_hi_block_paste_copy(under->blocks[0], drag_path[i - 1], drag_path[i], under->width, under->height);
+        cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[i], card->width, card->height);
+    }
+    return drag_end(start);
 }
 
 // drag a card over the grey: horizontal across the centre, vertical, diagonal, each free and synced
@@ -419,8 +443,8 @@ void test_hi_blit_drag() {
         if(k == 0) frames[k] = drag_make_path(0, 80, 1, 0, 600);      // x 0..600 at the centre row
         if(k == 1) frames[k] = drag_make_path(300, 0, 0, 1, 160);     // y 0..160 at the centre column
         if(k == 2) frames[k] = drag_make_path(220, 0, 1, 1, 160);     // x 220..380, y 0..160
-        ticks[k][0] = drag_run(frames[k], 0, card, mask, under, grey);
-        ticks[k][1] = drag_run(frames[k], 1, card, mask, under, grey);
+        ticks[k][0] = drag_run_free(frames[k], card, mask, under, grey);
+        ticks[k][1] = drag_run_sync(frames[k], card, mask, under, grey);
     }
     env_set_video_mode(old);
     // frames/s x 10 and us/frame in whole numbers, no floating point
