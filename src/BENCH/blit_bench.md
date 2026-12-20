@@ -113,7 +113,62 @@ diag  sync     640    194   60.0     16649
 
 ### 86Box, IBM XT with CGA, version 2
 
-_To run._
+Two runs on one boot (the 1980 dates are the XT's, see version 1).
+
+```
+run Tue Jan  1 00:03:05 1980
+path  sync  frames  ticks  fps     us/frame
+horiz free    2400    276  158.3      6316
+horiz sync    2400    827   52.8     18926
+vert  free     640     73  159.6      6264
+vert  sync     640    288   40.4     24716
+diag  free     640     73  159.6      6264
+diag  sync     640    288   40.4     24716
+
+run Tue Jan  1 00:03:23 1980
+path  sync  frames  ticks  fps     us/frame
+horiz free    2400    276  158.3      6316
+horiz sync    2400    829   52.7     18972
+vert  free     640     73  159.6      6264
+vert  sync     640    287   40.5     24630
+diag  free     640     73  159.6      6264
+diag  sync     640    289   40.3     24802
+```
+
+- **Free: 6.3 ms per frame, about 159 fps**, against 8.3 ms (120 fps) for version 1 on the same machine: about 24% less per frame. Direction still makes no difference (6,264 to 6,316 us).
+- **Synced: not 60.** Horizontal 52.8 fps, vertical and diagonal 40.4. The two runs agree to within a tick or two.
+- **Why (Claude's reading, from CGA mode 6 timing):** each frame waits for a fresh retrace start, then for the beam to pass the card. Vertical sync starts at line 224 of 262, so the beam reaches display line 0 about 2.4 ms later, then takes 63.5 us per line. The update starts at 2.4 ms + (y + 40) x 63.5 us after the retrace and takes 6.3 ms. If it's still running when the next retrace starts (16.7 ms), the next frame's wait misses that retrace and waits a whole extra refresh: that frame takes 33.3 ms.
+  - Horizontal, y 80: the update ends about 16.3 ms after the retrace, just inside the 16.7 ms; some frames miss, so 52.8 fps on average.
+  - Vertical and diagonal, y 0..160: the frames low on the screen end up to about 21.4 ms after the retrace and always miss; the high ones make it. About half of each, so 40 fps.
+  - DOSBox-X showed 60 for version 2 because of its double retrace pulse (see "Reading the results").
+- Tearing: not reported for this run.
+
+### 86Box, IBM XT with CGA, version 2 with race or chase
+
+The same frame; the synced run picks its wait per frame by the card's top line (`DRAG_RACE_Y` 70 in test_cga_blit.c):
+- **race**: if both the old and the new y are at least 70, `cga_sync()`: start at the retrace and finish before the beam reaches the card;
+- **chase**: otherwise `cga_sync_row(max(old y, new y) + 40)`, as before.
+
+```
+run Tue Jan  1 00:13:23 1980
+path  sync  frames  ticks  fps     us/frame
+horiz free    2400    276  158.3      6316
+horiz sync    2400    728   60.0     16660
+vert  free     640     73  159.6      6264
+vert  sync     640    194   60.0     16649
+diag  free     640     73  159.6      6264
+diag  sync     640    194   60.0     16649
+```
+
+- **Synced: 60.0 on every path, and no tearing:** "it looks beautiful on 86box!" (Jeremy).
+- Free is unchanged at 6.3 ms per frame, so about 10 ms of each 16.7 ms frame is left over.
+- The threshold of 70 rests on a 6.3 ms update and 2.4 ms + 63.5 us per line from the retrace: race is safe for a top below about line 62, chase for a top above about line 80. It must be recomputed if the update gets longer (a bigger card, more actors).
+- **Why 70 and not 62 (decided 20 Dec 2026, Jeremy agreed):**
+  - The threshold doesn't change the frame rate: both waits give 60. It only chooses the wait, and so the spare CPU time per frame. A racing frame finishes about 6.3 ms after the retrace, leaving about 10 ms; a chasing frame at y 66 finishes around 15.4 ms, leaving about 1 ms.
+  - 62 would gain that time only for cards with a top between lines 62 and 69, a thin band, and 62 is the edge where the race only just works on 86Box's 6.3 ms. A timer interrupt mid-update or slower VRAM on the real XT would tear the card there.
+  - 70 sits near the middle of the 62..80 overlap, with about 8 lines (0.5 ms) of slack either way; that margin is worth more than the CPU.
+  - If spare CPU becomes the limit (more actors, game logic), set the threshold from the update time measured on the real XT, not by tuning on 86Box.
+- In DOSBox-X the same run reports 120 fps (horizontal) and 83.8 (vertical, diagonal) synced and tears worse than free running, because `cga_sync` there can return on the second, mid-screen pulse. Race or chase can only be judged on 86Box or real hardware.
 
 ### IBM XT (8088 4.77 MHz, CGA)
 
