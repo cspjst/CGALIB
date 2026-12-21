@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 typedef union {
-    uint32_t u;        // packed: 0xXXXXYYYY
+    uint32_t u;        // packed: 0xYYYYXXXX, y in the high word, x in the low
     struct {
         uint16_t x;
         uint16_t y;
