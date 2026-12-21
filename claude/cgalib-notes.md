@@ -4,17 +4,19 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 
 ## Handover (21 Dec 2026): retrace detector
 
-Next session: Jeremy sets it. Open: run the new `bin/TEST.exe` on 86Box and the real XT (expect "single retrace pulse, race or chase, cutoff 70"); the open items in the "20 Dec, late" handover below still stand.
+Next session: Jeremy sets it. Open: run the new `bin/TEST.exe` on the real XT (expect "single retrace pulse, race or chase, cutoff 70"); the open items in the "20 Dec, late" handover below still stand.
 
-- **Repo state:** pushed up to 6144d70.
+- **Repo state:** clean and pushed.
   - c2b86a4 (Jeremy): the `cga_sync_test_emu` declaration and comments in cga_sync.h (workshop).
   - 6144d70 (Claude, at Jeremy's request): `src/CGA/cga_sync_test_emu.asm`, the drag test change, bin/TEST.exe.
+  - 1247bc3 (Jeremy): his DOSBox-X run in bin/DRAGTIME.TXT.
+- **Tested by Jeremy (21 Dec) in DOSBox-X and 86Box: "all good".** His DOSBox-X run: double pulse, chase only, synced 60.0 on all paths, free 6.7 ms. The 86Box figures aren't in the repo. Not yet run on the real XT.
 - **`cga_sync_test_emu()`:** returns 1 if 3DAh bit 3 pulses more than once per refresh, else 0. Raw asm, `value [al] modify exact [ax bx cx dx es]`. It waits for a BIOS tick to start, then counts rising edges over 4 ticks; 20 or more returns 1. It takes 220 to 275 ms.
   - Call it once, in the mode to be used: `cutoff = cga_sync_test_emu() ? 0xFFFF : 70` for `cga_sync_area` (always chase, or race or chase).
   - A 0 means the retrace bit isn't doubled, not that the machine is real.
   - The ticks end the loop, so it doesn't hang on non CGA hardware, but interrupts must be on.
-- **Checked in headless DOSBox-X only** (8 calls per mode set, beside a separate 5 s pulse count): machine=cga mode 6 gives 599 pulses, returns 1; modes 3 and 4 give about 300, return 0; vgaonly mode 6 gives 350 (70 Hz), returns 0; hercules gives none, returns 0. Not yet run on 86Box or a real CGA.
-- **Drag test:** `drag_run_sync` takes the cutoff as an argument (`DRAG_RACE_Y` 70 or `DRAG_CHASE_ONLY` 0xFFFF), and DRAGTIME.TXT records which was used. DOSBox-X synced is back to 60 fps on all paths (120 / 83.8 with the fixed 70), from a headless run with one round trip per path. Jeremy hasn't yet reported on tearing with this build.
+- **Claude's checks in headless DOSBox-X** (8 calls per mode set, beside a separate 5 s pulse count): machine=cga mode 6 gives 599 pulses, returns 1; modes 3 and 4 give about 300, return 0; vgaonly mode 6 gives 350 (70 Hz), returns 0; hercules gives none, returns 0.
+- **Drag test:** `drag_run_sync` takes the cutoff as an argument (`DRAG_RACE_Y` 70 or `DRAG_CHASE_ONLY` 0xFFFF), and DRAGTIME.TXT records which was used. DOSBox-X synced is back to 60 fps on all paths (120 / 83.8 with the fixed 70).
 - **Historiography:** still missing.
 
 ## Handover (20 Dec 2026, late): race or chase, 60 fps on the 86Box XT
