@@ -7,6 +7,7 @@
 
 #include "../include/ENV/env_video_mode.h"
 #include "../include/BIOS/bios_clock_services.h"
+#include "../include/BIOS/bios_keyboard_services.h"
 
 #include "../CGA/cga_types.h"
 #include "../CGA/HI/cga_hi_bmp.h"
@@ -491,6 +492,78 @@ release:
     cga_hi_bmp_strip_free(strip);                   // frees bmp too
 }
 
+#define SYNC_MAX_X          600     // 640 - 40, a multiple of both x steps
+#define SYNC_MAX_Y          160     // 200 - 40
+#define SYNC_KEY_ENTER      0x0D
+
+// has ENTER been pressed? never waits, drops any other key
+static uint8_t sync_enter() {
+    bios_key_status_t status;
+    bios_key_t key;
+    bios_get_keystroke_status(&status);
+    if(!status.pressed) return 0;
+    bios_wait_for_keystroke_and_read(&key);         // take it out of the buffer
+    return (key.combined & 0xFF) == SYNC_KEY_ENTER;
+}
+
+// bounce the card around the grey screen from the top left, dx,dy per frame, one synced step per frame, until ENTER
+static void sync_run(int16_t dx, int16_t dy, uint16_t cutoff, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
+                     cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
+    cga_point_t p, q;                               // this frame's position, the last one's
+    p.x = 0; p.y = 0;
+    cga_sync();
+    cga_hi_screen_paste(grey->blocks[0]);
+    cga_hi_block_copy(under->blocks[0], p.u, under->width, under->height);
+    cga_hi_blit_draw(card->blocks, mask->blocks, p.u, card->width, card->height);
+    do {
+        q = p;
+        if(dx > 0 ? p.x >= SYNC_MAX_X : p.x == 0) dx = -dx;     // bounce off the edges
+        if(dy > 0 ? p.y >= SYNC_MAX_Y : p.y == 0) dy = -dy;
+        p.x += dx; p.y += dy;
+        cga_sync_area(q.y < p.y ? q.y : p.y, (q.y > p.y ? q.y : p.y) + under->height, cutoff);
+        cga_hi_block_paste_copy(under->blocks[0], q.u, p.u, under->width, under->height);
+        cga_hi_blit_draw(card->blocks, mask->blocks, p.u, card->width, card->height);
+    } while(!sync_enter());
+}
+
+// sync visualiser: one card bouncing around the grey screen, first at x 1 y 1 per frame, then at x 2 y 1
+// (mode 6 pixels are about 2.4 times taller than wide, so 2 across by 1 down is close to a square step)
+// nothing is timed, it is for watching: the card should glide with no tearing anywhere on the screen
+// it passes through every line, so where cga_sync_can_race allows it, it both races (top at or below
+// DRAG_RACE_Y) and chases (above), and a tear in one zone only points to that wait
+void test_hi_sync_visual() {
+    char file[] = "cardpack.cg8";
+    uint16_t cutoff;
+    cga_hi_bmp_t* under = NULL;
+    cga_hi_bmp_t* grey = NULL;
+    cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
+    if(!bmp) return;
+    cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
+    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
+    cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, DRAG_CELL);
+    if(!mask || !card) goto release;
+    under = cga_hi_bmp_new(card->width, card->height, 1);       // save-under, as test_hi_blit_drag
+    if(!under || !cga_hi_bmp_alloc_blocks(under, 1)) goto release;
+    grey = new_grey();
+    if(!grey) goto release;
+    printf("sync visualiser: card %u bouncing, expect no tearing\n", DRAG_CELL);
+    printf("<ENTER> to start at x 1 y 1, <ENTER> to restart at x 2 y 1, <ENTER> to exit\n");
+    getchar();
+    bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    cutoff = cga_sync_can_race() ? DRAG_RACE_Y : DRAG_CHASE_ONLY;       // must be in mode 6
+    sync_run(1, 1, cutoff, card, mask, under, grey);
+    sync_run(2, 1, cutoff, card, mask, under, grey);
+    env_set_video_mode(old);
+    printf("%s\n", cutoff == DRAG_CHASE_ONLY ? "was chase only" : "was race or chase");
+release:
+    cga_hi_bmp_free(grey);                          // NULL safe
+    cga_hi_bmp_free(under);
+    cga_hi_bmp_slice_free(card);
+    cga_hi_bmp_slice_free(mask);
+    cga_hi_bmp_strip_free(strip);                   // frees bmp too
+}
+
 void test_blit() {
     //test_hi_screen_paste();
     //test_hi_screen_copy();
@@ -500,5 +573,6 @@ void test_blit() {
     //test_hi_blit_and();
     //test_hi_blit_draw();
     //test_hi_blit_circle();
+    test_hi_sync_visual();
     test_hi_blit_drag();
 }
