@@ -169,7 +169,28 @@ diag  sync     640    194   60.0     16649
   - 70 sits near the middle of the 62..80 overlap, with about 8 lines (0.5 ms) of slack either way; that margin is worth more than the CPU.
   - If spare CPU becomes the limit (more actors, game logic), set the threshold from the update time measured on the real XT, not by tuning on 86Box.
 - **`cga_sync_area` (20 Dec 2026, later):** the race-or-chase choice moved into one raw asm routine, `cga_sync_area(top, bottom, cutoff)`, called once per frame. The 86Box run (00:28:29) is identical to the one above: synced fps is capped at 60, so the saving (one C branch and one far call per frame) can only show as spare CPU, which this bench doesn't measure. Kept because it reads better and documents the rule where it is used.
-- In DOSBox-X the same run reports 120 fps (horizontal) and 83.8 (vertical, diagonal) synced and tears worse than free running, because `cga_sync` there can return on the second, mid-screen pulse. Race or chase can only be judged on 86Box or real hardware.
+- In DOSBox-X the same run reports 120 fps (horizontal) and 83.8 (vertical, diagonal) synced and tears worse than free running, because `cga_sync` there can return on the second, mid-screen pulse. Race or chase can only be judged on 86Box or real hardware. (From 21 Dec the test detects this and only chases in DOSBox-X: see the next section.)
+
+### 86Box, IBM XT with CGA, version 2 with the retrace detector, 21 Dec 2026
+
+The same frame and the same `cga_sync_area` wait. The test now calls `cga_sync_can_race()` once (named `cga_sync_test_emu` when this ran, with the opposite return), after setting mode 6 and before any timing, to choose the cutoff: 70 (race or chase) if the retrace bit pulses once per refresh, 0xFFFF (always chase) if it pulses more than once.
+
+```
+run Tue Jan  1 00:02:48 1980
+single retrace pulse, race or chase, cutoff 70
+path  sync  frames  ticks  fps     us/frame
+horiz free    2400    276  158.3      6316
+horiz sync    2400    728   60.0     16660
+vert  free     640     73  159.6      6264
+vert  sync     640    194   60.0     16649
+diag  free     640     73  159.6      6264
+diag  sync     640    194   60.0     16649
+```
+
+- **The detector chose correctly:** a single pulse, so race or chase.
+- **Synced: 60.0 on every path.** Every tick count is identical to the race or chase runs of 20 Dec, so the detector costs the drag nothing.
+- **DOSBox-X, same TEST.exe** (Mon Dec 21 15:07:28 2026, bin/DRAGTIME.TXT): double pulse, chase only, cutoff 65535; synced 60.0 on every path, against 120 / 83.8 with the fixed cutoff of 70. Free is unchanged at 6.7 ms.
+- Jeremy, on both: "all good".
 
 ### IBM XT (8088 4.77 MHz, CGA)
 

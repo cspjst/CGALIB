@@ -1,5 +1,6 @@
-; cga_sync_test_emu
-; does this machine's vertical retrace bit pulse more than once per refresh?
+; cga_sync_can_race
+; can an update race the beam from the start of vertical retrace?
+; only if the retrace bit pulses once per refresh, so that every pulse is the real retrace
 ; a real CGA (and 86Box) raises 3DAh bit 3 once per refresh, 60 times a second
 ; DOSBox-X in mode 6 raises it twice, 120 times a second, the extra pulse arriving mid-screen,
 ; so code that waits for the retrace and races the beam starts half a screen out and tears
@@ -12,12 +13,13 @@
 ;       15 or 16 times  at 70 Hz    VGA running mode 6
 ;       26 or 27 times  at 120 Hz   DOSBox-X mode 6
 ;   20 splits them with room on both sides
+;        0 times         no CGA status register, nothing to race
 ; + the wait is for the tick count to change, not to reach a value, so midnight (count back to 0) is harmless
 ; + the ticks end the loop, not the retrace, so unlike cga_sync it doesn't hang on non CGA hardware:
-;   the bit never changes there, the count stays 0 and the answer is 0
+;   the bit never changes there, the count stays 0 and the answer is 0, can't race
 ; NB the tick is IRQ 0, so interrupts must be on, or the count never moves and this hangs
 ;
-; exit:  AL 1 = more than one pulse per refresh, 0 = one (or none)
+; exit:  AL 1 = can race, one pulse per refresh   0 = can't, more than one or none
 ; uses:  AH last state of bit 3   BX last tick seen   CL pulses   CH ticks to go   ES BIOS data area
 
 .8086
@@ -31,8 +33,8 @@ TEST_TICKS          equ 4                   ; how long to count for
 TEST_PULSES         equ 20                  ; this many or more is a double pulse
 
 .code
-    public  cga_sync_test_emu
-    cga_sync_test_emu PROC
+    public  cga_sync_can_race
+    cga_sync_can_race PROC
         mov     ax, BDA_SEGMENT
         mov     es, ax
         mov     dx, CGA_STATUS_PORT         ; CGA status register
@@ -63,11 +65,13 @@ TICK:   cmp     bx, es:[BDA_TICKS]
         dec     ch
         jnz     POLL                        ; ticks to go
         ; 4. which rate do the pulses fit?
-        xor     ax, ax                      ; AL = 0, one pulse per refresh
+        xor     ax, ax                      ; AL = 0, can't race
+        test    cl, cl
+        jz      DONE                        ; no pulses, no retrace to race from
         cmp     cl, TEST_PULSES
-        jb      DONE
-        inc     ax                          ; AL = 1, more than one
+        jae     DONE                        ; more than one per refresh
+        inc     ax                          ; AL = 1, one per refresh, can race
 DONE:   ret
-    cga_sync_test_emu ENDP
+    cga_sync_can_race ENDP
 
 end

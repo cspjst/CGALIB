@@ -404,7 +404,7 @@ static uint32_t drag_run_free(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_
 // update gets longer (a bigger card, more actors)
 #define DRAG_RACE_Y         70
 // always chase: every top is above this cutoff, for DOSBox-X in mode 6, where the retrace bit
-// pulses twice per refresh and a race would start mid-screen (cga_sync_test_emu)
+// pulses twice per refresh and a race would start mid-screen (cga_sync_can_race returns 0)
 #define DRAG_CHASE_ONLY     0xFFFF
 
 // one synced drag along drag_path: as drag_run_free, with one wait per frame:
@@ -426,7 +426,7 @@ static uint32_t drag_run_sync(uint16_t frames, uint16_t cutoff, cga_hi_bmp_slice
 }
 
 // drag a card over the grey: horizontal across the centre, vertical, diagonal, each free and synced
-// the synced runs race or chase, or only chase if cga_sync_test_emu finds a double retrace pulse
+// the synced runs race or chase, or only chase if cga_sync_can_race finds a double retrace pulse
 // times every run and appends the results to DRAG_FILE, for 86Box and the IBM XT
 void test_hi_blit_drag() {
     static const char* names[3] = { "horiz", "vert", "diag" };
@@ -454,7 +454,7 @@ void test_hi_blit_drag() {
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
-    cutoff = cga_sync_test_emu() ? DRAG_CHASE_ONLY : DRAG_RACE_Y;       // must be in mode 6
+    cutoff = cga_sync_can_race() ? DRAG_RACE_Y : DRAG_CHASE_ONLY;       // must be in mode 6
     for(uint16_t k = 0; k < 3; ++k) {
         if(k == 0) frames[k] = drag_make_path(0, 80, 1, 0, 600);      // x 0..600 at the centre row
         if(k == 1) frames[k] = drag_make_path(300, 0, 0, 1, 160);     // y 0..160 at the centre column
