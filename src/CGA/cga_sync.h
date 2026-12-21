@@ -76,4 +76,27 @@ void cga_sync_area(uint16_t top, uint16_t bottom, uint16_t cutoff);
 // "*" undecorated name for .asm; top in AX, bottom in BX, cutoff in CX
 #pragma aux cga_sync_area "*" parm [ax] [bx] [cx] modify exact [ax cx dx];
 
+/**
+ * test for an emulated CGA whose vertical retrace bit pulses more than once per refresh
+ * returns 1 if it does (DOSBox-X in mode 6), 0 if it pulses once (real CGA, 86Box)
+ *
+ * why: DOSBox-X in mode 6 raises 3DAh bit 3 twice per refresh, the extra pulse mid-screen
+ *      cga_sync returns on either, so racing the beam from it tears; chasing the beam doesn't,
+ *      as counting display lines carries on past the extra pulse
+ * how: counts the pulses over 4 BIOS ticks (220 ms), about 13 at 60 Hz or 26 at 120 Hz, 20 or more returns 1
+ *      it tests the behaviour, not the name, so a DOSBox-X without the extra pulse returns 0
+ *      and any other emulator with it returns 1
+ * use: once at start up, after setting the video mode, to choose the cutoff for cga_sync_area
+ *          uint16_t cutoff = cga_sync_test_emu() ? 0xFFFF : 70;    // always chase : race or chase
+ *
+ * takes 220 to 275 ms, as it first waits for a tick to start
+ * @note a 0 doesn't mean real hardware, only that the retrace can be trusted
+ * @note doesn't hang on non CGA hardware, unlike cga_sync: no pulses, returns 0
+ * @warn call it in the mode to be used: in text mode DOSBox-X pulses once, so returns 0
+ * @warn interrupts must be enabled, the BIOS tick is the clock
+ */
+uint8_t cga_sync_test_emu(void);
+// "*" undecorated name for .asm; result in AL
+#pragma aux cga_sync_test_emu "*" value [al] modify exact [ax bx cx dx es];
+
 #endif
