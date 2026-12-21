@@ -2,6 +2,21 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Handover (21 Dec 2026): retrace detector
+
+Next session: Jeremy sets it. Open: run the new `bin/TEST.exe` on 86Box and the real XT (expect "single retrace pulse, race or chase, cutoff 70"); the open items in the "20 Dec, late" handover below still stand.
+
+- **Repo state:** pushed up to 6144d70.
+  - c2b86a4 (Jeremy): the `cga_sync_test_emu` declaration and comments in cga_sync.h (workshop).
+  - 6144d70 (Claude, at Jeremy's request): `src/CGA/cga_sync_test_emu.asm`, the drag test change, bin/TEST.exe.
+- **`cga_sync_test_emu()`:** returns 1 if 3DAh bit 3 pulses more than once per refresh, else 0. Raw asm, `value [al] modify exact [ax bx cx dx es]`. It waits for a BIOS tick to start, then counts rising edges over 4 ticks; 20 or more returns 1. It takes 220 to 275 ms.
+  - Call it once, in the mode to be used: `cutoff = cga_sync_test_emu() ? 0xFFFF : 70` for `cga_sync_area` (always chase, or race or chase).
+  - A 0 means the retrace bit isn't doubled, not that the machine is real.
+  - The ticks end the loop, so it doesn't hang on non CGA hardware, but interrupts must be on.
+- **Checked in headless DOSBox-X only** (8 calls per mode set, beside a separate 5 s pulse count): machine=cga mode 6 gives 599 pulses, returns 1; modes 3 and 4 give about 300, return 0; vgaonly mode 6 gives 350 (70 Hz), returns 0; hercules gives none, returns 0. Not yet run on 86Box or a real CGA.
+- **Drag test:** `drag_run_sync` takes the cutoff as an argument (`DRAG_RACE_Y` 70 or `DRAG_CHASE_ONLY` 0xFFFF), and DRAGTIME.TXT records which was used. DOSBox-X synced is back to 60 fps on all paths (120 / 83.8 with the fixed 70), from a headless run with one round trip per path. Jeremy hasn't yet reported on tearing with this build.
+- **Historiography:** still missing.
+
 ## Handover (20 Dec 2026, late): race or chase, 60 fps on the 86Box XT
 
 Next session: Jeremy sets it. Open: the version 2 drag bench on the real XT (Trello https://trello.com/c/s7Fn4KDc); wrapper bodies for `cga_hi_blit_and` / `_or`; `inline` in the header; the 5140 run. The earlier "evening" handover below still holds except where this one updates it.
@@ -21,7 +36,7 @@ Next session: Jeremy sets it. Open: the version 2 drag bench on the real XT (Tre
 - **Cutoff rule:** CGA mode 6 vsync is at line 224 of 262, so display line 0 starts about 38 lines (2.4 ms) after the retrace; a line takes 63.5 us. With the update U lines long, race is safe while top >= U - 38, and chase while bottom <= 224 - U. For 6.3 ms (99 lines), race works from line 61 and chase up to a bottom of 125.
 - **Decided (Jeremy, 20 Dec): cutoff 70, not 62.** The cutoff doesn't change fps; it only trades spare CPU per frame (race leaves about 10 ms, chase near the cutoff about 1 ms). 62 is the tearing edge; 70 is mid-overlap with about 0.5 ms slack either way. Recompute it from the real XT's update time if CPU gets tight. Jeremy: `cga_sync_area` gains nothing measurable over the C branch, but it is more intuitive and self-documenting, so it stays.
 - **Unsynced:** Jeremy: for drag and drop, not syncing may be acceptable; to be seen on hardware.
-- **Next (Jeremy, 20 Dec late): a retrace detector**, because sync choices differ between real or 86Box and DOSBox-X. Jeremy writes it; this is Claude's suggested design:
+- **Next (Jeremy, 20 Dec late): a retrace detector**, because sync choices differ between real or 86Box and DOSBox-X. Done 21 Dec: Jeremy asked Claude to write it, and it went into CGALIB as `cga_sync_test_emu` (see the 21 Dec handover). The design as first noted:
   - **Test the behaviour, not the identity:** the question is whether 3DAh bit 3 pulses twice per refresh in mode 6, not whether this is DOSBox. Measuring that covers future DOSBox-X fixes and other emulators with the same quirk.
   - **How:** with mode 6 set, count rising edges of bit 3 over 4 BIOS ticks (about 220 ms). Expect about 13 at 60 Hz (real CGA, 86Box) and about 26 at 120 Hz (DOSBox-X); split at about 20. Claude's diagnostic: 599 edges in 10 s in text mode, 1,198 in mode 6. It must run in mode 6, since DOSBox-X gives a correct 60 Hz in text mode. Run it once at startup.
   - **Use:** no new code path, just the cutoff for `cga_sync_area`. Single pulse: 70 (race or chase). Double pulse: 0xFFFF (always chase), which gave a clean 60 in DOSBox-X; racing is what tears there.
