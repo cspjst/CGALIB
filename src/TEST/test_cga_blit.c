@@ -403,19 +403,22 @@ static uint32_t drag_run_free(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_
 // the two overlap between 62 and 80, so one threshold covers the screen; recompute it if the
 // update gets longer (a bigger card, more actors)
 #define DRAG_RACE_Y         70
+// always chase: every top is above this cutoff, for DOSBox-X in mode 6, where the retrace bit
+// pulses twice per refresh and a race would start mid-screen (cga_sync_test_emu)
+#define DRAG_CHASE_ONLY     0xFFFF
 
 // one synced drag along drag_path: as drag_run_free, with one wait per frame:
 // cga_sync_area over the union of the old and the new position, racing when its top
-// is at or below DRAG_RACE_Y and chasing otherwise, so the update finishes within
+// is at or below the cutoff (DRAG_RACE_Y or DRAG_CHASE_ONLY) and chasing otherwise, so the update finishes within
 // the refresh and the beam never catches the card
 // returns ticks taken
-static uint32_t drag_run_sync(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
+static uint32_t drag_run_sync(uint16_t frames, uint16_t cutoff, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
                               cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
     uint32_t start = drag_start(card, mask, under, grey);
     for(uint16_t i = 1; i < frames; ++i) {
         uint16_t y_old = (uint16_t)(drag_path[i - 1] >> 16);
         uint16_t y_new = (uint16_t)(drag_path[i] >> 16);
-        cga_sync_area(y_old < y_new ? y_old : y_new, (y_old > y_new ? y_old : y_new) + under->height, DRAG_RACE_Y);
+        cga_sync_area(y_old < y_new ? y_old : y_new, (y_old > y_new ? y_old : y_new) + under->height, cutoff);
         cga_hi_block_paste_copy(under->blocks[0], drag_path[i - 1], drag_path[i], under->width, under->height);
         cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[i], card->width, card->height);
     }
@@ -423,11 +426,13 @@ static uint32_t drag_run_sync(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_
 }
 
 // drag a card over the grey: horizontal across the centre, vertical, diagonal, each free and synced
+// the synced runs race or chase, or only chase if cga_sync_test_emu finds a double retrace pulse
 // times every run and appends the results to DRAG_FILE, for 86Box and the IBM XT
 void test_hi_blit_drag() {
     static const char* names[3] = { "horiz", "vert", "diag" };
     uint16_t frames[3];
     uint32_t ticks[3][2];
+    uint16_t cutoff;
     char file[] = "cardpack.cg8";
     cga_hi_bmp_t* under = NULL;
     cga_hi_bmp_t* grey = NULL;
@@ -449,18 +454,22 @@ void test_hi_blit_drag() {
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+    cutoff = cga_sync_test_emu() ? DRAG_CHASE_ONLY : DRAG_RACE_Y;       // must be in mode 6
     for(uint16_t k = 0; k < 3; ++k) {
         if(k == 0) frames[k] = drag_make_path(0, 80, 1, 0, 600);      // x 0..600 at the centre row
         if(k == 1) frames[k] = drag_make_path(300, 0, 0, 1, 160);     // y 0..160 at the centre column
         if(k == 2) frames[k] = drag_make_path(220, 0, 1, 1, 160);     // x 220..380, y 0..160
         ticks[k][0] = drag_run_free(frames[k], card, mask, under, grey);
-        ticks[k][1] = drag_run_sync(frames[k], card, mask, under, grey);
+        ticks[k][1] = drag_run_sync(frames[k], cutoff, card, mask, under, grey);
     }
     env_set_video_mode(old);
     // frames/s x 10 and us/frame in whole numbers, no floating point
     FILE* f = fopen(DRAG_FILE, "a");
     time_t now = time(NULL);
+    const char* sync = cutoff == DRAG_CHASE_ONLY ? "double retrace pulse, chase only" : "single retrace pulse, race or chase";
     if(f) fprintf(f, "run %s", ctime(&now));
+    printf("%s, cutoff %u\n", sync, cutoff);
+    if(f) fprintf(f, "%s, cutoff %u\n", sync, cutoff);
     printf("path  sync  frames  ticks  fps     us/frame\n");
     if(f) fprintf(f, "path  sync  frames  ticks  fps     us/frame\n");
     for(uint16_t k = 0; k < 3; ++k)
