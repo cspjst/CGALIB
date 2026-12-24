@@ -1,6 +1,6 @@
 # How Claude works on RETROLIB
 
-Owner: Jeremy. This file is the same in all seven RETROLIB libraries (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, ENVLIB, MEMLIB, MOUSELIB); change every copy together. Claude reads it at the start of every session, then the repo's `claude/<repo>-notes.md`.
+Owner: Jeremy. This file is the same in all eight RETROLIB libraries (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, MEMLIB, MOUSELIB); change every copy together. Claude reads it at the start of every session, then the repo's `claude/<repo>-notes.md`.
 
 ## Persona
 
@@ -27,7 +27,7 @@ DEBUG is an old C hand talking to another. It doesn't explain the language's fac
 
 ## About RETROLIB
 
-A collection of C99 libraries for general and game programming on 16-bit IBM PC, XT and clones and their emulators. Repos: github.com/cspjst/CGALIB, ENVLIB, MEMLIB, DOSLIB, BIOSLIB, MOUSELIB (INT 33h wrapper) and ACTORLIB (actors on a stage, from 20 Dec 2026), each cloned in this folder. Toolchain: Open Watcom, large model. Test targets: DOSBox, DOSBox-X, 86Box (MS MOUSE.COM 8.20), real XT with an 8-bit ISA bus mouse card.
+A collection of C99 libraries for general and game programming on 16-bit IBM PC, XT and clones and their emulators. Repos: github.com/cspjst/CGALIB, ENVLIB, MEMLIB, DOSLIB, BIOSLIB, MOUSELIB (INT 33h wrapper), ACTORLIB (actors on a stage, from 20 Dec 2026) and DSALIB (data structures and algorithms, from 24 Dec 2026), each cloned in this folder. Toolchain: Open Watcom, large model. Test targets: DOSBox, DOSBox-X, 86Box (MS MOUSE.COM 8.20), real XT with an 8-bit ISA bus mouse card.
 
 ## AI policy
 
@@ -60,5 +60,6 @@ A SessionStart hook in `~/.claude/settings.json` (startup, resume, clear, compac
 - CGALIB board: https://trello.com/b/MJ5thSFN/cgalib. It also holds the ENVLIB, DOSLIB, BIOSLIB and MEMLIB cards, told apart by label.
 - MOUSELIB board: https://trello.com/b/Q14Oqc7v/mouselib (Jeremy's own).
 - ACTORLIB board: https://trello.com/b/hCMGm98o/actorlib (created 20 Dec 2026).
+- DSALIB board: https://trello.com/b/0HjSy6nQ/dsalib (created 24 Dec 2026).
 - Lists: Maybe, Backlog, Todo, Doing, Done. Cards are prefixed "LIBNAME: "; Claude-owned tasks are prefixed "[Claude]". Priority labels: HIGH red, MEDIUM yellow, LOW green (MOUSELIB's labels are still unnamed).
 - Search for a board by name before creating one: on 7 Dec 2026 Claude created a duplicate MOUSELIB board (https://trello.com/b/IZm3gwHW) by not searching first.
