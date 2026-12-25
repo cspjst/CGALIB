@@ -2,6 +2,7 @@
  *  @author      Jeremy Simon Thornton
  *  @copyright   2026 Jeremy Simon Thornton
  */
+#pragma disable_message(202)    // tests left out of the run list stay compiled, ready to switch back on
 #include "test_cga_hi.h"
 #include "test_cga.h"
 

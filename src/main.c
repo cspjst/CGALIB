@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 
 #include "CGA/cga_puts.h"
 #include "TEST/test_cga_blit.h"

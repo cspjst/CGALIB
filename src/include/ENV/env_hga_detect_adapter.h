@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #ifndef ENV_HGA_DETECT_ADAPTER_H
 #define ENV_HGA_DETECT_ADAPTER_H
 

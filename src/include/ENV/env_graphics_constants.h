@@ -26,9 +26,9 @@
 *           ?????????????????? 7:  V-Sync          0 = *on*    1 = off
 *
 */
-#define HGA_CRTC_STATUS_PORT        3BAh
-#define MDA_CRTC_STATUS_PORT        3BAh
-#define CGA_CRTC_STATUS_PORT        3D4h
+#define ENV_HGA_CRTC_STATUS_PORT        3BAh
+#define ENV_MDA_CRTC_STATUS_PORT        3BAh
+#define ENV_CGA_CRTC_STATUS_PORT        3D4h
 
 /**
  * __asm constants

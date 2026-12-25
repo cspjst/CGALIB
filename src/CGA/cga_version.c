@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "cga_version.h"
 #include "../include/BIOS/bios_version.h"
 #include "../include/ENV/env_version.h"

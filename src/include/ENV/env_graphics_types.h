@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #ifndef ENV_GRAPHICS_TYPES_H
 #define ENV_GRAPHICS_TYPES_H
 

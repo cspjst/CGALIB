@@ -1,5 +1,9 @@
-#ifndef VGA_DETECT_ADAPTER_H
-#define VGA_DETECT_ADAPTER_H
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
+#ifndef ENV_VGA_DETECT_ADAPTER_H
+#define ENV_VGA_DETECT_ADAPTER_H
 
 #include "env_graphics_types.h"
 

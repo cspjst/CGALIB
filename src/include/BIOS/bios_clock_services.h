@@ -6,7 +6,7 @@
  * @url http://www.techhelpmanual.com/27-dos__bios___extensions_service_index.html
  */
 #ifndef BIOS_CLOCK_SERVICES_H
-#define	BIOS_CLOCK_SERVICES_H
+#define BIOS_CLOCK_SERVICES_H
 
 #include "bios_clock_types.h"
 

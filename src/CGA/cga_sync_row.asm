@@ -1,3 +1,4 @@
+; (c) 2026 Jeremy Simon Thornton
 ; cga_sync_row
 ; 1. wait for the start of CGA vertical retrace
 ; 2. then for the beam to finish drawing the first row display lines

@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "test_cga_pbm.h"
 #include "../CGA/HI/cga_hi_bmp.h"
 #include "../CGA/HI/cga_hi_bmp_pbm.h"
@@ -15,8 +19,8 @@
 
 static int failures;
 
-#define CHECK(cond) do { if(!(cond)) { ++failures; \
-    printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #cond); } } while(0)
+#define CHECK(cond) do { if (!(cond)) { ++failures; \
+    printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #cond); } } while (0)
 
 /**
  * write a pbm test file, text header followed by nbytes of patterned data
@@ -25,35 +29,35 @@ static void write_pbm(const char* header, uint16_t nbytes) {
     char data[TEST_SIZE];
     uint16_t j;
     FILE* f = fopen(TEST_PBM_FILE, "wb");
-    if(!f) { perror(__FUNCTION__); return; }
-    for(j = 0; j < TEST_SIZE; ++j)
+    if (!f) { perror(__FUNCTION__); return; }
+    for (j = 0; j < TEST_SIZE; ++j)
         data[j] = TEST_PATTERN(j);
     fputs(header, f);
-    if(nbytes) fwrite(data, nbytes, 1, f);
+    if (nbytes) fwrite(data, nbytes, 1, f);
     fclose(f);
 }
 
 /**
  * load a valid file with a comment line, check header, data and blocks
  */
-static void test_valid(void) {
+static void test_valid() {
     cga_hi_bmp_t* bmp;
     uint16_t i, j;
 
     write_pbm("P4\n# test comment\n20 10\n", TEST_SIZE);
     bmp = cga_hi_bmp_load_pbm(TEST_PBM_FILE, TEST_NBLOCKS);
     CHECK(bmp);
-    if(!bmp) goto release;
+    if (!bmp) goto release;
     CHECK(bmp->width == TEST_WIDTH);
     CHECK(bmp->height == TEST_HEIGHT);
     CHECK(bmp->block_size == TEST_SIZE);
     CHECK(bmp->block_count == TEST_NBLOCKS);
     // 1. block 0 holds the file data
-    for(j = 0; j < TEST_SIZE; ++j)
-        if(bmp->blocks[0][j] != TEST_PATTERN(j)) break;
+    for (j = 0; j < TEST_SIZE; ++j)
+        if (bmp->blocks[0][j] != TEST_PATTERN(j)) break;
     CHECK(j == TEST_SIZE);
     // 2. remaining blocks allocated ready for rotation
-    for(i = 1; i < bmp->block_count; ++i)
+    for (i = 1; i < bmp->block_count; ++i)
         CHECK(bmp->blocks[i]);
 release:
     cga_hi_bmp_free(bmp);
@@ -63,7 +67,7 @@ release:
 /**
  * every malformed input must return NULL
  */
-static void test_invalid(void) {
+static void test_invalid() {
     // 1. arguments and missing file
     CHECK(!cga_hi_bmp_load_pbm(NULL, 1));
     remove(TEST_PBM_FILE);
@@ -93,7 +97,7 @@ static void test_invalid(void) {
     remove(TEST_PBM_FILE);
 }
 
-int test_cga_pbm(void) {
+int test_cga_pbm() {
     failures = 0;
     printf("test_cga_pbm: error messages below are expected from negative tests\n");
     test_valid();

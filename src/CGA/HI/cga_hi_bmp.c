@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "cga_hi_bmp.h"
 
 #include <errno.h>
@@ -13,12 +17,12 @@ cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t block_cou
     size = ((width + 7) >> 3) * height;
     if (!size) { errno = EINVAL; goto error; }
     bmp = malloc(sizeof(*bmp));
-    if(!bmp) { errno = ENOMEM; goto error; }
+    if (!bmp) { errno = ENOMEM; goto error; }
     bmp->width = width;
     bmp->height = height;
     bmp->block_size = size;
     bmp->block_count = block_count;
-    for(uint16_t i = 0; i < block_count; ++i)
+    for (uint16_t i = 0; i < block_count; ++i)
         bmp->blocks[i] = NULL;
     return bmp;
 
@@ -69,19 +73,19 @@ uint32_t cga_hi_bmp_save_raw(const char* file_path, const cga_hi_bmp_t* bmp) {
     FILE* f;
     uint32_t size;
 
-    if(!file_path || !bmp) { errno = EINVAL; goto error; }
-    if(bmp->block_count == 0 || bmp->block_count > CGA_HI_BMP_MAX_BLOCKS) { errno = EINVAL; goto error; }
-    for(i = 0; i < bmp->block_count; ++i)
-        if(!bmp->blocks[i]) { errno = EINVAL; goto error; }
+    if (!file_path || !bmp) { errno = EINVAL; goto error; }
+    if (bmp->block_count == 0 || bmp->block_count > CGA_HI_BMP_MAX_BLOCKS) { errno = EINVAL; goto error; }
+    for (i = 0; i < bmp->block_count; ++i)
+        if (!bmp->blocks[i]) { errno = EINVAL; goto error; }
     f = fopen(file_path, "wb");
-    if(!f) goto error;
+    if (!f) goto error;
     size = CGA_HI_BMP_OFFSET_BLOCKS;                  // header only, no stale pointers
-    if(!fwrite(bmp, size, 1, f)) goto corrupt;
-    for(i = 0; i < bmp->block_count; ++i) {
-        if(!fwrite(bmp->blocks[i], bmp->block_size, 1, f)) goto corrupt;
+    if (!fwrite(bmp, size, 1, f)) goto corrupt;
+    for (i = 0; i < bmp->block_count; ++i) {
+        if (!fwrite(bmp->blocks[i], bmp->block_size, 1, f)) goto corrupt;
         size += bmp->block_size;
     }
-    if(fclose(f) == EOF) { err = EIO; goto discard; }
+    if (fclose(f) == EOF) { err = EIO; goto discard; }
     return size;
 
 corrupt:
@@ -117,21 +121,21 @@ cga_hi_bmp_t* cga_hi_bmp_load_raw(const char* file_path) {
     uint16_t i;
 
     // 1. open and read the header
-    if(!file_path) { errno = EINVAL; goto error; }
+    if (!file_path) { errno = EINVAL; goto error; }
     f = fopen(file_path, "rb");
     if (!f) { err = errno; fprintf(stderr, "file \"%s\" cannot be opened\n", file_path); errno = err; goto error; }   // perror gives the reason
-    if(!fread(hdr, sizeof hdr, 1, f)) { errno = EIO; goto close; }
+    if (!fread(hdr, sizeof hdr, 1, f)) { errno = EIO; goto close; }
     // 2. create the bitmap, cga_hi_bmp_new validates dimensions and block_count
     bmp = cga_hi_bmp_new(hdr[CGA_HI_BMP_OFFSET_WIDTH >> 1],
                          hdr[CGA_HI_BMP_OFFSET_HEIGHT >> 1],
                          hdr[CGA_HI_BMP_OFFSET_BLOCK_COUNT >> 1]);
-    if(!bmp) goto close;
+    if (!bmp) goto close;
     // 3. stored size must agree, catches corrupt or foreign files
-    if(bmp->block_size != hdr[CGA_HI_BMP_OFFSET_BLOCK_SIZE >> 1]) { errno = EINVAL; goto release; }
+    if (bmp->block_size != hdr[CGA_HI_BMP_OFFSET_BLOCK_SIZE >> 1]) { errno = EINVAL; goto release; }
     // 4. allocate and read each data block in order
-    if(!cga_hi_bmp_alloc_blocks(bmp, bmp->block_count)) goto release;
-    for(i = 0; i < bmp->block_count; ++i)
-        if(!fread(bmp->blocks[i], bmp->block_size, 1, f)) { errno = EIO; goto release; }
+    if (!cga_hi_bmp_alloc_blocks(bmp, bmp->block_count)) goto release;
+    for (i = 0; i < bmp->block_count; ++i)
+        if (!fread(bmp->blocks[i], bmp->block_size, 1, f)) { errno = EIO; goto release; }
     fclose(f);                  // read only, nothing to flush
     return bmp;
 
@@ -141,7 +145,7 @@ release:
     errno = err;
 close:
     err = errno;
-    if(feof(f)) fprintf(stderr, "file \"%s\" is shorter than expected\n", file_path);
+    if (feof(f)) fprintf(stderr, "file \"%s\" is shorter than expected\n", file_path);
     fclose(f);
     errno = err;                                    // undo any clobbering by cleanup
 error:
@@ -192,7 +196,7 @@ error:
 }
 
 char* cga_hi_bmp_invert(char* src, char* dst, uint16_t size) {
-    if(!src || !dst || !size) { errno = EINVAL; goto error; }
+    if (!src || !dst || !size) { errno = EINVAL; goto error; }
     __asm {
         // 1. setup the registers
         cld                         ; lodsw/stosw go forwards
@@ -220,7 +224,7 @@ error:
 }
 
 char* cga_hi_bmp_rotate_right(char* src, char* dst, uint16_t w, uint16_t h) {
-    if(!src || !dst) { errno = EINVAL; goto error; }
+    if (!src || !dst) { errno = EINVAL; goto error; }
     __asm {
         // 1. setup the registers
         cld                         ; lodsb/stosb go forwards
@@ -258,9 +262,9 @@ error:
 }
 
 cga_hi_bmp_t* cga_hi_bmp_rotate_right_all(cga_hi_bmp_t* bmp) {
-    if(!bmp) { errno = EINVAL; goto error; }
-    for(uint16_t i = 1; i < bmp->block_count; ++i)
-        if(!cga_hi_bmp_rotate_right(bmp->blocks[i - 1], bmp->blocks[i], bmp->width, bmp->height)) return NULL;
+    if (!bmp) { errno = EINVAL; goto error; }
+    for (uint16_t i = 1; i < bmp->block_count; ++i)
+        if (!cga_hi_bmp_rotate_right(bmp->blocks[i - 1], bmp->blocks[i], bmp->width, bmp->height)) return NULL;
     return bmp;
 error:
     perror(__FUNCTION__);
@@ -268,14 +272,14 @@ error:
 }
 
 void cga_hi_bmp_top(const cga_hi_bmp_t* bmp) {
-    if(!bmp) { errno = EINVAL; goto error; }
+    if (!bmp) { errno = EINVAL; goto error; }
     uint16_t n = (bmp->block_size < CGA_HI_BMP_TOP_BYTES) ? bmp->block_size : CGA_HI_BMP_TOP_BYTES;
     printf("cga_hi_bmp_t @%p\n%u x %u pixels, %u bytes x %u block(s)\n",
            (void*)bmp, bmp->width, bmp->height, bmp->block_size, bmp->block_count);
-    for(uint16_t i = 0; i < bmp->block_count; ++i) {
+    for (uint16_t i = 0; i < bmp->block_count; ++i) {
         printf("[%u] %p ", i, (void*)bmp->blocks[i]);
-        if(bmp->blocks[i])
-            for(uint16_t j = 0; j < n; ++j)
+        if (bmp->blocks[i])
+            for (uint16_t j = 0; j < n; ++j)
                 printf("%02X ", (unsigned char)bmp->blocks[i][j]);
         else
             printf("NULL");

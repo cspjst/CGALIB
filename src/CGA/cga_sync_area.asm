@@ -1,3 +1,4 @@
+; (c) 2026 Jeremy Simon Thornton
 ; cga_sync_area
 ; wait so that an update of display lines top .. bottom - 1 isn't caught by the beam
 ; + race:  top >= cutoff, return at the start of vertical retrace (as cga_sync),

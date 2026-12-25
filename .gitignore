@@ -18,6 +18,8 @@
 
 # CMake
 # bin/
+# generated into bin/ by cmk.sh, with this machine's paths
+Makefile
 build/
 build-*/
 cmake-build-*/

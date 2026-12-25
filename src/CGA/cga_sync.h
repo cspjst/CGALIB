@@ -20,7 +20,7 @@
  * test CGA vertical retrace, never waits
  * returns non zero if in vertical retrace
  */
-uint8_t cga_risky_sync(void);
+uint8_t cga_risky_sync();
 #pragma aux cga_risky_sync =                                        \
     "mov    dx, 3DAh"       /* CGA status register */               \
     "in     al, dx"         /* single read */                       \
@@ -37,7 +37,7 @@ uint8_t cga_risky_sync(void);
  * each loop is 5 bytes: in 1, test 2, jcc 2, so 0xFB (-5) jumps back to its in
  * re-calculate the offsets if either loop body is ever changed
  */
-void cga_sync(void);
+void cga_sync();
 #pragma aux cga_sync =                                              \
     "mov    dx, 3DAh"       /* CGA status register */               \
     0xEC                    /* in   al, dx */                       \
@@ -97,7 +97,7 @@ void cga_sync_area(uint16_t top, uint16_t bottom, uint16_t cutoff);
  * @warn call it in the mode to be used: in text mode DOSBox-X pulses once, so returns 1
  * @warn interrupts must be enabled, the BIOS tick is the clock
  */
-uint8_t cga_sync_can_race(void);
+uint8_t cga_sync_can_race();
 // "*" undecorated name for .asm; result in AL
 #pragma aux cga_sync_can_race "*" value [al] modify exact [ax bx cx dx es];
 

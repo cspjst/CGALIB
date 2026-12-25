@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "cga_med_plot.h"
 
 #include "../cga_constants.h"
@@ -24,8 +28,8 @@ void cga_med_plot(uint32_t p, cga_med_colour_t c) {
         shr     ax, 1                       ; calculate column byte x / 4
         shr     ax, 1                       ; 8086 limited to single step shifts                       ;
         add     bx, ax                      ; add in column byte
-        and		es:[bx], dh		            ; mask out the pixel bits
-        or		es:[bx], dl		            ; or in the pixel colour
+        and     es:[bx], dh                 ; mask out the pixel bits
+        or      es:[bx], dl                 ; or in the pixel colour
 
         pop     es
     }

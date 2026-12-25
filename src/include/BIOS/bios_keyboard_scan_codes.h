@@ -104,6 +104,6 @@ typedef enum {
     SCAN_SCROLL_LOCK = 0x46,
     SCAN_PAUSE      = 0x45,
     SCAN_PRINT_SCREEN = 0x37
-} keyboard_scan_code_t;
+} bios_keyboard_scan_code_t;
 
 #endif

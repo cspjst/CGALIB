@@ -1,3 +1,4 @@
+; (c) 2026 Jeremy Simon Thornton
 ; cga_sync_can_race
 ; can an update race the beam from the start of vertical retrace?
 ; only if the retrace bit pulses once per refresh, so that every pulse is the real retrace

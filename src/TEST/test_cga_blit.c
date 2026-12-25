@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "test_cga_blit.h"
 
 #include <stdio.h>
@@ -31,15 +35,15 @@ void test_hi_blit_paste() {
         cga_hi_bmp_load_raw(file),
         TEST_CARD_HEIGHT
     );
-    if(!strip) return;
+    if (!strip) return;
     printf("file %s read %u x %u bytes, %u cards\n", file, strip->bmp->block_count, strip->bmp->block_size, strip->bmp->height / TEST_CARD_HEIGHT);
     printf("expect a fanned suit, each card over the last, every x mod 8 in the first 8\n");
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
-    for(uint16_t i = 0; i < TEST_CARDS; ++i) {
+    for (uint16_t i = 0; i < TEST_CARDS; ++i) {
         cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, i);
-        if(!card) break;
+        if (!card) break;
         p.x = 37 + i * 13;              // 13 is odd: x mod 8 = 5,2,7,4,1,6,3,0 over the first 8 cards
         p.y = 20 + i * 4;               // each card overlaps the last by 27 x 36 pixels
         cga_sync();
@@ -55,9 +59,9 @@ void test_hi_blit_paste() {
 void test_hi_screen_paste() {
     char file[] = "..\\img\\jokerneg.pbm";
     cga_hi_bmp_t* bmp = cga_hi_bmp_load_pbm(file, 1);    // already inverted by pbm2neg
-    if(!bmp) return;
+    if (!bmp) return;
     printf("file %s read %u x %u, %u bytes\n", file, bmp->width, bmp->height, bmp->block_size);
-    if(bmp->width != 640 || bmp->height != 200) {
+    if (bmp->width != 640 || bmp->height != 200) {
         printf("not a 640 x 200 screen image\n");
         cga_hi_bmp_free(bmp);
         return;
@@ -83,11 +87,11 @@ static void draw_hi_pattern() {
     p1.x = 0;   p1.y = 0;   p2.x = 639; p2.y = 199; cga_hi_bresenham_line(p1.u, p2.u, CGA_HI_COLOUR);
     p1.x = 639; p1.y = 0;   p2.x = 0;   p2.y = 199; cga_hi_bresenham_line(p1.u, p2.u, CGA_HI_COLOUR);
     p1.x = 320; p1.y = 100;
-    for(uint16_t i = 0; i < 640; i += 40) {
+    for (uint16_t i = 0; i < 640; i += 40) {
         p2.x = i; p2.y = 10;
         cga_hi_bresenham_line(p1.u, p2.u, CGA_HI_COLOUR);
     }
-    for(uint16_t i = 0; i < 640; i += 4) {
+    for (uint16_t i = 0; i < 640; i += 4) {
         p1.x = i; p1.y = 180 + (i & 7);     // odd and even rows, every bit position
         cga_hi_plot(p1.u, CGA_HI_COLOUR);
     }
@@ -95,8 +99,8 @@ static void draw_hi_pattern() {
 
 void test_hi_screen_copy() {
     cga_hi_bmp_t* bmp = cga_hi_bmp_new(640, 200, 1);
-    if(!bmp) return;
-    if(!cga_hi_bmp_alloc_blocks(bmp, 1)) { cga_hi_bmp_free(bmp); return; }
+    if (!bmp) return;
+    if (!cga_hi_bmp_alloc_blocks(bmp, 1)) { cga_hi_bmp_free(bmp); return; }
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
@@ -121,13 +125,13 @@ void test_hi_block_paste() {
     cga_point_t p;
     char file[] = "..\\img\\cardpack.cg8";
     cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // block 0 is the unshifted, inverted strip
-    if(!bmp) return;
+    if (!bmp) return;
     printf("file %s read %u x %u bytes\n", file, bmp->block_count, bmp->block_size);
     printf("x steps by 1, y by 1: expect a step right only when x & 7 == 0\n");
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
-    for(uint16_t i = 0; i < 20; ++i) {
+    for (uint16_t i = 0; i < 20; ++i) {
         p.x = 275 + i;                  // 275..294: starts mid-byte, crosses 280, 288
         p.y = 4 + i;                    // 4..23: 20 steps + final ENTER stay under 25 echoed lines, no scroll
         cga_sync();
@@ -143,8 +147,8 @@ void test_hi_block_copy() {
     cga_point_t p;
     // 200 x 97 pixels: 25 bytes wide (odd, movsb + rep movsw), odd height
     cga_hi_bmp_t* bmp = cga_hi_bmp_new(200, 97, 1);
-    if(!bmp) return;
-    if(!cga_hi_bmp_alloc_blocks(bmp, 1)) { cga_hi_bmp_free(bmp); return; }
+    if (!bmp) return;
+    if (!cga_hi_bmp_alloc_blocks(bmp, 1)) { cga_hi_bmp_free(bmp); return; }
     printf("block %u x %u, %u bytes\n", bmp->width, bmp->height, bmp->block_size);
     printf("expect: pattern, then a negative block in place, then the negative alone at 8,8\n");
     printf("switch mode press <ENTER>\n");
@@ -179,11 +183,11 @@ void test_hi_blit_and() {
     cga_point_t p;
     char file[] = "..\\img\\cardpack.cg8";
     cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
-    if(!bmp) return;
+    if (!bmp) return;
     cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
-    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    if (!strip) { cga_hi_bmp_free(bmp); return; }
     cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
-    if(!mask) { cga_hi_bmp_strip_free(strip); return; }
+    if (!mask) { cga_hi_bmp_strip_free(strip); return; }
     printf("file %s, %u cells, mask is cell %u, %u x %u\n", file, strip->cell_count, TEST_MASK_CELL, mask->width, mask->height);
     printf("expect a white screen, then %u card-shaped black holes\n", TEST_HOLES);
     printf("switch mode press <ENTER>\n");
@@ -195,7 +199,7 @@ void test_hi_blit_and() {
     getchar();
     // 2. scatter the holes, fixed seed so every run is the same, all on screen
     srand(1);
-    for(uint16_t i = 0; i < TEST_HOLES; ++i) {
+    for (uint16_t i = 0; i < TEST_HOLES; ++i) {
         p.x = rand() % (640 - mask->width + 1);
         p.y = rand() % (200 - mask->height + 1);
         cga_sync();
@@ -215,9 +219,9 @@ void test_hi_blit_and() {
 // a 50% dithered grey screen, AAh even rows and 55h odd rows, as a row-order 640 x 200 raster for cga_hi_screen_paste
 static cga_hi_bmp_t* new_grey() {
     cga_hi_bmp_t* grey = cga_hi_bmp_new(640, 200, 1);
-    if(!grey) return NULL;
-    if(!cga_hi_bmp_alloc_blocks(grey, 1)) { cga_hi_bmp_free(grey); return NULL; }
-    for(uint16_t y = 0; y < 200; ++y)
+    if (!grey) return NULL;
+    if (!cga_hi_bmp_alloc_blocks(grey, 1)) { cga_hi_bmp_free(grey); return NULL; }
+    for (uint16_t y = 0; y < 200; ++y)
         memset(grey->blocks[0] + y * 80, (y & 1) ? 0x55 : 0xAA, 80);
     return grey;
 }
@@ -226,11 +230,11 @@ static cga_hi_bmp_t* new_grey() {
 static void scatter_cards(const cga_hi_bmp_strip_t* strip, cga_hi_bmp_slice_t* mask) {
     cga_point_t p;
     srand(1);                                       // same cards and places on every background
-    for(uint16_t i = 0; i < TEST_SCATTER; ++i) {
+    for (uint16_t i = 0; i < TEST_SCATTER; ++i) {
         uint16_t n = rand() % (TEST_FACES + TEST_BACKS);
-        if(n >= TEST_FACES) n += TEST_BACK_FIRST - TEST_FACES;     // skip cells 52 and 53
+        if (n >= TEST_FACES) n += TEST_BACK_FIRST - TEST_FACES;     // skip cells 52 and 53
         cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, n);
-        if(!card) return;
+        if (!card) return;
         p.x = rand() % (640 - card->width + 1);
         p.y = rand() % (200 - card->height + 1);
         cga_hi_blit_draw(card->blocks, mask->blocks, p.u, card->width, card->height);
@@ -242,13 +246,13 @@ static void scatter_cards(const cga_hi_bmp_strip_t* strip, cga_hi_bmp_slice_t* m
 void test_hi_blit_draw() {
     char file[] = "..\\img\\cardpack.cg8";
     cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
-    if(!bmp) return;
+    if (!bmp) return;
     cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
-    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    if (!strip) { cga_hi_bmp_free(bmp); return; }
     cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
-    if(!mask) { cga_hi_bmp_strip_free(strip); return; }
+    if (!mask) { cga_hi_bmp_strip_free(strip); return; }
     cga_hi_bmp_t* grey = new_grey();
-    if(!grey) goto release;
+    if (!grey) goto release;
     printf("file %s, %u cells, mask is cell %u\n", file, strip->cell_count, TEST_MASK_CELL);
     printf("expect %u faces and backs with clean rounded corners over black, then the same over grey\n", TEST_SCATTER);
     printf("switch mode press <ENTER>\n");
@@ -299,13 +303,13 @@ void test_hi_blit_circle() {
     cga_point_t p;
     char file[] = "..\\img\\cardpack.cg8";
     cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
-    if(!bmp) return;
+    if (!bmp) return;
     cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
-    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    if (!strip) { cga_hi_bmp_free(bmp); return; }
     cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
-    if(!mask) { cga_hi_bmp_strip_free(strip); return; }
+    if (!mask) { cga_hi_bmp_strip_free(strip); return; }
     cga_hi_bmp_t* grey = new_grey();
-    if(!grey) goto release;
+    if (!grey) goto release;
     printf("file %s, %u cells, %u cards around a circle\n", file, strip->cell_count, TEST_CIRCLE_CARDS);
     printf("expect a ring of faces then backs over grey, clean corners, each card over the last\n");
     printf("switch mode press <ENTER>\n");
@@ -313,11 +317,11 @@ void test_hi_blit_circle() {
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
     cga_sync();
     cga_hi_screen_paste(grey->blocks[0]);
-    for(uint16_t i = 0; i < TEST_CIRCLE_CARDS; ++i) {
+    for (uint16_t i = 0; i < TEST_CIRCLE_CARDS; ++i) {
         uint16_t n = (i < TEST_FACES) ? i : i + TEST_BACK_FIRST - TEST_FACES;   // skip cells 52 and 53
         uint8_t a = (uint8_t)((i * 256u) / TEST_CIRCLE_CARDS);                  // angle, 0 = 3 o'clock, clockwise
         cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, n);
-        if(!card) break;
+        if (!card) break;
         // centre 320,100, then card top left: offset by half the card
         p.x = 320 + (int16_t)(((int32_t)TEST_CIRCLE_RX * TEST_SIN[(uint8_t)(a + 64)]) >> 8) - (card->width >> 1);
         p.y = 100 + (int16_t)(((int32_t)TEST_CIRCLE_RY * TEST_SIN[a]) >> 8) - (card->height >> 1);
@@ -345,12 +349,12 @@ static uint32_t drag_path[DRAG_MAX_FRAMES];         // positions, prepared befor
 static uint16_t drag_make_path(uint16_t x0, uint16_t y0, int16_t dx, int16_t dy, uint16_t steps) {
     cga_point_t p;
     uint16_t n = 0;
-    for(uint16_t t = 0; t < DRAG_TRIPS; ++t) {
-        for(uint16_t i = 0; i < steps; ++i) {           // there
+    for (uint16_t t = 0; t < DRAG_TRIPS; ++t) {
+        for (uint16_t i = 0; i < steps; ++i) {           // there
             p.x = x0 + dx * i; p.y = y0 + dy * i;
             drag_path[n++] = p.u;
         }
-        for(uint16_t i = steps; i > 0; --i) {           // and back
+        for (uint16_t i = steps; i > 0; --i) {           // and back
             p.x = x0 + dx * i; p.y = y0 + dy * i;
             drag_path[n++] = p.u;
         }
@@ -373,14 +377,14 @@ static uint32_t drag_start(cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask, c
     cga_hi_block_copy(under->blocks[0], drag_path[0], under->width, under->height);
     cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[0], card->width, card->height);
     start = drag_ticks();
-    while((end = drag_ticks()) == start) ;              // align to a tick edge
+    while ((end = drag_ticks()) == start) ;              // align to a tick edge
     return end;
 }
 
 // ticks since start, across midnight
 static uint32_t drag_end(uint32_t start) {
     uint32_t end = drag_ticks();
-    if(end < start) end += DRAG_TICKS_PER_DAY;
+    if (end < start) end += DRAG_TICKS_PER_DAY;
     return end - start;
 }
 
@@ -389,7 +393,7 @@ static uint32_t drag_end(uint32_t start) {
 static uint32_t drag_run_free(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
                               cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
     uint32_t start = drag_start(card, mask, under, grey);
-    for(uint16_t i = 1; i < frames; ++i) {
+    for (uint16_t i = 1; i < frames; ++i) {
         cga_hi_block_paste_copy(under->blocks[0], drag_path[i - 1], drag_path[i], under->width, under->height);
         cga_hi_blit_draw(card->blocks, mask->blocks, drag_path[i], card->width, card->height);
     }
@@ -416,7 +420,7 @@ static uint32_t drag_run_free(uint16_t frames, cga_hi_bmp_slice_t* card, cga_hi_
 static uint32_t drag_run_sync(uint16_t frames, uint16_t cutoff, cga_hi_bmp_slice_t* card, cga_hi_bmp_slice_t* mask,
                               cga_hi_bmp_t* under, cga_hi_bmp_t* grey) {
     uint32_t start = drag_start(card, mask, under, grey);
-    for(uint16_t i = 1; i < frames; ++i) {
+    for (uint16_t i = 1; i < frames; ++i) {
         uint16_t y_old = (uint16_t)(drag_path[i - 1] >> 16);
         uint16_t y_new = (uint16_t)(drag_path[i] >> 16);
         cga_sync_area(y_old < y_new ? y_old : y_new, (y_old > y_new ? y_old : y_new) + under->height, cutoff);
@@ -438,28 +442,28 @@ void test_hi_blit_drag() {
     cga_hi_bmp_t* under = NULL;
     cga_hi_bmp_t* grey = NULL;
     cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
-    if(!bmp) return;
+    if (!bmp) return;
     cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
-    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    if (!strip) { cga_hi_bmp_free(bmp); return; }
     cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
     cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, DRAG_CELL);
-    if(!mask || !card) goto release;
+    if (!mask || !card) goto release;
     // the save-under: block copy and paste are byte aligned, and the card's 8 pixel margin
     // takes the shift, so a card-sized block at the same x,y covers every byte drawn
     under = cga_hi_bmp_new(card->width, card->height, 1);
-    if(!under || !cga_hi_bmp_alloc_blocks(under, 1)) goto release;
+    if (!under || !cga_hi_bmp_alloc_blocks(under, 1)) goto release;
     grey = new_grey();
-    if(!grey) goto release;
+    if (!grey) goto release;
     printf("drag card %u over grey: horizontal, vertical, diagonal, %u round trips each,\n", DRAG_CELL, DRAG_TRIPS);
     printf("free running then synced to retrace, results appended to %s\n", DRAG_FILE);
     printf("switch mode press <ENTER>\n");
     getchar();
     bios_video_mode_t old = env_set_video_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
     cutoff = cga_sync_can_race() ? DRAG_RACE_Y : DRAG_CHASE_ONLY;       // must be in mode 6
-    for(uint16_t k = 0; k < 3; ++k) {
-        if(k == 0) frames[k] = drag_make_path(0, 80, 1, 0, 600);      // x 0..600 at the centre row
-        if(k == 1) frames[k] = drag_make_path(300, 0, 0, 1, 160);     // y 0..160 at the centre column
-        if(k == 2) frames[k] = drag_make_path(220, 0, 1, 1, 160);     // x 220..380, y 0..160
+    for (uint16_t k = 0; k < 3; ++k) {
+        if (k == 0) frames[k] = drag_make_path(0, 80, 1, 0, 600);      // x 0..600 at the centre row
+        if (k == 1) frames[k] = drag_make_path(300, 0, 0, 1, 160);     // y 0..160 at the centre column
+        if (k == 2) frames[k] = drag_make_path(220, 0, 1, 1, 160);     // x 220..380, y 0..160
         ticks[k][0] = drag_run_free(frames[k], card, mask, under, grey);
         ticks[k][1] = drag_run_sync(frames[k], cutoff, card, mask, under, grey);
     }
@@ -468,20 +472,20 @@ void test_hi_blit_drag() {
     FILE* f = fopen(DRAG_FILE, "a");
     time_t now = time(NULL);
     const char* sync = cutoff == DRAG_CHASE_ONLY ? "double retrace pulse, chase only" : "single retrace pulse, race or chase";
-    if(f) fprintf(f, "run %s", ctime(&now));
+    if (f) fprintf(f, "run %s", ctime(&now));
     printf("%s, cutoff %u\n", sync, cutoff);
-    if(f) fprintf(f, "%s, cutoff %u\n", sync, cutoff);
+    if (f) fprintf(f, "%s, cutoff %u\n", sync, cutoff);
     printf("path  sync  frames  ticks  fps     us/frame\n");
-    if(f) fprintf(f, "path  sync  frames  ticks  fps     us/frame\n");
-    for(uint16_t k = 0; k < 3; ++k)
-        for(uint16_t s = 0; s < 2; ++s) {
+    if (f) fprintf(f, "path  sync  frames  ticks  fps     us/frame\n");
+    for (uint16_t k = 0; k < 3; ++k)
+        for (uint16_t s = 0; s < 2; ++s) {
             uint32_t t = ticks[k][s] ? ticks[k][s] : 1;
             uint32_t fps10 = (uint32_t)frames[k] * 182065UL / (t * 1000UL);
             uint32_t us = t * DRAG_US_PER_TICK / frames[k];
             printf("%-5s %-5s %6u  %5lu  %3lu.%lu  %8lu\n", names[k], s ? "sync" : "free", frames[k], t, fps10 / 10, fps10 % 10, us);
-            if(f) fprintf(f, "%-5s %-5s %6u  %5lu  %3lu.%lu  %8lu\n", names[k], s ? "sync" : "free", frames[k], t, fps10 / 10, fps10 % 10, us);
+            if (f) fprintf(f, "%-5s %-5s %6u  %5lu  %3lu.%lu  %8lu\n", names[k], s ? "sync" : "free", frames[k], t, fps10 / 10, fps10 % 10, us);
         }
-    if(f) { fprintf(f, "\n"); fclose(f); }
+    if (f) { fprintf(f, "\n"); fclose(f); }
     else printf("could not open %s\n", DRAG_FILE);
     getchar();
 release:
@@ -501,7 +505,7 @@ static uint8_t sync_enter() {
     bios_key_status_t status;
     bios_key_t key;
     bios_get_keystroke_status(&status);
-    if(!status.pressed) return 0;
+    if (!status.pressed) return 0;
     bios_wait_for_keystroke_and_read(&key);         // take it out of the buffer
     return (key.combined & 0xFF) == SYNC_KEY_ENTER;
 }
@@ -517,13 +521,13 @@ static void sync_run(int16_t dx, int16_t dy, uint16_t cutoff, cga_hi_bmp_slice_t
     cga_hi_blit_draw(card->blocks, mask->blocks, p.u, card->width, card->height);
     do {
         q = p;
-        if(dx > 0 ? p.x >= SYNC_MAX_X : p.x == 0) dx = -dx;     // bounce off the edges
-        if(dy > 0 ? p.y >= SYNC_MAX_Y : p.y == 0) dy = -dy;
+        if (dx > 0 ? p.x >= SYNC_MAX_X : p.x == 0) dx = -dx;     // bounce off the edges
+        if (dy > 0 ? p.y >= SYNC_MAX_Y : p.y == 0) dy = -dy;
         p.x += dx; p.y += dy;
         cga_sync_area(q.y < p.y ? q.y : p.y, (q.y > p.y ? q.y : p.y) + under->height, cutoff);
         cga_hi_block_paste_copy(under->blocks[0], q.u, p.u, under->width, under->height);
         cga_hi_blit_draw(card->blocks, mask->blocks, p.u, card->width, card->height);
-    } while(!sync_enter());
+    } while (!sync_enter());
 }
 
 // sync visualiser: one card bouncing around the grey screen, first at x 1 y 1 per frame, then at x 2 y 1
@@ -537,16 +541,16 @@ void test_hi_sync_visual() {
     cga_hi_bmp_t* under = NULL;
     cga_hi_bmp_t* grey = NULL;
     cga_hi_bmp_t* bmp = cga_hi_bmp_load_raw(file);    // already inverted and preshifted by pbm2cg8
-    if(!bmp) return;
+    if (!bmp) return;
     cga_hi_bmp_strip_t* strip = cga_hi_bmp_strip_new(bmp, TEST_CARD_HEIGHT);
-    if(!strip) { cga_hi_bmp_free(bmp); return; }
+    if (!strip) { cga_hi_bmp_free(bmp); return; }
     cga_hi_bmp_slice_t* mask = cga_hi_bmp_strip_slice(strip, TEST_MASK_CELL);
     cga_hi_bmp_slice_t* card = cga_hi_bmp_strip_slice(strip, DRAG_CELL);
-    if(!mask || !card) goto release;
+    if (!mask || !card) goto release;
     under = cga_hi_bmp_new(card->width, card->height, 1);       // save-under, as test_hi_blit_drag
-    if(!under || !cga_hi_bmp_alloc_blocks(under, 1)) goto release;
+    if (!under || !cga_hi_bmp_alloc_blocks(under, 1)) goto release;
     grey = new_grey();
-    if(!grey) goto release;
+    if (!grey) goto release;
     printf("sync visualiser: card %u bouncing, expect no tearing\n", DRAG_CELL);
     printf("<ENTER> to start at x 1 y 1, <ENTER> to restart at x 2 y 1, <ENTER> to exit\n");
     getchar();

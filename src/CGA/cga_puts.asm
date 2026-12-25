@@ -1,3 +1,4 @@
+; (c) 2026 Jeremy Simon Thornton
 ; puts() writes the string s and a trailing newline to stdout
 
         .8086

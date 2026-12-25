@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "cga_vram.h"
 
 #include "cga_constants.h"
@@ -91,6 +95,7 @@ void cga_poke_vram_byte(uint16_t row, uint16_t col, uint8_t b) {
     }
 }
 
+#pragma disable_message(107)    // the result is left in AX/AL by the __asm block
 uint8_t cga_peek_vram_byte(uint16_t row, uint16_t col) {
     // __watcall AX = row, DX = col
     __asm {
@@ -107,3 +112,4 @@ uint8_t cga_peek_vram_byte(uint16_t row, uint16_t col) {
         lodsb
     }
 }
+#pragma enable_message(107)
