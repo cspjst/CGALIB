@@ -1,0 +1,144 @@
+#!/bin/bash
+# retrolib-audit.sh - check every RETROLIB repo against claude/retrolib-new-repo.md, section 9, and claude/retrolib-c-style.md
+# Written by Claude, 24 Dec 2026. The same file is in every repo's claude/ folder and the cspjst root.
+#
+# usage: retrolib-audit.sh [--github] [--build]
+#   --github  also check each GitHub description is the README's first line, and the six shared topics (needs gh)
+#   --build   also build each repo in a scratch copy and count compiler warnings
+#
+# A repo is any folder beside this one with claude/claude-agreement.md. Prints one line per problem,
+# then a summary; exits with the number of repos that have problems.
+
+here=$(cd "$(dirname "$0")" && pwd)
+if [ "$(basename "$here")" = claude ]; then root=$(cd "$here/../.." && pwd); else root=$here; fi
+github=0; build=0
+for a in "$@"; do
+    case $a in
+        --github) github=1 ;;
+        --build) build=1 ;;
+        *) echo "usage: $0 [--github] [--build]" >&2; exit 2 ;;
+    esac
+done
+
+note='> I write my own code and use Claude for code review, test harnesses and planning; it writes library code only when I ask.'
+shared='8086 c99 dos ibm-pc open-watcom retrocomputing'
+repos=$(cd "$root" && for d in */; do [ -f "$d/claude/claude-agreement.md" ] && echo "${d%/}"; done)
+first=$(echo "$repos" | head -1)
+bad=0
+
+for r in $repos; do
+    d=$root/$r
+    P=${r%LIB}
+    p=$(echo "$P" | tr 'A-Z' 'a-z')
+    l=$(echo "$r" | tr 'A-Z' 'a-z')
+    out=()
+    say() { out+=("$1"); }
+
+    # claude/
+    cmp -s "$d/claude/claude-agreement.md" "$root/$first/claude/claude-agreement.md" || say "agreement differs from $first's"
+    for f in retrolib-new-repo.md retrolib-audit.sh retrolib-c-style.md; do
+        cmp -s "$d/claude/$f" "$root/$first/claude/$f" || say "claude/$f missing or differs from $first's"
+    done
+    [ -f "$d/claude/$l-notes.md" ] || say "no claude/$l-notes.md"
+    [ -f "$d/claude/$l-historiography.md" ] || say "no claude/$l-historiography.md"
+
+    # shared files
+    cmp -s "$d/.gitignore" "$root/$first/.gitignore" || say ".gitignore differs from $first's"
+    for f in cmk.sh bld.sh; do cmp -s "$d/src/$f" "$root/$first/src/$f" || say "src/$f differs from $first's"; done
+    for f in transfer.sh vendor.sh; do cmp -s "$d/$f" "$root/$first/$f" || say "$f missing or differs from $first's"; done
+
+    # release (only once a library has one): lib/ and include/ must match the source
+    vs=$(sed -nE 's/^project\([A-Z]+ VERSION ([0-9.]+) .*/\1/p' "$d/src/CMakeLists.txt")
+    if [ -f "$d/lib/$P.lib" ]; then
+        rv=$(sed -nE 's/^#define [A-Z]+_VERSION_STRING "(.*)"/\1/p' "$d/include/$P/${p}_version.h" 2>/dev/null)
+        if [ "$rv" != "$vs" ]; then say "release is ${rv:-unknown}, source is $vs: run transfer.sh"
+        else
+            st=$( (cd "$d/src" && find "$P" -name '*.h' ! -path '*/TEMP/*') | while read -r f; do cmp -s "$d/src/$f" "$d/include/$f" || echo x; done | wc -l | tr -d ' ')
+            [ "$st" = 0 ] || say "release headers differ from src/$P in $st files: run transfer.sh"
+        fi
+    fi
+
+    # vendored copies: each must be the sibling's current release
+    for q in $(cd "$d/src/include" 2>/dev/null && ls -d */ 2>/dev/null | tr -d /); do
+        ql=$(echo "$q" | tr 'A-Z' 'a-z')
+        hv=$(sed -nE 's/^#define [A-Z]+_VERSION_STRING "(.*)"/\1/p' "$d/src/include/$q/${ql}_version.h" 2>/dev/null)
+        rv=$(sed -nE 's/^#define [A-Z]+_VERSION_STRING "(.*)"/\1/p' "$root/${q}LIB/include/$q/${ql}_version.h" 2>/dev/null)
+        if [ -z "$rv" ]; then say "vendors $q $hv, but ${q}LIB has no release"
+        elif [ "$hv" != "$rv" ]; then say "vendors $q $hv, ${q}LIB has released $rv: run vendor.sh $q"
+        else
+            k=$(diff -rq "$root/${q}LIB/include/$q" "$d/src/include/$q" 2>/dev/null | wc -l | tr -d ' ')
+            cmp -s "$root/${q}LIB/lib/$q.lib" "$d/src/lib/$q.lib" || k=$((k+1))
+            [ "$k" = 0 ] || say "vendored $q $hv differs from ${q}LIB's release in $k files: run vendor.sh $q"
+        fi
+    done
+    t=$(git -C "$d" ls-files -ci --exclude-standard | tr '\n' ' ')
+    [ -n "$t" ] && say "tracked but ignored: $t"
+
+    # README
+    m=$d/README.md.in
+    if [ ! -f "$m" ]; then say "no README.md.in"; else
+        grep -qE '^ © Jeremy Simon Thornton [0-9]{4}(, [0-9]{4})* v @PROJECT_VERSION@$' "$m" || say "README banner: no ' © Jeremy Simon Thornton YYYY v @PROJECT_VERSION@' line"
+        [ "$(awk '/^```$/{n++; next} n==1 && /^[[:space:]]*$/{b++} END{print b+0}' "$m")" = 0 ] || say "README banner: blank line inside the fence"
+        awk '/^```$/{n++; next} n==1' "$m" | grep -q '[[:space:]]$' && say "README banner: trailing spaces"
+        grep -qxF "$note" "$m" || say "README: the Claude note isn't the standard wording"
+        grep -q '^## Dependencies' "$m" || say "README: no ## Dependencies section"
+        grep -E '^\| [A-Z]+LIB \|' "$m" >/dev/null && say "README: a dependency without a GitHub link"
+        v=$(sed -nE 's/^project\([A-Z]+ VERSION ([0-9.]+) .*/\1/p' "$d/src/CMakeLists.txt")
+        [ "$(sed "s/@PROJECT_VERSION@/$v/" "$m")" = "$(cat "$d/README.md")" ] || say "README.md out of step with README.md.in (edited on GitHub, or not rebuilt)"
+        desc=$(sed -n '/^# /{n;p;q;}' "$m")
+        [ $github = 1 ] && {
+            gd=$(gh repo view "cspjst/$r" --json description --jq .description 2>/dev/null)
+            [ "$gd" = "$desc" ] || say "GitHub description isn't the README's first line"
+            gt=$(gh repo view "cspjst/$r" --json repositoryTopics --jq '[.repositoryTopics[]?.name] | join(" ")' 2>/dev/null)
+            for s in $shared; do echo " $gt " | grep -q " $s " || say "GitHub topic missing: $s"; done
+        }
+    fi
+
+    # source headers
+    n=0
+    for f in $(git -C "$d" ls-files 'src/*.c' 'src/*.h' 'src/*.h.in' 'src/*.asm' | grep -v '^src/include/'); do
+        case $f in
+            *.asm) head -3 "$d/$f" | grep -qi '(c)\|@author' || n=$((n+1)) ;;
+            *) head -6 "$d/$f" | grep -q '@author' || n=$((n+1)) ;;
+        esac
+    done
+    [ $n = 0 ] || say "$n source files without an @author or (c) header"
+
+    # C style (retrolib-c-style.md): if (, f(), no tabs, char* p
+    src=$(git -C "$d" ls-files 'src/*.c' 'src/*.h' 'src/*.h.in' | grep -v '^src/include/' | sed "s|^|$d/|")
+    if [ -n "$src" ]; then
+        k=$(echo "$src" | xargs grep -E '\b(if|for|while|switch)\(' | wc -l | tr -d ' ')
+        [ "$k" = 0 ] || say "$k lines with if( for( while( or switch(: write if ("
+        k=$(echo "$src" | xargs grep -E '\b[A-Za-z_][A-Za-z0-9_]*\(void\)' | wc -l | tr -d ' ')
+        [ "$k" = 0 ] || say "$k lines with f(void): write f()"
+        k=$(echo "$src" | xargs grep "$(printf '\t')" | wc -l | tr -d ' ')
+        [ "$k" = 0 ] || say "$k lines with tabs"
+        k=$(echo "$src" | xargs grep -E '\b(char|void|int|uint8_t|uint16_t|uint32_t|[a-z_]+_t) \*[a-z_]' | wc -l | tr -d ' ')
+        [ "$k" = 0 ] || say "$k lines with type *p: write type* p"
+        k=0; for h in $(echo "$src" | grep -E '\.h(\.in)?$'); do
+            g=$(basename "$h" .in | tr 'a-z.' 'A-Z_')
+            grep -q "^#ifndef $g\$" "$h" || { k=$((k+1)); }
+        done
+        [ "$k" = 0 ] || say "$k headers whose include guard is not named after the file"
+    fi
+
+    # build
+    grep -q '^option(MAKE_LIB' "$d/src/CMakeLists.txt" || say "src/CMakeLists.txt: MAKE_LIB isn't an option()"
+    [ -f "$d/src/$P/${p}_version.h.in" ] || say "no src/$P/${p}_version.h.in"
+    if [ $build = 1 ]; then
+        tmp=$(mktemp -d)
+        mkdir -p "$tmp/bin" && cp -R "$d/src" "$tmp/" && cp "$m" "$tmp/"
+        (cd "$tmp/src" && bash cmk.sh >/dev/null 2>&1 && bash bld.sh > "$tmp/build.log" 2>&1) || say "build failed"
+        w=$(grep -c 'Warning!' "$tmp/build.log" 2>/dev/null)
+        [ "${w:-0}" = 0 ] || say "$w compiler warnings (default build)"
+        rm -rf "$tmp"
+    fi
+
+    if [ ${#out[@]} = 0 ]; then echo "$r: ok"; else
+        bad=$((bad+1))
+        for o in "${out[@]}"; do echo "$r: $o"; done
+    fi
+done
+
+echo "$(echo "$repos" | wc -l | tr -d ' ') repos, $bad with problems"
+exit $bad

@@ -1,0 +1,306 @@
+# Setting up a new RETROLIB repo
+
+How to add a library to RETROLIB so it matches the other eight, and the conventions they share (section 9) (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, MEMLIB, MOUSELIB). Written by Claude on 24 Dec 2026, from DSALIB's setup that day. This file is the same in every repo's `claude/` folder and in the `cspjst` root; change every copy together.
+
+Checked on 24 Dec 2026: the scaffold in step 4, run for DSA, rebuilt DSALIB's files byte for byte (with its description and the standard .gitignore). A test library made with it built, ran in DOSBox-X and built its .lib. Section 9 comes from an audit of all eight repos the same day.
+
+Below, `XXXLIB` is the repo (e.g. DSALIB), `XXX` the folder and file prefix in capitals (DSA), and `xxx_` the C prefix (dsa_).
+
+## 1. Decide (Jeremy)
+
+- The name, and the C prefix. Check that nothing in RETROLIB uses the prefix yet: `grep -rn 'xxx_' */src`. Later, ENVLIB's `src/nschk.sh <prefix>` lists functions in a folder that are missing the prefix.
+- The one-line description, in the siblings' pattern: "C99/8086 library for ...: a, b and c." It is the GitHub description and the README's first line.
+- Dependencies, if any, from the other libraries.
+
+## 2. GitHub and the clone
+
+- Jeremy creates `cspjst/XXXLIB` on GitHub with a LICENSE (MIT) and a README, then clones it into `cspjst/`.
+- Description: `gh repo edit cspjst/XXXLIB --description "C99/8086 library for ..."`
+- Topics. Six are shared by all: c99, dos, 8086, ibm-pc, open-watcom, retrocomputing. Add two to five of the repo's own (e.g. DSALIB: data-structures, algorithms, ring-buffer):
+  `gh repo edit cspjst/XXXLIB --add-topic "c99,dos,8086,ibm-pc,open-watcom,retrocomputing,own,topics"`
+- In zsh, run loops over several repos under `bash`: zsh arrays start at 1.
+
+## 3. Trello
+
+- Search for the board by name first (`trelloSearch` search_boards). A duplicate MOUSELIB board was once made by not searching.
+- Create board `XXXLIB` in the Trello Workspace, with the description and the repo link.
+- Lists, in order: Maybe, Backlog, Todo, Doing, Done.
+- Labels: rename the board's default red, yellow and green to HIGH, MEDIUM and LOW, and add an `XXXLIB` label.
+- Cards are prefixed "XXXLIB: ", and Claude's own tasks "[Claude]". A card moved from another board keeps its checklist, and labels with the same name map across.
+
+## 4. The scaffold
+
+Save the block as a file, set the name, prefix and README text at the top, and run it with `bash` from `cspjst/XXXLIB` (it stops at the first error, so don't paste it into a shell). It writes:
+
+| File | What it is |
+|---|---|
+| `.gitignore` | the standard one, copied from ACTORLIB; all eight are identical |
+| `README.md.in` | banner, description, RETROLIB line, the Claude note. CMake writes `README.md` from it, so edit this one |
+| `src/CMakeLists.txt` | the sibling flags, `MAKE_LIB` as an option, version files configured into the source tree |
+| `src/cmk.sh`, `src/bld.sh` | configure into `../bin`, then build |
+| `src/XXX/xxx_version.h.in`, `.c` | `xxx_version()` as 0xMMmm, and `xxx_version_string()` |
+| `src/main.c` | prints the name and version; exits 1 if the header and library versions differ |
+
+The banner is ANSI Shadow, from a glyph table cut out of the eight existing banners, which all agree. Letters there: A B C D E G I L M N O R S T U V. For any other letter, the script stops: get the glyph from the ANSI Shadow figlet font, check it against the table's style, and add it.
+
+```bash
+set -e
+NAME=XXXLIB                     # repo name
+P=XXX                           # prefix in capitals: folder, file and macro prefix
+DESC="C99/8086 library for ..."  # the one-line description, the same as GitHub's
+YEAR=2026
+
+p=$(echo "$P" | tr 'A-Z' 'a-z')
+python3 - "$NAME" "$DESC" "$YEAR" <<'PY'
+import sys
+name, desc, year = sys.argv[1:]
+G = {
+ 'A': [' █████╗ ', '██╔══██╗', '███████║', '██╔══██║', '██║  ██║', '╚═╝  ╚═╝'],
+ 'B': ['██████╗ ', '██╔══██╗', '██████╔╝', '██╔══██╗', '██████╔╝', '╚═════╝ '],
+ 'C': [' ██████╗', '██╔════╝', '██║     ', '██║     ', '╚██████╗', ' ╚═════╝'],
+ 'D': ['██████╗ ', '██╔══██╗', '██║  ██║', '██║  ██║', '██████╔╝', '╚═════╝ '],
+ 'E': ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '███████╗', '╚══════╝'],
+ 'G': [' ██████╗ ', '██╔════╝ ', '██║  ███╗', '██║   ██║', '╚██████╔╝', ' ╚═════╝ '],
+ 'I': ['██╗', '██║', '██║', '██║', '██║', '╚═╝'],
+ 'L': ['██╗     ', '██║     ', '██║     ', '██║     ', '███████╗', '╚══════╝'],
+ 'M': ['███╗   ███╗', '████╗ ████║', '██╔████╔██║', '██║╚██╔╝██║', '██║ ╚═╝ ██║', '╚═╝     ╚═╝'],
+ 'N': ['███╗   ██╗', '████╗  ██║', '██╔██╗ ██║', '██║╚██╗██║', '██║ ╚████║', '╚═╝  ╚═══╝'],
+ 'O': [' ██████╗ ', '██╔═══██╗', '██║   ██║', '██║   ██║', '╚██████╔╝', ' ╚═════╝ '],
+ 'R': ['██████╗ ', '██╔══██╗', '██████╔╝', '██╔══██╗', '██║  ██║', '╚═╝  ╚═╝'],
+ 'S': ['███████╗', '██╔════╝', '███████╗', '╚════██║', '███████║', '╚══════╝'],
+ 'T': ['████████╗', '╚══██╔══╝', '   ██║   ', '   ██║   ', '   ██║   ', '   ╚═╝   '],
+ 'U': ['██╗   ██╗', '██║   ██║', '██║   ██║', '██║   ██║', '╚██████╔╝', ' ╚═════╝ '],
+ 'V': ['██╗   ██╗', '██║   ██║', '██║   ██║', '╚██╗ ██╔╝', ' ╚████╔╝ ', '  ╚═══╝  '],
+}
+missing = [c for c in name if c not in G]
+if missing: sys.exit('no glyph for ' + ''.join(missing) + ': add it to the table')
+rows = [''.join(G[c][i] for c in name).rstrip() for i in range(6)]
+open('README.md.in', 'w').write('```\n' + '\n'.join(rows) + '\n'
+ + ' © Jeremy Simon Thornton ' + year + ' v @PROJECT_VERSION@\n```\n'
+ + '# ' + name + '\n' + desc + '\n\n'
+ + 'Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones, built with Open Watcom (large model).\n\n'
+ + '> [!NOTE]\n'
+ + '> I write my own code and use Claude for code review, test harnesses and planning; it writes library code only when I ask.\n'
+ + '>\n'
+ + '> How I work with Claude, and what it may do here: [claude/claude-agreement.md](claude/claude-agreement.md)\n\n'
+ + '## Dependencies\n\nNone.\n')
+PY
+
+cp ../ACTORLIB/.gitignore .
+mkdir -p "src/$P" bin
+
+AUTHOR="/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   $YEAR Jeremy Simon Thornton
+ */"
+
+cat > src/cmk.sh <<'EOF'
+#!/bin/bash
+echo "Running CMAKE for OW2..."
+
+# clean cache
+rm -rf ../bin/CMakeCache.txt ../bin/CMakeFiles/
+
+cmake -G "Watcom WMake" -D CMAKE_SYSTEM_NAME=DOS -D CMAKE_SYSTEM_PROCESSOR=I86 -S. -B ../bin
+EOF
+cat > src/bld.sh <<'EOF'
+#!/bin/bash
+echo "Building for OW2..."
+
+cmake --build ../bin/ --verbose
+EOF
+chmod +x src/cmk.sh src/bld.sh
+
+cat > "src/$P/${p}_version.h.in" <<EOF
+$AUTHOR
+#ifndef ${P}_VERSION_H
+#define ${P}_VERSION_H
+
+#define ${P}_VERSION_MAJOR  @PROJECT_VERSION_MAJOR@
+#define ${P}_VERSION_MINOR  @PROJECT_VERSION_MINOR@
+#define ${P}_VERSION_PATCH  @PROJECT_VERSION_PATCH@
+
+/**
+ * single comparable value: 0xMMmm (major high byte, minor low byte)
+ * matches the way DOS reports its own version (major in AH, minor in AL)
+ */
+#define ${P}_VERSION        ((${P}_VERSION_MAJOR << 8) | ${P}_VERSION_MINOR)
+
+#define ${P}_VERSION_STRING "@PROJECT_VERSION@"
+
+/**
+* @brief   Version of ${P}.LIB as built.
+*
+* Packed as 0xMMmm: major in the high byte, minor in the low byte.
+* Compare with the ${P}_VERSION macro to detect a header/library mismatch.
+*/
+unsigned int ${p}_version();
+
+/**
+* @brief   Full version string of ${P}.LIB as built, e.g. "1.2.3".
+*
+* Includes the patch number, which ${p}_version() omits.
+*/
+const char* ${p}_version_string();
+
+#endif
+EOF
+
+cat > "src/$P/${p}_version.c" <<EOF
+$AUTHOR
+#include "${p}_version.h"
+
+unsigned int ${p}_version() {
+    return ${P}_VERSION;
+}
+
+const char* ${p}_version_string() {
+    return ${P}_VERSION_STRING;
+}
+EOF
+
+cat > src/main.c <<EOF
+$AUTHOR
+#include <stdio.h>
+
+#include "$P/${p}_version.h"
+
+int main() {
+    printf("$NAME! v %s\n", ${p}_version_string());
+    return ${p}_version() == ${P}_VERSION ? 0 : 1;
+}
+EOF
+
+cat > src/CMakeLists.txt <<EOF
+# Copyright (c) $YEAR Jeremy Simon Thornton, License: MIT
+cmake_minimum_required(VERSION 3.10)
+
+# Toolchain (DOS / I86 / wcl) comes from cmk.sh -D flags.
+project($NAME VERSION 0.0.0 LANGUAGES C)
+
+# Build $P.lib as well as TEST.exe: cmake -D MAKE_LIB=ON, or flip the default here
+option(MAKE_LIB "Build $P.lib, and link TEST.exe against it" OFF)
+
+# Compiler options
+# Reference: https://users.pja.edu.pl/~jms/qnx/help/watcom/compiler-tools/cpopts.html
+add_compile_options(
+    -0          # 8086/8088 instructions only
+    -bt=dos     # Target DOS
+    -ml         # Large memory model: MUST match every program linking this lib
+    -za99       # C99 (partial in OW2)
+    -zp1        # 1-byte struct packing: layouts are fixed for asm
+    -ox         # Full optimisation (note: implies -s, no stack checks)
+    -os         # Favour size
+    -d2         # Full debug info
+    -w2         # Warning level 2
+    -zq         # Quiet
+)
+
+# Dependencies: none
+
+# Headers are included as "$P/${p}_*.h" from anywhere under src/
+include_directories(\${CMAKE_CURRENT_SOURCE_DIR})
+
+# Versioning: written into the source tree, so a vendored copy of $P/ carries it
+configure_file(
+    \${CMAKE_CURRENT_SOURCE_DIR}/../README.md.in
+    \${CMAKE_CURRENT_SOURCE_DIR}/../README.md
+    @ONLY
+)
+configure_file(
+    \${CMAKE_CURRENT_SOURCE_DIR}/$P/${p}_version.h.in
+    \${CMAKE_CURRENT_SOURCE_DIR}/$P/${p}_version.h
+    @ONLY
+)
+
+# Sources
+# Library code: $P/*.c only; header-only parts need no entry
+file(GLOB ${P}_SOURCES
+    CONFIGURE_DEPENDS
+    $P/*.c
+)
+# Test harness
+file(GLOB TEST_SOURCES
+    CONFIGURE_DEPENDS
+    *.c
+    TEST/*.c
+)
+
+if(MAKE_LIB)
+    # $P.lib from the library code; TEST.exe gets it only through the lib
+    add_library($NAME STATIC \${${P}_SOURCES})
+    set_target_properties($NAME PROPERTIES OUTPUT_NAME $P)
+    add_executable(TEST \${TEST_SOURCES})
+    target_link_libraries(TEST PRIVATE $NAME)
+else()
+    # Everything compiled straight into TEST.exe
+    add_executable(TEST \${TEST_SOURCES} \${${P}_SOURCES})
+endif()
+EOF
+```
+
+## 5. Dependencies, if there are any
+
+Follow MOUSELIB and ACTORLIB:
+- Copy `transfer.sh` and `vendor.sh` into the repo's root from any sibling (step 7 lists them too).
+- `./vendor.sh CGA ENV` copies each sibling's release (`../CGALIB/include/CGA/`, `../CGALIB/lib/CGA.lib`) into `src/include/` and `src/lib/`, and updates the version in README.md.in's table. If the sibling has no release, run its `transfer.sh` first.
+- In CMakeLists, replace "# Dependencies: none" with `include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)`, a `set(<LIB>_LIB ...)` for each .lib, and those names in both `target_link_libraries`. BIOS.lib goes after ENV.lib, which calls into it.
+- Add `#define XXX_MIN_<LIB>_VERSION 0xMMmm` to `xxx_version.h.in`, and the `#if ... #error` checks to `xxx_version.c`, as in `mouse_version.c`.
+- In README.md.in, replace "None." with the table from MOUSELIB's README: library, vendored as, version, minimum.
+
+## 6. Build and check
+
+```bash
+cd src && ./cmk.sh && ./bld.sh      # writes README.md, src/XXX/xxx_version.h, bin/TEST.exe
+```
+
+- Run `bin/TEST.exe` in DOSBox-X: it prints `XXXLIB! v 0.0.0` and exits 0.
+- Check the lib build too: `cmake ... -D MAKE_LIB=ON` in a scratch copy, which must give `bin/XXX.lib`.
+- Tracked in git from `bin/`: `TEST.exe`, and the .lib once there is one. The standard `.gitignore` leaves out the generated `Makefile` (decided, Jeremy, 24 Dec), the CMake cache, `CMakeFiles/`, `.map` and `.err`.
+- **Releasing for other libraries:** `./transfer.sh` builds `XXX.lib` with `MAKE_LIB` on in a temporary folder, so `bin/` is left alone, then copies it to `lib/` and the headers of `src/XXX/` (subfolders too, not `TEMP/`) to `include/XXX/`. It releases nothing if the build fails or warns. Run it when the library's code is satisfactory and others need it; `lib/` and `include/` are tracked. The consumers then run `vendor.sh`.
+
+## 7. Claude's folder
+
+- `claude/claude-agreement.md`: copy from any sibling. Then in every copy, change the count ("all eight" becomes "all nine"), the two lists of libraries and the Trello boards. All copies stay identical: check with `diff`.
+- `cspjst/CLAUDE.md` (untracked): add the repo to its list.
+- `claude/xxxlib-notes.md`: the handover, beginning "Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first."
+- `claude/xxxlib-historiography.md`: chapter 1, labelled a reconstruction if it is built from the first commit rather than from a session, in the format of the project-historiography skill.
+- This file and `retrolib-audit.sh`: copy them in from any sibling, with `transfer.sh` and `vendor.sh` for the root. Then run `claude/retrolib-audit.sh --github --build`.
+
+## 8. Commits
+
+- Claude's own work (the `claude/` folder, the scaffold when Jeremy asks for it) is committed with the `Co-Authored-By: Claude` trailer. The agreement change gets one commit in each repo.
+- Edits to files Jeremy wrote go under his name, with no trailer.
+- Nothing is pushed until Jeremy asks.
+
+## 9. Conventions the eight share
+
+The code itself follows `retrolib-c-style.md`.
+
+From the audit of 24 Dec 2026. A new repo starts with all of these; an older one is brought up to them. `claude/retrolib-audit.sh` checks them all (`--github` adds the description and topics, `--build` the warnings); a clean run prints `ok` for every repo.
+
+**README**
+- `README.md` is generated from `README.md.in` by every CMake run, so edit only the template. An edit made to `README.md` on GitHub is lost at the next build unless it is copied into the template (BIOSLIB, 24 Dec).
+- Banner: ANSI Shadow, then one line ` © Jeremy Simon Thornton YYYY v @PROJECT_VERSION@`, with no blank line or trailing spaces inside the fence. YYYY is the year the code began, not the repo: BIOSLIB, DOSLIB, ENVLIB and MEMLIB say 2024.
+- In order: the title, the one-line description (the same as GitHub's), the RETROLIB line, the Claude note, then `## Dependencies`. Repo-specific sections follow (Design, Gallery, Progress).
+- The Claude note is the one in the scaffold, word for word.
+- Dependencies: "None.", or the table with a Minimum column naming each `XXX_MIN_<LIB>_VERSION`. Link every library to its GitHub repo.
+
+**Source files**
+- Every .c, .h and .h.in starts with the `@author` / `@copyright` block, Claude's files included. Asm files start with `; (c) YYYY Jeremy Simon Thornton`.
+- The copyright years are the years the file was worked on (e.g. `2024, 2026`). A new file gets the current year.
+- Vendored headers under `src/include/` are copies and are left as they are.
+
+**Build**
+- The sibling flags, unchanged, so libraries link together.
+- `MAKE_LIB` is an `option()`. BIOSLIB, DOSLIB, ENVLIB and MEMLIB default to ON, the others to OFF.
+- No compiler warnings. An `__asm` block that leaves the result in AX or AL is the intended way to return it: wrap the function in `#pragma disable_message(107)` and `#pragma enable_message(107)`, with a comment, rather than copying the result to a local.
+- `src/XXX/xxx_version.h.in` configures to `xxx_version.h`, which is tracked, so vendored copies carry it. Libraries with dependencies check each one's minimum version at build time in `xxx_version.c`.
+- `transfer.sh` and `vendor.sh` are identical in every repo. A release in `lib/` and `include/` matches the source (same version, same headers); every vendored copy is its sibling's current release. The audit checks both.
+
+**`claude/`**
+- Every repo has the agreement, `xxxlib-notes.md`, `xxxlib-historiography.md`, this file and `retrolib-audit.sh`. The agreement, this file and the script are identical in every repo.
+
+**GitHub**
+- Description in the "C99/8086 library for ..." pattern; the six shared topics and the repo's own.
+

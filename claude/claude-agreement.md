@@ -50,6 +50,7 @@ Chats are compacted and deleted; these files are the memory, and they are tracke
 - `claude/<repo>-notes.md`: this repo's state, conventions, settled design decisions and the handover to the next session. Claude updates it at the end of a session.
 - `claude/<repo>-historiography.md`: the dated, sourced story of why the design is the way it is. Earlier chapters change only to correct a fact.
   If it doesn't exist yet, start it in that session: chapter 1 reconstructed from the git log, labelled as a reconstruction, in the chapter format of Jeremy's project-historiography skill. Add a chapter at each milestone after that.
+- `claude/retrolib-new-repo.md`: how to set up a new RETROLIB repo, and the conventions every repo follows. `claude/retrolib-audit.sh` checks all the repos against them. `claude/retrolib-c-style.md` is the C style every library follows (signed off by Jeremy, 25 Dec 2026). All three are the same in every repo and in the `cspjst` root.
 
 The untracked `cspjst/CLAUDE.md` only points here.
 

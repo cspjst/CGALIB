@@ -2,6 +2,20 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Audit (24 Dec 2026)
+
+Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); uncommitted until Jeremy reviews it.
+- historiography started: chapter 1, a reconstruction from the git log and these notes
+- `MAKE_LIB` is an option, default OFF as before
+- `@author` added to 27 C files, and `; (c)` to 4 asm files
+- README: trailing spaces in the banner removed
+- The default build gives exactly the same warnings as the committed code (built from HEAD to compare).
+- Jeremy's decisions on the audit (24 Dec): ignore the generated Makefile everywhere, one standard .gitignore, tidy up (except *.old), bump CGALIB, fix the warnings, the unified description in DSALIB, and the guide and audit script referenced from the agreement. `claude/retrolib-audit.sh --github --build` now prints ok for all eight repos.
+- version 0.2.2, for cga_dim_t and cga_rect_t; bin/Makefile untracked; `cga_peek_vram_byte`'s W107 quieted, code unchanged; the 12 W202s for test functions left out of the run list quieted in the three test files. bin/CGA.lib and TEST.exe were not rebuilt
+- `transfer.sh` and `vendor.sh` (Claude, at Jeremy's request, 24 Dec), identical in every repo: transfer.sh releases the library to lib/ and include/ from its own MAKE_LIB=ON build, refusing on any warning; vendor.sh copies a sibling's release in and updates the README table. Tested end to end in a scratch copy of all eight repos. first release made with it: CGALIB 0.2.2 in lib/CGA.lib and include/CGA/ (20 headers).
+- Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGALIB and MOUSELIB re-released from the tidied source, and CGA re-vendored into ACTORLIB.
+- Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
+
 ## Handover (21 Dec 2026): retrace detector
 
 Next session: Jeremy sets it. Open: run the new `bin/TEST.exe` on the real XT (expect "single retrace pulse, race or chase, cutoff 70"); the open items in the "20 Dec, late" handover below still stand.
