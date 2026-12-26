@@ -42,7 +42,7 @@ Save the block as a file, set the name, prefix and README text at the top, and r
 | `src/main.c` | prints the name and version; exits 1 if the header and library versions differ |
 | `.clangd`, `compile_flags.txt` | clangd settings for Zed: Watcom keywords, and the include paths CMake uses (add any define CMake passes to `.clangd`) |
 
-The banner is ANSI Shadow, from a glyph table cut out of the eight existing banners, which all agree. Letters there: A B C D E G I L M N O R S T U V. For any other letter, the script stops: get the glyph from the ANSI Shadow figlet font, check it against the table's style, and add it.
+The banner is ANSI Shadow, from a glyph table cut out of the eight existing banners, which all agree. Letters there: A B C D E F G I L M N O R S T U V (F added for LIBFORGE's banner). For any other letter, the script stops: get the glyph from the ANSI Shadow figlet font, check it against the table's style, and add it.
 
 ```bash
 set -e
@@ -61,6 +61,7 @@ G = {
  'C': [' ██████╗', '██╔════╝', '██║     ', '██║     ', '╚██████╗', ' ╚═════╝'],
  'D': ['██████╗ ', '██╔══██╗', '██║  ██║', '██║  ██║', '██████╔╝', '╚═════╝ '],
  'E': ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '███████╗', '╚══════╝'],
+ 'F': ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '██║     ', '╚═╝     '],
  'G': [' ██████╗ ', '██╔════╝ ', '██║  ███╗', '██║   ██║', '╚██████╔╝', ' ╚═════╝ '],
  'I': ['██╗', '██║', '██║', '██║', '██║', '╚═╝'],
  'L': ['██╗     ', '██║     ', '██║     ', '██║     ', '███████╗', '╚══════╝'],
@@ -255,7 +256,7 @@ printf -- '-xc\n-std=c99\n-Isrc\n-Isrc/include\n' > compile_flags.txt
 ## 5. Dependencies, if there are any
 
 Follow MOUSELIB and ACTORLIB:
-- Copy `transfer.sh` and `vendor.sh` into the repo's root from any sibling (step 7 lists them too).
+- `transfer.sh` and `vendor.sh` are already in the repo's root: `LIBFORGE/sync.sh` puts them there (step 7).
 - `./vendor.sh CGA ENV` copies each sibling's release (`../CGALIB/include/CGA/`, `../CGALIB/lib/CGA.lib`) into `src/include/` and `src/lib/`, and updates the version in README.md.in's table. If the sibling has no release, run its `transfer.sh` first.
 - In CMakeLists, replace "# Dependencies: none" with `include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)`, a `set(<LIB>_LIB ...)` for each .lib, and those names in both `target_link_libraries`. BIOS.lib goes after ENV.lib, which calls into it.
 - Add `#define XXX_MIN_<LIB>_VERSION 0xMMmm` to `xxx_version.h.in`, and the `#if ... #error` checks to `xxx_version.c`, as in `mouse_version.c`.
@@ -274,11 +275,11 @@ cd src && ./cmk.sh && ./bld.sh      # writes README.md, src/XXX/xxx_version.h, b
 
 ## 7. Claude's folder
 
-- `claude/claude-agreement.md`: copy from any sibling. Then in every copy, change the count ("all eight" becomes "all nine"), the two lists of libraries and the Trello boards. All copies stay identical: check with `diff`.
-- `cspjst/CLAUDE.md` (untracked): add the repo to its list.
+- The shared files come from LIBFORGE: `../LIBFORGE/sync.sh XXXLIB` copies the agreement, this file, `retrolib-c-style.md` and `retrolib-audit.sh` into `claude/`, and `transfer.sh`, `vendor.sh`, `compile_flags.txt` and `.gitignore` into the root.
+- In LIBFORGE's master `claude-agreement.md`, change the count ("all eight" becomes "all nine"), the two lists of libraries and the Trello boards, add the repo to `shared/cspjst/CLAUDE.md`, then run `../LIBFORGE/sync.sh` to update every copy.
 - `claude/xxxlib-notes.md`: the handover, beginning "Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first."
 - `claude/xxxlib-historiography.md`: chapter 1, labelled a reconstruction if it is built from the first commit rather than from a session, in the format of the project-historiography skill.
-- This file, `retrolib-c-style.md` and `retrolib-audit.sh`: copy them in from any sibling, with `transfer.sh` and `vendor.sh` for the root. Then run `claude/retrolib-audit.sh --github --build`.
+- Then run `claude/retrolib-audit.sh --github --build`.
 
 ## 8. Commits
 

@@ -10,7 +10,11 @@
 # then a summary; exits with the number of repos that have problems.
 
 here=$(cd "$(dirname "$0")" && pwd)
-if [ "$(basename "$here")" = claude ]; then root=$(cd "$here/../.." && pwd); else root=$here; fi
+case $here in
+    */LIBFORGE/*) root=${here%%/LIBFORGE/*} ;;     # the master copy, in LIBFORGE/shared/repo/claude
+    *) if [ "$(basename "$here")" = claude ]; then root=$(cd "$here/../.." && pwd); else root=$here; fi ;;
+esac
+F=$root/LIBFORGE/shared
 github=0; build=0
 for a in "$@"; do
     case $a in
@@ -36,6 +40,11 @@ for r in $repos; do
 
     # claude/
     cmp -s "$d/claude/claude-agreement.md" "$root/$first/claude/claude-agreement.md" || say "agreement differs from $first's"
+    if [ -d "$F/repo" ]; then       # LIBFORGE holds the master copies
+        k=$(cd "$F/repo" && find . -type f ! -name gitignore ! -name .DS_Store | sed 's|^\./||' | while read -r f; do cmp -s "$F/repo/$f" "$d/$f" || echo "$f"; done | tr '\n' ' ')
+        cmp -s "$F/repo/gitignore" "$d/.gitignore" || k="$k.gitignore"
+        [ -n "$k" ] && say "differs from LIBFORGE (run LIBFORGE/sync.sh): $k"
+    fi
     for f in retrolib-new-repo.md retrolib-audit.sh retrolib-c-style.md; do
         cmp -s "$d/claude/$f" "$root/$first/claude/$f" || say "claude/$f missing or differs from $first's"
     done
@@ -152,6 +161,12 @@ for r in $repos; do
         for o in "${out[@]}"; do echo "$r: $o"; done
     fi
 done
+
+# the cspjst root's copies
+if [ -d "$F" ]; then
+    for f in "$F"/repo/claude/retrolib-*; do cmp -s "$f" "$root/$(basename "$f")" || echo "cspjst: $(basename "$f") differs from LIBFORGE (run LIBFORGE/sync.sh)"; done
+    cmp -s "$F/cspjst/CLAUDE.md" "$root/CLAUDE.md" || echo "cspjst: CLAUDE.md differs from LIBFORGE (run LIBFORGE/sync.sh)"
+fi
 
 # this Mac: DOSBox-X saves captures to ~/dosbox/capture
 cfg=$(ls "$HOME"/Library/Preferences/DOSBox-X*Preferences 2>/dev/null | tail -1)
