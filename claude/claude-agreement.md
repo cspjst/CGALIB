@@ -51,7 +51,7 @@ Chats are compacted and deleted; these files are the memory, and they are tracke
 - `claude/<repo>-historiography.md`: the dated, sourced story of why the design is the way it is. Earlier chapters change only to correct a fact.
   If it doesn't exist yet, start it in that session: chapter 1 reconstructed from the git log, labelled as a reconstruction, in the chapter format of Jeremy's project-historiography skill. Add a chapter at each milestone after that.
 - `claude/retrolib-new-repo.md`: how to set up a new RETROLIB repo, and the conventions every repo follows. `claude/retrolib-audit.sh` checks all the repos against them. `claude/retrolib-c-style.md` is the C style every library follows (signed off by Jeremy, 25 Dec 2026). All three are the same in every repo and in the `cspjst` root.
-- `cspjst/LIBFORGE` (local, from 26 Dec 2026) holds the master copies of every shared file: this agreement, the three files above, `transfer.sh`, `vendor.sh`, `compile_flags.txt`, `.gitignore` and `cspjst/CLAUDE.md`. Change a shared file there, never in a repo, then run `LIBFORGE/sync.sh`; the audit checks every copy against it. LIBFORGE's README explains how Jeremy and Claude work on RETROLIB.
+- `cspjst/LIBFORGE` (github.com/cspjst/LIBFORGE, from 26 Dec 2026) holds the master copies of every shared file: this agreement, the three files above, `transfer.sh`, `vendor.sh`, `compile_flags.txt`, `.gitignore` and `cspjst/CLAUDE.md`. Change a shared file there, never in a repo, then run `LIBFORGE/sync.sh`; the audit checks every copy against it. LIBFORGE's README explains how Jeremy and Claude work on RETROLIB.
 
 The untracked `cspjst/CLAUDE.md` only points here.
 
