@@ -57,7 +57,7 @@ void test_hi_blit_paste() {
 }
 
 void test_hi_screen_paste() {
-    char file[] = "..\\img\\jokerneg.pbm";
+    char file[] = "..\\img\\JOKERNEG.PBM";
     cga_hi_bmp_t* bmp = cga_hi_bmp_load_pbm(file, 1);    // already inverted by pbm2neg
     if (!bmp) return;
     printf("file %s read %u x %u, %u bytes\n", file, bmp->width, bmp->height, bmp->block_size);
