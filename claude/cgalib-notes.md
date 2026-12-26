@@ -16,6 +16,11 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGALIB and MOUSELIB re-released from the tidied source, and CGA re-vendored into ACTORLIB.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (26 Dec 2026)
+
+- **0.2.3 (Jeremy asked, Claude made the change, under his name):** `cga_hi_bmp_new` sets all `CGA_HI_BMP_MAX_BLOCKS` slots to NULL, not only the first `block_count`, so a caller that raises `block_count` later (ACTORLIB's `gfx_bmp_optimise`) doesn't find heap garbage that `cga_hi_bmp_alloc_block` would take for a block (e420d39, released; 521c59d, the bump and release). ACTORLIB vendors 0.2.3.
+- **img/ names in capitals (Jeremy, 26 Dec):** `CARDPACK.PBM`, `JOKER.PBM`, `JOKERNEG.PBM`; `test_cga_blit.c` opens `JOKERNEG.PBM`. `cga_plot.png` is README art; the audit skips web pictures.
+
 ## Handover (21 Dec 2026): retrace detector
 
 Next session: Jeremy sets it. Open: run the new `bin/TEST.exe` on the real XT (expect "single retrace pulse, race or chase, cutoff 70"); the open items in the "20 Dec, late" handover below still stand.
