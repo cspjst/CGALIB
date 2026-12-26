@@ -40,6 +40,7 @@ Save the block as a file, set the name, prefix and README text at the top, and r
 | `src/cmk.sh`, `src/bld.sh` | configure into `../bin`, then build |
 | `src/XXX/xxx_version.h.in`, `.c` | `xxx_version()` as 0xMMmm, and `xxx_version_string()` |
 | `src/main.c` | prints the name and version; exits 1 if the header and library versions differ |
+| `.clangd`, `compile_flags.txt` | clangd settings for Zed: Watcom keywords, and the include paths CMake uses (add any define CMake passes to `.clangd`) |
 
 The banner is ANSI Shadow, from a glyph table cut out of the eight existing banners, which all agree. Letters there: A B C D E G I L M N O R S T U V. For any other letter, the script stops: get the glyph from the ANSI Shadow figlet font, check it against the table's style, and add it.
 
@@ -237,6 +238,18 @@ else()
     add_executable(TEST \${TEST_SOURCES} \${${P}_SOURCES})
 endif()
 EOF
+
+cat > .clangd <<'EOF'
+# clangd (Zed) settings for this repo, on top of ~/Library/Preferences/clangd/config.yaml.
+# Include paths are in compile_flags.txt: clangd resolves relative paths there, not here.
+CompileFlags:
+  Add:
+    - -Dfar=                    # Watcom keywords without underscores
+    - -Dnear=
+    - -Dhuge=
+EOF
+
+printf -- '-xc\n-std=c99\n-Isrc\n-Isrc/include\n' > compile_flags.txt
 ```
 
 ## 5. Dependencies, if there are any
@@ -265,7 +278,7 @@ cd src && ./cmk.sh && ./bld.sh      # writes README.md, src/XXX/xxx_version.h, b
 - `cspjst/CLAUDE.md` (untracked): add the repo to its list.
 - `claude/xxxlib-notes.md`: the handover, beginning "Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first."
 - `claude/xxxlib-historiography.md`: chapter 1, labelled a reconstruction if it is built from the first commit rather than from a session, in the format of the project-historiography skill.
-- This file and `retrolib-audit.sh`: copy them in from any sibling, with `transfer.sh` and `vendor.sh` for the root. Then run `claude/retrolib-audit.sh --github --build`.
+- This file, `retrolib-c-style.md` and `retrolib-audit.sh`: copy them in from any sibling, with `transfer.sh` and `vendor.sh` for the root. Then run `claude/retrolib-audit.sh --github --build`.
 
 ## 8. Commits
 
