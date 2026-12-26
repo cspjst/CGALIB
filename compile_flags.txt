@@ -1,0 +1,4 @@
+-xc
+-std=c99
+-Isrc
+-Isrc/include

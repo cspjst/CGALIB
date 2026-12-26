@@ -1,0 +1,7 @@
+# clangd (Zed) settings for this repo, on top of ~/Library/Preferences/clangd/config.yaml.
+# Include paths are in compile_flags.txt: clangd resolves relative paths there, not here.
+CompileFlags:
+  Add:
+    - -Dfar=                    # Watcom keywords without underscores
+    - -Dnear=
+    - -Dhuge=
