@@ -22,7 +22,7 @@ cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t block_cou
     bmp->height = height;
     bmp->block_size = size;
     bmp->block_count = block_count;
-    for (uint16_t i = 0; i < block_count; ++i)
+    for (uint16_t i = 0; i < CGA_HI_BMP_MAX_BLOCKS; ++i)    // all slots, so a later rise in block_count finds NULLs
         bmp->blocks[i] = NULL;
     return bmp;
 
