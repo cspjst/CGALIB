@@ -62,7 +62,7 @@ Target: C99 (Open Watcom's partial C99) and 8086 asm, large model, a 4.77 MHz 80
 
 ## 4. Files
 
-- Every file starts with the `@author` / `@copyright` block (asm: `; (c) YYYY Jeremy Simon Thornton`). The copyright gives every year the file was worked on: `2024, 2026`.
+- Every file starts with the `@author` / `@copyright` block (asm: `; (c) YYYY Jeremy Simon Thornton`). The copyright gives every year the file was worked on: `2024, 2026`. Exception: a test or demo file Claude wrote (`src/TEST/`, `src/DEMO/`) carries a comment saying "Written by Claude" instead (Jeremy, 26 Dec).
 - Include guard: `#ifndef LIB_FILE_H` / `#define LIB_FILE_H`, named after the file.
 - A .c file includes its own header first, then system headers, then the library's.
 - Split each area into `_constants.h` (`#define`s and enums), `_types.h` and the functions' header, so asm-facing values can be included alone.

@@ -277,6 +277,10 @@ cd src && ./cmk.sh && ./bld.sh      # writes README.md, src/XXX/xxx_version.h, b
 
 The code itself follows `retrolib-c-style.md`.
 
+**Art for DOS:** files in `img/` are the ones the programs load, so their names are in capitals and 8.3 (pictures in web formats, such as CGALIB's `cga_plot.png`, excepted), as DOS sees them (`CARDPACK.PBM`), which marks them as DOS files (Jeremy, 26 Dec). Code opens them by the same name. Pictures for the README go in `resources/`, not `img/`.
+
+**Captures and the gallery:** DOSBox-X saves screenshots and videos to `~/dosbox/capture` (the `captures` line of its config). Raw captures (`*.avi`, `test_000.raw1.png`) are never committed. A repo with a `src/DEMO/` has a `## Gallery` table in `README.md.in`: the raw screenshot and the video converted to a 2-colour GIF with ffmpeg, both renamed into `resources/gallery/` (Jeremy, 26 Dec).
+
 **Editor (clangd, as in Zed):** each repo has a `.clangd` (Watcom keywords `far`, `near`, `huge`, and any define CMake passes, such as ACTORLIB's `GFX_CGA`) and a `compile_flags.txt` (`-xc -std=c99 -Isrc -Isrc/include`, the include paths CMake uses). The Watcom target, asm blocks and `__far` style keywords are in Jeremy's `~/Library/Preferences/clangd/config.yaml`. Relative paths only work in `compile_flags.txt`, and absolute ones would put a home folder in a public repo. Copy both into a new repo.
 
 From the audit of 24 Dec 2026. A new repo starts with all of these; an older one is brought up to them. `claude/retrolib-audit.sh` checks them all (`--github` adds the description and topics, `--build` the warnings); a clean run prints `ok` for every repo.
@@ -289,7 +293,7 @@ From the audit of 24 Dec 2026. A new repo starts with all of these; an older one
 - Dependencies: "None.", or the table with a Minimum column naming each `XXX_MIN_<LIB>_VERSION`. Link every library to its GitHub repo.
 
 **Source files**
-- Every .c, .h and .h.in starts with the `@author` / `@copyright` block, Claude's files included. Asm files start with `; (c) YYYY Jeremy Simon Thornton`.
+- Every .c, .h and .h.in starts with the `@author` / `@copyright` block. Exception: a test or demo file Claude wrote (`src/TEST/`, `src/DEMO/`) says "Written by Claude" in its opening comment instead (Jeremy, 26 Dec). Asm files start with `; (c) YYYY Jeremy Simon Thornton`.
 - The copyright years are the years the file was worked on (e.g. `2024, 2026`). A new file gets the current year.
 - Vendored headers under `src/include/` are copies and are left as they are.
 

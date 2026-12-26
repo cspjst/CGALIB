@@ -99,10 +99,23 @@ for r in $repos; do
     for f in $(git -C "$d" ls-files 'src/*.c' 'src/*.h' 'src/*.h.in' 'src/*.asm' | grep -v '^src/include/'); do
         case $f in
             *.asm) head -3 "$d/$f" | grep -qi '(c)\|@author' || n=$((n+1)) ;;
+            src/TEST/*|src/DEMO/*) head -6 "$d/$f" | grep -q '@author\|Written by Claude' || n=$((n+1)) ;;
             *) head -6 "$d/$f" | grep -q '@author' || n=$((n+1)) ;;
         esac
     done
     [ $n = 0 ] || say "$n source files without an @author or (c) header"
+
+    # img/ holds files for DOS: names in capitals and 8.3 (web pictures, .png .gif .jpg .svg, excepted)
+    k=$(git -C "$d" ls-files img | sed 's|^img/||' | grep -v '/' | grep -viE '\.(png|gif|jpe?g|svg)$' | grep -vE '^[A-Z0-9_~!#$%&@^-]{1,8}(\.[A-Z0-9_~!#$%&@^-]{1,3})?$' | tr '\n' ' ')
+    [ -n "$k" ] && say "img/ names not in capitals 8.3 (DOS): $k"
+
+    # DOSBox-X captures: never committed raw; a repo with a demo shows it in a README gallery
+    k=$(git -C "$d" ls-files | grep -iE '\.avi$|_[0-9]{3}(\.raw[0-9]+)?\.png$' | tr '\n' ' ')
+    [ -n "$k" ] && say "raw DOSBox-X captures committed (convert and rename into resources/gallery/): $k"
+    if [ -d "$d/src/DEMO" ] && [ -f "$d/README.md.in" ]; then
+        grep -q '^## Gallery' "$d/README.md.in" && grep -q '(resources/gallery/' "$d/README.md.in" \
+            || say "has a demo but no ## Gallery in README.md.in using resources/gallery/"
+    fi
 
     # C style (retrolib-c-style.md): if (, f(), no tabs, char* p
     src=$(git -C "$d" ls-files 'src/*.c' 'src/*.h' 'src/*.h.in' | grep -v '^src/include/' | sed "s|^|$d/|")
@@ -139,6 +152,13 @@ for r in $repos; do
         for o in "${out[@]}"; do echo "$r: $o"; done
     fi
 done
+
+# this Mac: DOSBox-X saves captures to ~/dosbox/capture
+cfg=$(ls "$HOME"/Library/Preferences/DOSBox-X*Preferences 2>/dev/null | tail -1)
+if [ -z "$cfg" ]; then echo "DOSBox-X: no config found in ~/Library/Preferences"
+elif ! grep -qE "^captures *= *$HOME/dosbox/capture/?\$" "$cfg"; then
+    echo "DOSBox-X: captures in $(basename "$cfg") is not $HOME/dosbox/capture"
+fi
 
 echo "$(echo "$repos" | wc -l | tr -d ' ') repos, $bad with problems"
 exit $bad
