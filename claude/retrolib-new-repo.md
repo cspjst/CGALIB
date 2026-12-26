@@ -277,6 +277,8 @@ cd src && ./cmk.sh && ./bld.sh      # writes README.md, src/XXX/xxx_version.h, b
 
 The code itself follows `retrolib-c-style.md`.
 
+**Editor (clangd, as in Zed):** each repo has a `.clangd` (Watcom keywords `far`, `near`, `huge`, and any define CMake passes, such as ACTORLIB's `GFX_CGA`) and a `compile_flags.txt` (`-xc -std=c99 -Isrc -Isrc/include`, the include paths CMake uses). The Watcom target, asm blocks and `__far` style keywords are in Jeremy's `~/Library/Preferences/clangd/config.yaml`. Relative paths only work in `compile_flags.txt`, and absolute ones would put a home folder in a public repo. Copy both into a new repo.
+
 From the audit of 24 Dec 2026. A new repo starts with all of these; an older one is brought up to them. `claude/retrolib-audit.sh` checks them all (`--github` adds the description and topics, `--build` the warnings); a clean run prints `ok` for every repo.
 
 **README**
