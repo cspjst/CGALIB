@@ -10,6 +10,7 @@
 #include <stdlib.h>
 
 #include "cga_hi_bmp.h"
+#include "cga_hi_bmp_slice.h"
 
 cga_hi_bmp_strip_t* cga_hi_bmp_strip_new(cga_hi_bmp_t* bmp, uint16_t cell_height) {
     cga_hi_bmp_strip_t* strip;

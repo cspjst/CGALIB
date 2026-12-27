@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "cga_hi_bmp.h"
+#include "cga_hi_bmp_slice.h"
 
 // file footer offsets, from the start of the footer after the bitmap data
 #define CGA_HI_BMP_STRIP_FOOTER_CELL_HEIGHT     0
