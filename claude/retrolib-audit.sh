@@ -7,7 +7,8 @@
 #   --build   also build each repo in a scratch copy and count compiler warnings
 #
 # A repo is any folder beside this one with claude/claude-agreement.md. Prints one line per problem,
-# then a summary; exits with the number of repos that have problems.
+# then a summary; exits with the number of repos that have problems. Lines marked "consider:" are
+# for Jeremy to weigh, not problems: they don't make a repo fail or change the exit status.
 
 here=$(cd "$(dirname "$0")" && pwd)
 case $here in
@@ -37,6 +38,8 @@ for r in $repos; do
     l=$(echo "$r" | tr 'A-Z' 'a-z')
     out=()
     say() { out+=("$1"); }
+    con=()
+    consider() { con+=("$1"); }
 
     # claude/
     cmp -s "$d/claude/claude-agreement.md" "$root/$first/claude/claude-agreement.md" || say "agreement differs from $first's"
@@ -144,6 +147,22 @@ for r in $repos; do
         [ "$k" = 0 ] || say "$k headers whose include guard is not named after the file"
     fi
 
+    # init / deinit beside new / free (Jeremy, 27 Dec): a type with x_new may also want x_init, which new
+    # uses and which fills in a stack or embedded x_t; one that owns memory then needs x_deinit too.
+    # Not every type wants it, so these are only flagged for consideration.
+    hdr=$(git -C "$d" ls-files 'src/*.h' 'src/*.h.in' | grep -vE '^src/(include|TEST|DEMO|BENCH)/' | sed "s|^|$d/|")
+    if [ -n "$hdr" ]; then
+        decl=$(echo "$hdr" | xargs grep -hE '^[A-Za-z_][A-Za-z0-9_]*[ *]+[a-z][a-z0-9_]*_(new|init|deinit|free)\(' \
+            | sed -E 's/^.*[ *]([a-z][a-z0-9_]*_(new|init|deinit|free))\(.*/\1/' | sort -u)
+        for x in $(echo "$decl" | sed -nE 's/_new$//p'); do
+            if ! echo "$decl" | grep -qx "${x}_init"; then
+                consider "${x}_new has no ${x}_init, for a stack or embedded ${x}_t"
+            elif echo "$decl" | grep -qx "${x}_free" && ! echo "$decl" | grep -qx "${x}_deinit"; then
+                consider "${x}_init has no ${x}_deinit: fine if ${x}_t owns no memory"
+            fi
+        done
+    fi
+
     # build
     grep -q '^option(MAKE_LIB' "$d/src/CMakeLists.txt" || say "src/CMakeLists.txt: MAKE_LIB isn't an option()"
     [ -f "$d/src/$P/${p}_version.h.in" ] || say "no src/$P/${p}_version.h.in"
@@ -160,6 +179,7 @@ for r in $repos; do
         bad=$((bad+1))
         for o in "${out[@]}"; do echo "$r: $o"; done
     fi
+    for o in "${con[@]}"; do echo "$r: consider: $o"; done
 done
 
 # the cspjst root's copies
