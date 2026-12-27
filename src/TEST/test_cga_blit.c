@@ -17,6 +17,7 @@
 #include "../CGA/HI/cga_hi_bmp.h"
 #include "../CGA/HI/cga_hi_bmp_pbm.h"
 #include "../CGA/HI/cga_hi_bmp_slice.h"
+#include "../CGA/HI/cga_hi_bmp_transform.h"
 #include "../CGA/HI/cga_hi_blit.h"
 #include "../CGA/HI/cga_hi_cls.h"
 #include "../CGA/HI/cga_hi_line.h"

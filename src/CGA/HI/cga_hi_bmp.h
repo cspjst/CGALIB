@@ -86,24 +86,6 @@ char* cga_hi_bmp_alloc_block(cga_hi_bmp_t* bmp, uint16_t i);
 void cga_hi_bmp_free_block(cga_hi_bmp_t* bmp, uint16_t i);
 
 /**
- * invert bitmap data, src and dst may be the same
- * returns dst or NULL on error
- */
-char* cga_hi_bmp_invert(char* src, char* dst, uint16_t size);
-
-/**
- * rotate bitmap one pixel right, rightmost pixel wraps to leftmost
- * returns dst or NULL on error
- */
-char* cga_hi_bmp_rotate_right(char* src, char* dst, uint16_t w, uint16_t h);
-
-/**
- * fill blocks 1..block_count-1 with successive 1 pixel right rotations of block 0
- * returns bmp or NULL on error
- */
-cga_hi_bmp_t* cga_hi_bmp_rotate_right_all(cga_hi_bmp_t* bmp);
-
-/**
  * dump bitmap header and first CGA_HI_BMP_TOP_BYTES bytes of each block
  */
 void cga_hi_bmp_top(const cga_hi_bmp_t* bmp);
