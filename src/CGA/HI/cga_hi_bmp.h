@@ -26,12 +26,25 @@ typedef struct {
 } cga_hi_bmp_t;                             // 40 bytes
 
 /**
- * memory allocate a new bitmap with block_count null block pointers
+ * initialise a bitmap in place, e.g. on the stack, with block_count null block pointers
+ * every slot is set to NULL, not only the first block_count, so a later rise in block_count finds NULLs
+ * returns bmp or NULL if bmp is NULL, block_count is 0 or above CGA_HI_BMP_MAX_BLOCKS, or the size is 0
+ * @warn release it with cga_hi_bmp_deinit, never cga_hi_bmp_free
+ */
+cga_hi_bmp_t* cga_hi_bmp_init(cga_hi_bmp_t* bmp, uint16_t width, uint16_t height, uint16_t block_count);
+
+/**
+ * free up the blocks of a bitmap, leaving the bitmap itself, the pair of cga_hi_bmp_init
+ */
+void cga_hi_bmp_deinit(cga_hi_bmp_t* bmp);
+
+/**
+ * memory allocate a new bitmap with block_count null block pointers, as cga_hi_bmp_init
  */
 cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t block_count);
 
 /**
- * free up all of the memory used by a bitmap
+ * free up all of the memory used by a bitmap, its blocks and itself
  */
 void cga_hi_bmp_free(cga_hi_bmp_t* bmp);
 

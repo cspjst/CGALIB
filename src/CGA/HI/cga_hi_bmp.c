@@ -9,15 +9,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t block_count) {
+cga_hi_bmp_t* cga_hi_bmp_init(cga_hi_bmp_t* bmp, uint16_t width, uint16_t height, uint16_t block_count) {
     uint16_t size;
-    cga_hi_bmp_t* bmp;
 
-    if (block_count == 0 || block_count > CGA_HI_BMP_MAX_BLOCKS) { errno = EINVAL; goto error; }
+    if (!bmp || block_count == 0 || block_count > CGA_HI_BMP_MAX_BLOCKS) { errno = EINVAL; goto error; }
     size = ((width + 7) >> 3) * height;
     if (!size) { errno = EINVAL; goto error; }
-    bmp = malloc(sizeof(*bmp));
-    if (!bmp) { errno = ENOMEM; goto error; }
     bmp->width = width;
     bmp->height = height;
     bmp->block_size = size;
@@ -31,9 +28,30 @@ error:
     return NULL;
 }
 
-void cga_hi_bmp_free(cga_hi_bmp_t* bmp) {
+void cga_hi_bmp_deinit(cga_hi_bmp_t* bmp) {
     if (!bmp) return;
     cga_hi_bmp_free_blocks(bmp, bmp->block_count);
+}
+
+cga_hi_bmp_t* cga_hi_bmp_new(uint16_t width, uint16_t height, uint16_t block_count) {
+    cga_hi_bmp_t* bmp;
+
+    bmp = malloc(sizeof(*bmp));
+    if (!bmp) { errno = ENOMEM; goto error; }
+    if (!cga_hi_bmp_init(bmp, width, height, block_count)) goto release;     // init reports the error
+    return bmp;
+
+release:
+    free(bmp);
+    return NULL;
+error:
+    perror(__FUNCTION__);
+    return NULL;
+}
+
+void cga_hi_bmp_free(cga_hi_bmp_t* bmp) {
+    if (!bmp) return;
+    cga_hi_bmp_deinit(bmp);
     free(bmp);
 }
 

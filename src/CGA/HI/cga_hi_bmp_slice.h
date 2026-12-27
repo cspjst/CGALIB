@@ -18,6 +18,14 @@ typedef struct {
 } cga_hi_bmp_slice_t;                           // 40 bytes, owns nothing
 
 /**
+ * initialise a slice in place, e.g. on the stack or in another struct, a view of rows y..y+height-1 of a bitmap
+ * its blocks point into the blocks of the bitmap, valid only while the bitmap is extant
+ * returns slice or NULL if slice or bmp is NULL, height is 0 or the rows run past bmp->height
+ * @note a slice owns nothing, so one from init needs no release; never cga_hi_bmp_slice_free it
+ */
+cga_hi_bmp_slice_t* cga_hi_bmp_slice_init(cga_hi_bmp_slice_t* slice, const cga_hi_bmp_t* bmp, uint16_t y, uint16_t height);
+
+/**
  * memory allocate a new slice, a view of rows y..y+height-1 of a bitmap
  * only the slice is allocated, its blocks point into the blocks of the bitmap
  * valid only while the bitmap is extant
