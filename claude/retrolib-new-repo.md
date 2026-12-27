@@ -128,6 +128,12 @@ $AUTHOR
  */
 #define ${P}_VERSION        ((${P}_VERSION_MAJOR << 8) | ${P}_VERSION_MINOR)
 
+/**
+ * full comparable value: 0xMMmmpp (major, minor and patch a byte each), a long
+ * for the minimum-version checks, which must be able to name a patch
+ */
+#define ${P}_VERSION_FULL   ((${P}_VERSION_MAJOR * 65536L) | (${P}_VERSION_MINOR << 8) | ${P}_VERSION_PATCH)
+
 #define ${P}_VERSION_STRING "@PROJECT_VERSION@"
 
 /**
@@ -259,7 +265,7 @@ Follow MOUSELIB and ACTORLIB:
 - `transfer.sh` and `vendor.sh` are already in the repo's root: `LIBFORGE/sync.sh` puts them there (step 7).
 - `./vendor.sh CGA ENV` copies each sibling's release (`../CGALIB/include/CGA/`, `../CGALIB/lib/CGA.lib`) into `src/include/` and `src/lib/`, and updates the version in README.md.in's table. If the sibling has no release, run its `transfer.sh` first.
 - In CMakeLists, replace "# Dependencies: none" with `include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)`, a `set(<LIB>_LIB ...)` for each .lib, and those names in both `target_link_libraries`. BIOS.lib goes after ENV.lib, which calls into it.
-- Add `#define XXX_MIN_<LIB>_VERSION 0xMMmm` to `xxx_version.h.in`, and the `#if ... #error` checks to `xxx_version.c`, as in `mouse_version.c`.
+- Add `#define XXX_MIN_<LIB>_VERSION 0xMMmmpp` (major, minor and patch, e.g. `0x000206` for 0.2.6) to `xxx_version.h.in`, and the `#if <LIB>_VERSION_FULL < XXX_MIN_<LIB>_VERSION` ... `#error` checks to `xxx_version.c`, as in `mouse_version.c`. Compare `_FULL`, not `<LIB>_VERSION`, which holds no patch.
 - In README.md.in, replace "None." with the table from MOUSELIB's README: library, vendored as, version, minimum.
 
 ## 6. Build and check
@@ -304,7 +310,7 @@ From the audit of 24 Dec 2026. A new repo starts with all of these; an older one
 - Banner: ANSI Shadow, then one line ` © Jeremy Simon Thornton YYYY v @PROJECT_VERSION@`, with no blank line or trailing spaces inside the fence. YYYY is the year the code began, not the repo: BIOSLIB, DOSLIB, ENVLIB and MEMLIB say 2024.
 - In order: the title, the one-line description (the same as GitHub's), the RETROLIB line, the Claude note, then `## Dependencies`. Repo-specific sections follow (Design, Gallery, Progress).
 - The Claude note is the one in the scaffold, word for word.
-- Dependencies: "None.", or the table with a Minimum column naming each `XXX_MIN_<LIB>_VERSION`. Link every library to its GitHub repo.
+- Dependencies: "None.", or the table with a Minimum column giving each minimum in full (e.g. `0.2.6`) and naming its `XXX_MIN_<LIB>_VERSION`. Link every library to its GitHub repo.
 
 **Source files**
 - Every .c, .h and .h.in starts with the `@author` / `@copyright` block. Exception: a test or demo file Claude wrote (`src/TEST/`, `src/DEMO/`) says "Written by Claude" in its opening comment instead (Jeremy, 26 Dec). Asm files start with `; (c) YYYY Jeremy Simon Thornton`.

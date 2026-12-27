@@ -165,7 +165,15 @@ for r in $repos; do
 
     # build
     grep -q '^option(MAKE_LIB' "$d/src/CMakeLists.txt" || say "src/CMakeLists.txt: MAKE_LIB isn't an option()"
-    [ -f "$d/src/$P/${p}_version.h.in" ] || say "no src/$P/${p}_version.h.in"
+    vh=$d/src/$P/${p}_version.h.in
+    if [ ! -f "$vh" ]; then say "no src/$P/${p}_version.h.in"; else
+        # minimums must be able to name a patch: _FULL (0xMMmmpp), not the packed 0xMMmm
+        grep -q "^#define ${P}_VERSION_FULL " "$vh" || say "${p}_version.h.in has no ${P}_VERSION_FULL"
+        o=$(grep -oE '_MIN_[A-Z]+_VERSION +0x[0-9A-Fa-f]+' "$vh" | awk '{ if (length($2) != 8) print $1 }' | tr '\n' ' ')
+        [ -n "$o" ] && say "minimums not in full 0xMMmmpp form: $o"
+        o=$(grep -oE '^#if [A-Z]+_VERSION <' "$d/src/$P/${p}_version.c" 2>/dev/null | awk '{print $2}' | tr '\n' ' ')
+        [ -n "$o" ] && say "${p}_version.c compares $o(no patch): compare <LIB>_VERSION_FULL"
+    fi
     if [ $build = 1 ]; then
         tmp=$(mktemp -d)
         mkdir -p "$tmp/bin" && cp -R "$d/src" "$tmp/" && cp "$m" "$tmp/"
