@@ -7,7 +7,7 @@
 
 #define CGA_VERSION_MAJOR  0
 #define CGA_VERSION_MINOR  2
-#define CGA_VERSION_PATCH  6
+#define CGA_VERSION_PATCH  7
 
 /**
  * single comparable value: 0xMMmm (major high byte, minor low byte)
@@ -15,10 +15,16 @@
  */
 #define CGA_VERSION        ((CGA_VERSION_MAJOR << 8) | CGA_VERSION_MINOR)
 
-#define CGA_VERSION_STRING "0.2.6"
+/**
+ * full comparable value: 0xMMmmpp (major, minor and patch a byte each), a long
+ * for the minimum-version checks, which must be able to name a patch
+ */
+#define CGA_VERSION_FULL   ((CGA_VERSION_MAJOR * 65536L) | (CGA_VERSION_MINOR << 8) | CGA_VERSION_PATCH)
 
-#define CGA_MIN_BIOS_VERSION 0x0009
-#define CGA_MIN_ENV_VERSION  0x0000
+#define CGA_VERSION_STRING "0.2.7"
+
+#define CGA_MIN_BIOS_VERSION 0x000900
+#define CGA_MIN_ENV_VERSION  0x000000
 
 /**
 * @brief   Version of CGA.LIB as built.
