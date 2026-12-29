@@ -145,6 +145,10 @@ for r in $repos; do
             grep -q "^#ifndef $g\$" "$h" || { k=$((k+1)); }
         done
         [ "$k" = 0 ] || say "$k headers whose include guard is not named after the file"
+        # a byte register in a "*" pragma's parm list (found in FXPLIB, 29 Dec): Watcom ignores it and pushes the
+        # argument, and the asm's RET leaves it on the stack at every call; pass it in the word register (AL in AX)
+        o=$(echo "$src" | xargs grep -nE '^[[:space:]]*#pragma aux .*"\*".*parm[^;]*\[(a|b|c|d)(l|h)\]' | sed "s|^$d/||" | tr '\n' ' ')
+        [ -n "$o" ] && say "byte register in a \"*\" pragma's parm (Watcom pushes it; use ax bx cx or dx): $o"
     fi
 
     # init / deinit beside new / free (Jeremy, 27 Dec): a type with x_new may also want x_init, which new
