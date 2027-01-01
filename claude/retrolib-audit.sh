@@ -122,6 +122,10 @@ for r in $repos; do
     k=$(git -C "$d" ls-files img | sed 's|^img/||' | grep -v '/' | grep -viE '\.(png|gif|jpe?g|svg)$' | grep -vE '^[A-Z0-9_~!#$%&@^-]{1,8}(\.[A-Z0-9_~!#$%&@^-]{1,3})?$' | tr '\n' ' ')
     [ -n "$k" ] && say "img/ names not in capitals 8.3 (DOS): $k"
 
+    # docs/ pages are web addresses: lower case, hyphens between words
+    k=$(cd "$d" && ls docs 2>/dev/null | grep '\.md$' | grep -vE '^[a-z0-9]+(-[a-z0-9]+)*\.md$' | tr '\n' ' ')
+    [ -n "$k" ] && say "docs/ names not in lower case with hyphens: $k"
+
     # DOSBox-X captures: never committed raw; a repo with a demo shows it in a README gallery
     k=$(git -C "$d" ls-files | grep -iE '\.avi$|_[0-9]{3}(\.raw[0-9]+)?\.png$' | tr '\n' ' ')
     [ -n "$k" ] && say "raw DOSBox-X captures committed (convert and rename into resources/gallery/): $k"

@@ -75,6 +75,7 @@ Target: C99 (Open Watcom's partial C99) and 8086 asm, large model, a 4.77 MHz 80
   // 45  Duplicate file handle
   ```
 - Headers inside a library include siblings by relative path (`"../cga_sync.h"`); vendored libraries come from `src/include/<LIB>/`.
+- Pages for users go in `docs/`, named in lower case with hyphens, as web addresses are: `getting-started.md`, `inheritance-explainer.md`. No spaces, capitals or underscores. (The audit checks.)
 
 ## 5. Comments
 
