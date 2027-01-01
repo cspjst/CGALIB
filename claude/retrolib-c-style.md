@@ -146,6 +146,11 @@ Each library picks one scheme and says so in its header. Two are in use:
 
 **`__asm` blocks:**
 - Start with `.8086`.
+- Comment a line with `;`, after the instruction. Head each section with `//`, on a line of its own, and usually number it; if a section isn't numbered, ask why (decided, Jeremy, 1 Jan 2027):
+  ```c
+  // 1. which key?
+  in      al, 60h                     ; AL = scan code, bit 7 set if it went up
+  ```
 - Push and pop every register that Watcom expects kept: `si`, `di`, `ds`, `es` and `bp`.
 - Return the result by leaving it in AX or AL. Wrap the function in `#pragma disable_message(107)` / `#pragma enable_message(107)` with a comment, rather than copying the result into a local.
 
@@ -157,7 +162,7 @@ Each library picks one scheme and says so in its header. Two are in use:
 **`.asm` files:**
 - `.8086` and `.model large`, with constants from a shared `.inc`.
 - A header comment giving entry registers, stack arguments and who pops them.
-- Numbered steps in comments (`; 1. setup ES:DI->VRAM`).
+- Numbered steps in comments (`; 1. setup ES:DI->VRAM`). Here they take `;`, as the assembler doesn't know `//`.
 - Remember the 8086's limits in the code: one-bit shifts, no `push imm`, no `shl reg, n`.
 
 ## 8. Speed
