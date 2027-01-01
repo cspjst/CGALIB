@@ -1,11 +1,11 @@
 #!/bin/sh
-# transfer.sh - release this library for the other RETROLIB repos to vendor (they use vendor.sh)
+# src/transfer.sh - release this library for the other RETROLIB repos to vendor (they use vendor.sh)
 # Builds XXX.lib with MAKE_LIB=ON in a temporary folder, leaving bin/ alone, then copies it to lib/
 # and the headers of src/XXX/ and its subfolders (not TEMP/) to include/XXX/.
 # Nothing is released if the build fails or warns. Release only code you are happy with.
 # Written by Claude, 24 Dec 2026; the same file is in every RETROLIB repo.
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."                     # the repo's root
 NAME=$(basename "$PWD")
 P=${NAME%LIB}
 p=$(echo "$P" | tr 'A-Z' 'a-z')
@@ -13,7 +13,7 @@ p=$(echo "$P" | tr 'A-Z' 'a-z')
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin"
-cp -R src README.md.in "$tmp/"
+cp -R src "$tmp/"
 if ! (cd "$tmp/src" && cmake -G "Watcom WMake" -D CMAKE_SYSTEM_NAME=DOS -D CMAKE_SYSTEM_PROCESSOR=I86 -D MAKE_LIB=ON -S. -B ../bin > "$tmp/cmake.log" 2>&1 \
         && cmake --build ../bin > "$tmp/build.log" 2>&1); then
     cat "$tmp/cmake.log" "$tmp/build.log" >&2

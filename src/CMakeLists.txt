@@ -75,7 +75,7 @@ set_source_files_properties(${ASM_OBJECTS} PROPERTIES
 
 # Versioning
 configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/../README.md.in
+    ${CMAKE_CURRENT_SOURCE_DIR}/README.md.in
     ${CMAKE_CURRENT_SOURCE_DIR}/../README.md
     @ONLY
 )
