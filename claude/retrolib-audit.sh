@@ -56,17 +56,18 @@ for r in $repos; do
 
     # shared files
     cmp -s "$d/.gitignore" "$root/$first/.gitignore" || say ".gitignore differs from $first's"
-    for f in cmk.sh bld.sh; do cmp -s "$d/src/$f" "$root/$first/src/$f" || say "src/$f differs from $first's"; done
-    for f in transfer.sh vendor.sh; do cmp -s "$d/$f" "$root/$first/$f" || say "$f missing or differs from $first's"; done
+    for f in cmk.sh bld.sh transfer.sh vendor.sh compile_flags.txt; do cmp -s "$d/src/$f" "$root/$first/src/$f" || say "src/$f differs from $first's"; done
+    [ -f "$d/src/.clangd" ] || say "no src/.clangd"
+    for f in transfer.sh vendor.sh compile_flags.txt .clangd README.md.in; do [ -e "$d/$f" ] && say "$f belongs in src/, not the root"; done   # a short file list on GitHub
 
     # release (only once a library has one): lib/ and include/ must match the source
     vs=$(sed -nE 's/^project\([A-Z]+ VERSION ([0-9.]+) .*/\1/p' "$d/src/CMakeLists.txt")
     if [ -f "$d/lib/$P.lib" ]; then
         rv=$(sed -nE 's/^#define [A-Z]+_VERSION_STRING "(.*)"/\1/p' "$d/include/$P/${p}_version.h" 2>/dev/null)
-        if [ "$rv" != "$vs" ]; then say "release is ${rv:-unknown}, source is $vs: run transfer.sh"
+        if [ "$rv" != "$vs" ]; then say "release is ${rv:-unknown}, source is $vs: run src/transfer.sh"
         else
             st=$( (cd "$d/src" && find "$P" -name '*.h' ! -path '*/TEMP/*') | while read -r f; do cmp -s "$d/src/$f" "$d/include/$f" || echo x; done | wc -l | tr -d ' ')
-            [ "$st" = 0 ] || say "release headers differ from src/$P in $st files: run transfer.sh"
+            [ "$st" = 0 ] || say "release headers differ from src/$P in $st files: run src/transfer.sh"
         fi
     fi
 
@@ -76,19 +77,19 @@ for r in $repos; do
         hv=$(sed -nE 's/^#define [A-Z]+_VERSION_STRING "(.*)"/\1/p' "$d/src/include/$q/${ql}_version.h" 2>/dev/null)
         rv=$(sed -nE 's/^#define [A-Z]+_VERSION_STRING "(.*)"/\1/p' "$root/${q}LIB/include/$q/${ql}_version.h" 2>/dev/null)
         if [ -z "$rv" ]; then say "vendors $q $hv, but ${q}LIB has no release"
-        elif [ "$hv" != "$rv" ]; then say "vendors $q $hv, ${q}LIB has released $rv: run vendor.sh $q"
+        elif [ "$hv" != "$rv" ]; then say "vendors $q $hv, ${q}LIB has released $rv: run src/vendor.sh $q"
         else
             k=$(diff -rq "$root/${q}LIB/include/$q" "$d/src/include/$q" 2>/dev/null | wc -l | tr -d ' ')
             cmp -s "$root/${q}LIB/lib/$q.lib" "$d/src/lib/$q.lib" || k=$((k+1))
-            [ "$k" = 0 ] || say "vendored $q $hv differs from ${q}LIB's release in $k files: run vendor.sh $q"
+            [ "$k" = 0 ] || say "vendored $q $hv differs from ${q}LIB's release in $k files: run src/vendor.sh $q"
         fi
     done
     t=$(git -C "$d" ls-files -ci --exclude-standard | tr '\n' ' ')
     [ -n "$t" ] && say "tracked but ignored: $t"
 
     # README
-    m=$d/README.md.in
-    if [ ! -f "$m" ]; then say "no README.md.in"; else
+    m=$d/src/README.md.in
+    if [ ! -f "$m" ]; then say "no src/README.md.in"; else
         grep -qE '^ © Jeremy Simon Thornton [0-9]{4}(, [0-9]{4})* v @PROJECT_VERSION@$' "$m" || say "README banner: no ' © Jeremy Simon Thornton YYYY v @PROJECT_VERSION@' line"
         [ "$(awk '/^```$/{n++; next} n==1 && /^[[:space:]]*$/{b++} END{print b+0}' "$m")" = 0 ] || say "README banner: blank line inside the fence"
         awk '/^```$/{n++; next} n==1' "$m" | grep -q '[[:space:]]$' && say "README banner: trailing spaces"
@@ -96,7 +97,7 @@ for r in $repos; do
         grep -q '^## Dependencies' "$m" || say "README: no ## Dependencies section"
         grep -E '^\| [A-Z]+LIB \|' "$m" >/dev/null && say "README: a dependency without a GitHub link"
         v=$(sed -nE 's/^project\([A-Z]+ VERSION ([0-9.]+) .*/\1/p' "$d/src/CMakeLists.txt")
-        [ "$(sed "s/@PROJECT_VERSION@/$v/" "$m")" = "$(cat "$d/README.md")" ] || say "README.md out of step with README.md.in (edited on GitHub, or not rebuilt)"
+        [ "$(sed "s/@PROJECT_VERSION@/$v/" "$m")" = "$(cat "$d/README.md")" ] || say "README.md out of step with src/README.md.in (edited on GitHub, or not rebuilt)"
         desc=$(sed -n '/^# /{n;p;q;}' "$m")
         [ $github = 1 ] && {
             gd=$(gh repo view "cspjst/$r" --json description --jq .description 2>/dev/null)
@@ -124,9 +125,9 @@ for r in $repos; do
     # DOSBox-X captures: never committed raw; a repo with a demo shows it in a README gallery
     k=$(git -C "$d" ls-files | grep -iE '\.avi$|_[0-9]{3}(\.raw[0-9]+)?\.png$' | tr '\n' ' ')
     [ -n "$k" ] && say "raw DOSBox-X captures committed (convert and rename into resources/gallery/): $k"
-    if [ -d "$d/src/DEMO" ] && [ -f "$d/README.md.in" ]; then
-        grep -q '^## Gallery' "$d/README.md.in" && grep -q '(resources/gallery/' "$d/README.md.in" \
-            || say "has a demo but no ## Gallery in README.md.in using resources/gallery/"
+    if [ -d "$d/src/DEMO" ] && [ -f "$d/src/README.md.in" ]; then
+        grep -q '^## Gallery' "$d/src/README.md.in" && grep -q '(resources/gallery/' "$d/src/README.md.in" \
+            || say "has a demo but no ## Gallery in src/README.md.in using resources/gallery/"
     fi
 
     # C style (retrolib-c-style.md): if (, f(), no tabs, char* p
@@ -180,7 +181,7 @@ for r in $repos; do
     fi
     if [ $build = 1 ]; then
         tmp=$(mktemp -d)
-        mkdir -p "$tmp/bin" && cp -R "$d/src" "$tmp/" && cp "$m" "$tmp/"
+        mkdir -p "$tmp/bin" && cp -R "$d/src" "$tmp/"
         (cd "$tmp/src" && bash cmk.sh >/dev/null 2>&1 && bash bld.sh > "$tmp/build.log" 2>&1) || say "build failed"
         w=$(grep -c 'Warning!' "$tmp/build.log" 2>/dev/null)
         [ "${w:-0}" = 0 ] || say "$w compiler warnings (default build)"
