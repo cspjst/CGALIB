@@ -56,7 +56,7 @@ for r in $repos; do
 
     # shared files
     cmp -s "$d/.gitignore" "$root/$first/.gitignore" || say ".gitignore differs from $first's"
-    for f in cmk.sh bld.sh transfer.sh vendor.sh compile_flags.txt; do cmp -s "$d/src/$f" "$root/$first/src/$f" || say "src/$f differs from $first's"; done
+    for f in cmk.sh bld.sh transfer.sh vendor.sh compile_flags.txt README.md; do cmp -s "$d/src/$f" "$root/$first/src/$f" || say "src/$f differs from $first's"; done
     [ -f "$d/src/.clangd" ] || say "no src/.clangd"
     for f in transfer.sh vendor.sh compile_flags.txt .clangd README.md.in; do [ -e "$d/$f" ] && say "$f belongs in src/, not the root"; done   # a short file list on GitHub
 

@@ -284,7 +284,7 @@ cd src && ./cmk.sh && ./bld.sh      # writes README.md, src/XXX/xxx_version.h, b
 
 ## 7. Claude's folder
 
-- The shared files come from LIBFORGE: `../LIBFORGE/sync.sh XXXLIB` copies the agreement, this file, `retrolib-c-style.md` and `retrolib-audit.sh` into `claude/`, and `transfer.sh`, `vendor.sh` and `compile_flags.txt` into `src/`, and `.gitignore` into the root.
+- The shared files come from LIBFORGE: `../LIBFORGE/sync.sh XXXLIB` copies the agreement, this file, `retrolib-c-style.md` and `retrolib-audit.sh` into `claude/`, and `transfer.sh`, `vendor.sh`, `compile_flags.txt` and `README.md` (a table of the standard files) into `src/`, and `.gitignore` into the root.
 - In LIBFORGE's master `claude-agreement.md`, change the count ("all eight" becomes "all nine"), the two lists of libraries and the Trello boards, add the repo to `shared/cspjst/CLAUDE.md`, then run `../LIBFORGE/sync.sh` to update every copy.
 - `claude/xxxlib-notes.md`: the handover, beginning "Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first."
 - `claude/xxxlib-historiography.md`: chapter 1, labelled a reconstruction if it is built from the first commit rather than from a session, in the format of the project-historiography skill.
