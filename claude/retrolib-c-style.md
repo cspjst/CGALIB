@@ -59,6 +59,17 @@ Target: C99 (Open Watcom's partial C99) and 8086 asm, large model, a 4.77 MHz 80
 - `sizeof(*p)`, not `sizeof(type)`, for allocations.
 - One space between a keyword and its parenthesis: `if (`, `for (`, `while (`, `switch (`. None between a function name and its parenthesis: `f(x)` (decided, Jeremy, 25 Dec).
 - Empty parameter lists are written `f()`, not `f(void)` (decided, Jeremy, 25 Dec).
+- A call, declaration or definition too long for one line has one argument to a line, indented 4, and the closing parenthesis on its own line. Don't line arguments up under the bracket. It "leaves room for comments" (decided, Jeremy, 1 Jan 2027). One that fits stays on one line:
+  ```c
+  gfx_blit_draw_bound(
+      cursor->cursor->blocks,
+      cursor->mask->blocks,
+      actor_cursor_simple_corner(cursor).u,       // the hotspot lands on pos
+      cursor->cursor->width,
+      cursor->cursor->height,
+      gfx_bound_hang                              // near an edge, draw only what shows
+  );
+  ```
 
 ## 4. Files
 
