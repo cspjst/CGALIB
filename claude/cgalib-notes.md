@@ -16,6 +16,14 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGALIB and MOUSELIB re-released from the tidied source, and CGA re-vendored into ACTORLIB.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (1 Jan 2027, late): chasing the beam on a VGA, 0.4.0
+
+- **Why:** Jeremy's XT has a VGA card at present. ACTORLIB's hand cursor, drawn from the start of retrace, sank in the top fifth of the screen. Jeremy's idea: detect a VGA and sync differently there.
+- **`cga_sync_vga.h` / `.c` (Claude wrote it at Jeremy's request):** `cga_sync_vga_init` asks ENVLIB if it is a VGA and times one refresh on the timer chip; `cga_sync_area_vga` is `cga_sync_area` by time instead of by counting lines. ENV.lib is now used for more than its version.
+- **The figures:** a VGA in mode 6 is 449 scan lines at 70 Hz, each of the 200 drawn twice. Line 0 is 37 scan lines, 1.2 ms, after the start of retrace; a CGA takes 38 of its lines, 2.4 ms.
+- **Why not count:** `cga_sync_area` would stop half way, and at XT speed a counting loop saw 9 of 400 lines in DOSBox-X.
+- **Checked in DOSBox-X** (vgaonly, svga_s3): returns 3 scan lines after the beam has passed at full speed, which is the margin, and 5 to 7 at about XT speed. Not yet run on the XT.
+
 ## Handover (1 Jan 2027): drawing over the edges, started
 
 - **Bounders (Jeremy's idea, "bounding functions passed to blitters"; Claude wrote the code at Jeremy's request):** `cga_hi_bound.h` / `.c`, released as 0.3.0 and vendored in ACTORLIB, with `gfx_` names there. A bounder is told where an image wants to be and returns the pieces of it to draw, each wholly on screen. The blit and the save-under take the same bounder, so they can't disagree.
