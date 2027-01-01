@@ -79,8 +79,14 @@ uint16_t cga_hi_bound_torus(uint32_t p, uint16_t w, uint16_t h, cga_hi_piece_t* 
     return n;
 }
 
-void cga_hi_blit_draw_bound(const char** bmps, const char** masks, uint32_t p, uint16_t w, uint16_t h,
-                            cga_hi_bounder_t* bounder) {
+void cga_hi_blit_draw_bound(
+    const char** bmps,
+    const char** masks,
+    uint32_t p,
+    uint16_t w,
+    uint16_t h,
+    cga_hi_bounder_t* bounder
+) {
     cga_hi_piece_t pieces[CGA_HI_MAX_PIECES];
     cga_hi_piece_t* piece = pieces;
     uint16_t n;

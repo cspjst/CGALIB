@@ -55,8 +55,14 @@ uint16_t cga_hi_bound_torus(uint32_t p, uint16_t w, uint16_t h, cga_hi_piece_t* 
  * does nothing if bmps, masks or bounder is NULL or w or h is 0
  * @warn bmps[x mod 8] and masks[x mod 8] must share a segment (true for slices of one strip)
  */
-void cga_hi_blit_draw_bound(const char** bmps, const char** masks, uint32_t p, uint16_t w, uint16_t h,
-                            cga_hi_bounder_t* bounder);
+void cga_hi_blit_draw_bound(
+    const char** bmps,
+    const char** masks,
+    uint32_t p,
+    uint16_t w,
+    uint16_t h,
+    cga_hi_bounder_t* bounder
+);
 
 /**
  * cga_hi_block_copy for the pieces that bounder finds, one after another in buf: a save-under
@@ -76,8 +82,15 @@ void cga_hi_block_paste_bound(const char* buf, uint32_t p, uint16_t w, uint16_t 
  * caller guarantees bmps != NULL, masks != NULL, w > 0, h > 0, and the piece wholly on the screen
  * @warn bmps[x mod 8] and masks[x mod 8] must share a segment (true for slices of one strip)
  */
-void cga_hi_blit_draw_part_raw(const char** bmps, uint32_t p, const char** masks, uint16_t skip, uint16_t gap,
-                               uint16_t w, uint16_t h);
+void cga_hi_blit_draw_part_raw(
+    const char** bmps,
+    uint32_t p,
+    const char** masks,
+    uint16_t skip,
+    uint16_t gap,
+    uint16_t w,
+    uint16_t h
+);
 // "*" undecorated name for .asm; args in regs: bmps DX:AX, p CX:BX (CX = y, BX = x);
 // masks (far), skip, gap, w, h on the stack, routine pops
 // modify: registers the asm clobbers, so the caller won't rely on them surviving (BP preserved by callee)
