@@ -5,7 +5,7 @@
 ██║     ██║   ██║██╔══██║██║     ██║██╔══██╗
 ╚██████╗╚██████╔╝██║  ██║███████╗██║██████╔╝
  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝╚═════╝
- © Jeremy Simon Thornton 2026 v 0.3.0
+ © Jeremy Simon Thornton 2026 v 0.4.0
 ```
 # CGALIB
 C99/8086 library for IBM CGA graphics and text modes: plotting, lines, bitmaps and blitting.
