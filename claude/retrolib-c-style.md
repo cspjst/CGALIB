@@ -152,6 +152,14 @@ Each library picks one scheme and says so in its header. Two are in use:
   in      al, 60h                     ; AL = scan code, bit 7 set if it went up
   ```
 - Push and pop every register that Watcom expects kept: `si`, `di`, `ds`, `es` and `bp`.
+- Load DS before naming a variable of ours, and restore it after. DS is scratch in Watcom, whose own code names variables through `ss:`, so DS may point anywhere and a write can land in any memory (found in CGALIB's row table, and again in BIOSLIB 0.10.0, 1 Jan 2027). Arguments and locals are safe: they go through BP:
+  ```c
+  push    ds
+  mov     ax, seg frame
+  mov     ds, ax                      ; DS -> our data
+  add     word ptr frame, 1
+  pop     ds
+  ```
 - Return the result by leaving it in AX or AL. Wrap the function in `#pragma disable_message(107)` / `#pragma enable_message(107)` with a comment, rather than copying the result into a local.
 
 **`#pragma aux`:**

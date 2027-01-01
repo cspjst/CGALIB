@@ -30,6 +30,26 @@ shared='8086 c99 dos ibm-pc open-watcom retrocomputing'
 repos=$(cd "$root" && for d in */; do [ -f "$d/claude/claude-agreement.md" ] && echo "${d%/}"; done)
 first=$(echo "$repos" | head -1)
 bad=0
+W=${WATCOM:-/opt/watcom}; W=$(ls -d "$W"/{armo64,bino64,binl64,binl}/wdis 2>/dev/null | head -1); W=${W%/wdis}
+
+# ds_scan LIB: the routines in a .lib that name a variable through DS before loading DS. DS is scratch in Watcom,
+# whose own code names variables through ss:, so such a routine writes anywhere (found in BIOSLIB 0.10.0, 1 Jan 2027)
+# Reads straight down each routine, and doesn't follow jumps
+ds_scan() {
+    local t=$(mktemp -d)
+    (cd "$t" && "$W/wlib" -q -x "$1" >/dev/null 2>&1
+    if [ -z "$(ls)" ]; then echo "(couldn't be read)"; else
+        for o in *; do "$W/wdis" "$o"; done | awk -F'\t+' '
+            { sub(/[ \t]+$/, "") }
+            $NF ~ /^[A-Za-z0-9_]+_:$/ { fn = substr($NF, 1, length($NF) - 2); ds = 0; next }
+            NF < 3 { next }
+            { op = $(NF-1); arg = $NF; gsub(/(word|byte|dword) ptr /, "", arg) }
+            op == "lds" || (op == "mov" && arg ~ /^ds,/) { ds = 1 }
+            ds || op ~ /^(j|call|loop)/ { next }
+            { n = split(arg, a, ","); for (i = 1; i <= n; i++) if (a[i] ~ /^_[A-Za-z][A-Za-z0-9_]*(\+0x[0-9a-f]+)?(\[[a-z]+\])*$/) print fn }' | sort -u
+    fi)
+    rm -rf "$t"
+}
 
 for r in $repos; do
     d=$root/$r
@@ -68,6 +88,10 @@ for r in $repos; do
         else
             st=$( (cd "$d/src" && find "$P" -name '*.h' ! -path '*/TEMP/*') | while read -r f; do cmp -s "$d/src/$f" "$d/include/$f" || echo x; done | wc -l | tr -d ' ')
             [ "$st" = 0 ] || say "release headers differ from src/$P in $st files: run src/transfer.sh"
+        fi
+        if [ -n "$W" ]; then
+            o=$(ds_scan "$d/lib/$P.lib" | tr '\n' ' ')
+            [ -n "$o" ] && say "release names a variable without loading DS, which is scratch in Watcom: $o"
         fi
     fi
 
@@ -204,6 +228,8 @@ if [ -d "$F" ]; then
     for f in "$F"/repo/claude/retrolib-*; do cmp -s "$f" "$root/$(basename "$f")" || echo "cspjst: $(basename "$f") differs from LIBFORGE (run LIBFORGE/sync.sh)"; done
     cmp -s "$F/cspjst/CLAUDE.md" "$root/CLAUDE.md" || echo "cspjst: CLAUDE.md differs from LIBFORGE (run LIBFORGE/sync.sh)"
 fi
+
+[ -n "$W" ] || echo "Open Watcom not found (set WATCOM): the releases weren't checked for DS"
 
 # this Mac: DOSBox-X saves captures to ~/dosbox/capture
 cfg=$(ls "$HOME"/Library/Preferences/DOSBox-X*Preferences 2>/dev/null | tail -1)
