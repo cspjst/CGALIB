@@ -22,7 +22,7 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - **`cga_sync_vga.h` / `.c` (Claude wrote it at Jeremy's request):** `cga_sync_vga_init` asks ENVLIB if it is a VGA and times one refresh on the timer chip; `cga_sync_area_vga` is `cga_sync_area` by time instead of by counting lines. ENV.lib is now used for more than its version.
 - **The figures:** a VGA in mode 6 is 449 scan lines at 70 Hz, each of the 200 drawn twice. Line 0 is 37 scan lines, 1.2 ms, after the start of retrace; a CGA takes 38 of its lines, 2.4 ms.
 - **Why not count:** `cga_sync_area` would stop half way, and at XT speed a counting loop saw 9 of 400 lines in DOSBox-X.
-- **Checked in DOSBox-X** (vgaonly, svga_s3): returns 3 scan lines after the beam has passed at full speed, which is the margin, and 5 to 7 at about XT speed. Not yet run on the XT.
+- **Checked in DOSBox-X** (vgaonly, svga_s3): returns 3 scan lines after the beam has passed at full speed, which is the margin, and 5 to 7 at about XT speed. On Jeremy's XT with a VGA card, ACTORLIB's hand no longer sinks: "no more submarines" (1 Jan).
 
 ## Handover (1 Jan 2027): drawing over the edges, started
 
