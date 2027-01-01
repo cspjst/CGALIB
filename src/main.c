@@ -4,10 +4,10 @@
  */
 
 #include "CGA/cga_puts.h"
-#include "TEST/test_cga_blit.h"
+#include "DEMO/demo_bound.h"
 
 int main() {
-    cga_puts("Test CGALIB!");
-    test_blit();
+    cga_puts("CGALIB demo");
+    demo_bound();
     return 0;
 }
