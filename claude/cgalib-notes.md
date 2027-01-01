@@ -16,6 +16,18 @@ Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec
 - Style fixes to the draft C style guide (DSALIB/claude/retrolib-c-style.md, Jeremy's decisions of 25 Dec), across all eight repos: 200 `if(` / `for(` / `while(` / `switch(` to `if (`, 19 `f(void)` to `f()`, 2 `void *p` to `void* p`, tabs expanded (465 lines, tab stop 4), one `} else {` joined. Machine code checked identical before and after for every changed file that builds, apart from assert line numbers in DOSLIB's test. The audit now checks these rules. CGALIB and MOUSELIB re-released from the tidied source, and CGA re-vendored into ACTORLIB.
 - Releases and style guide (25 Dec): BIOSLIB 0.9.1, DOSLIB 0.8.5, ENVLIB 0.0.2 and MEMLIB 0.6.2 re-released with transfer.sh at Jeremy's request, and every consumer re-vendored from them (ENV←BIOS, MEM←DOS, CGA/MOUSE/ACTOR←BIOS+ENV), so vendored copies carry the renamed names. `retrolib-c-style.md` signed off by Jeremy and copied to every claude/ folder and the cspjst root; the agreement, setup guide and CLAUDE.md point to it, and the audit checks it is identical everywhere. The audit's vendored check now compares the files and the .lib, not only the version string.
 
+## Handover (1 Jan 2027): drawing over the edges, started
+
+- **Bounders (Jeremy's idea, "bounding functions passed to blitters"; Claude wrote the code at Jeremy's request):** `cga_hi_bound.h` / `.c`, released as 0.3.0 and vendored in ACTORLIB, with `gfx_` names there. A bounder is told where an image wants to be and returns the pieces of it to draw, each wholly on screen. The blit and the save-under take the same bounder, so they can't disagree.
+- **Written:** `cga_hi_bound_hang` (one piece or none), `cga_hi_blit_draw_bound`, `cga_hi_block_copy_bound` / `_paste_bound`, and `cga_hi_blit_draw_part_raw.asm`: `draw_raw` plus a start offset and a step over each row's hidden bytes. An image wholly on screen still goes through `draw_raw`.
+- **Why it is cheap:** the sides are cut by whole bytes, as 640 is 80 bytes and the images are preshifted. The save-under needed no new asm, since a block copy packs any width.
+- **Torus:** `cga_hi_bound_torus`, 1, 2 or 4 pieces with the same blitter. 640 divides by 8, so x mod 8, and so the preshifted copy, is the same on both sides.
+- **Test:** `test_cga_bound` (Claude) compares all 16 KB of VRAM with a slow C reference, for hang and torus. It passes in DOSBox-X; breaking the blitter or the hang bounder on purpose makes it fail. Not run on 86Box or the XT. `main.c` doesn't call it.
+- **Demo:** `src/DEMO/demo_bound.c` (Claude): a card over a dither, T for torus, H for hang, arrows to steer. `main.c` runs it at present, in place of `test_blit`. Run from bin. A scripted copy left the background intact after 400 frames in DOSBox-X; tearing can only be judged by eye.
+- **Jeremy on the demo:** "excellent pretty good 60fps". Not said on which machine.
+- **Next:** the README needs a Gallery now there is a demo (audit).
+- **Watch:** an image wrapped top to bottom is in two places for the beam, so `cga_sync_area` can't treat it as one area.
+
 ## Handover (27 Dec 2026): cga_hi_bmp tidied, in-place init, 0.2.6 released
 
 Next session: Jeremy sets it. Open: the real XT drag bench (Trello https://trello.com/c/s7Fn4KDc); `cga_hi_bmp_strip` has no init (the audit's `consider:`).
