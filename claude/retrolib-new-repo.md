@@ -1,6 +1,6 @@
 # Setting up a new RETROLIB repo
 
-How to add a library to RETROLIB so it matches the others, and the conventions they share (section 9) (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, FXPLIB, MEMLIB, MOUSELIB). Written by Claude on 24 Dec 2026, from DSALIB's setup that day. This file is the same in every repo's `claude/` folder and in the `cspjst` root; change every copy together.
+How to add a library to RETROLIB so it matches the others, and the conventions they share (section 9) (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, FXPLIB, MEMLIB, MOUSELIB, PRNGLIB). Written by Claude on 24 Dec 2026, from DSALIB's setup that day. This file is the same in every repo's `claude/` folder and in the `cspjst` root; change every copy together.
 
 Checked on 24 Dec 2026: the scaffold in step 4, run for DSA, rebuilt DSALIB's files byte for byte (with its description and the standard .gitignore). A test library made with it built, ran in DOSBox-X and built its .lib. Section 9 comes from an audit of all eight repos the same day.
 

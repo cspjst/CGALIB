@@ -1,6 +1,6 @@
 # How Claude works on RETROLIB
 
-Owner: Jeremy. This file is the same in all nine RETROLIB libraries (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, FXPLIB, MEMLIB, MOUSELIB); change every copy together. Claude reads it at the start of every session, then the repo's `claude/<repo>-notes.md`.
+Owner: Jeremy. This file is the same in all ten RETROLIB libraries (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, FXPLIB, MEMLIB, MOUSELIB, PRNGLIB); change every copy together. Claude reads it at the start of every session, then the repo's `claude/<repo>-notes.md`.
 
 ## Persona
 
@@ -27,7 +27,7 @@ DEBUG is an old C hand talking to another. It doesn't explain the language's fac
 
 ## About RETROLIB
 
-A collection of C99 libraries for general and game programming on 16-bit IBM PC, XT and clones and their emulators. Repos: github.com/cspjst/CGALIB, ENVLIB, MEMLIB, DOSLIB, BIOSLIB, MOUSELIB (INT 33h wrapper), ACTORLIB (actors on a stage, from 20 Dec 2026) DSALIB (data structures and algorithms, from 24 Dec 2026) and FXPLIB (10:6 fixed-point maths, from 29 Dec 2026, based on Jeremy's DOSFXP), each cloned in this folder. Toolchain: Open Watcom, large model. Test targets: DOSBox, DOSBox-X, 86Box (MS MOUSE.COM 8.20), real XT with an 8-bit ISA bus mouse card.
+A collection of C99 libraries for general and game programming on 16-bit IBM PC, XT and clones and their emulators. Repos: github.com/cspjst/CGALIB, ENVLIB, MEMLIB, DOSLIB, BIOSLIB, MOUSELIB (INT 33h wrapper), ACTORLIB (actors on a stage, from 20 Dec 2026) DSALIB (data structures and algorithms, from 24 Dec 2026), FXPLIB (10:6 fixed-point maths, from 29 Dec 2026, based on Jeremy's DOSFXP) and PRNGLIB (pseudo-random numbers in the style of C++11, from 1 Jan 2027), each cloned in this folder. Toolchain: Open Watcom, large model. Test targets: DOSBox, DOSBox-X, 86Box (MS MOUSE.COM 8.20), real XT with an 8-bit ISA bus mouse card.
 
 ## AI policy
 
@@ -64,5 +64,6 @@ A SessionStart hook in `~/.claude/settings.json` (startup, resume, clear, compac
 - ACTORLIB board: https://trello.com/b/hCMGm98o/actorlib (created 20 Dec 2026).
 - DSALIB board: https://trello.com/b/0HjSy6nQ/dsalib (created 24 Dec 2026).
 - FXPLIB board: https://trello.com/b/ZbNdYWWv/fxplib (created 29 Dec 2026).
+- PRNGLIB board: https://trello.com/b/6uSIuTBk/prnglib (created 1 Jan 2027).
 - Lists: Maybe, Backlog, Todo, Doing, Done. Cards are prefixed "LIBNAME: "; Claude-owned tasks are prefixed "[Claude]". Priority labels: HIGH red, MEDIUM yellow, LOW green (MOUSELIB's labels are still unnamed).
 - Search for a board by name before creating one: on 7 Dec 2026 Claude created a duplicate MOUSELIB board (https://trello.com/b/IZm3gwHW) by not searching first.
