@@ -6,8 +6,8 @@
 #define CGA_VERSION_H
 
 #define CGA_VERSION_MAJOR  0
-#define CGA_VERSION_MINOR  2
-#define CGA_VERSION_PATCH  7
+#define CGA_VERSION_MINOR  3
+#define CGA_VERSION_PATCH  0
 
 /**
  * single comparable value: 0xMMmm (major high byte, minor low byte)
@@ -21,7 +21,7 @@
  */
 #define CGA_VERSION_FULL   ((CGA_VERSION_MAJOR * 65536L) | (CGA_VERSION_MINOR << 8) | CGA_VERSION_PATCH)
 
-#define CGA_VERSION_STRING "0.2.7"
+#define CGA_VERSION_STRING "0.3.0"
 
 #define CGA_MIN_BIOS_VERSION 0x000900
 #define CGA_MIN_ENV_VERSION  0x000000
