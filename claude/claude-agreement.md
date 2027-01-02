@@ -75,5 +75,6 @@ A SessionStart hook in `~/.claude/settings.json` (startup, resume, clear, compac
 - DSALIB board: https://trello.com/b/0HjSy6nQ/dsalib (created 24 Dec 2026).
 - FXPLIB board: https://trello.com/b/ZbNdYWWv/fxplib (created 29 Dec 2026).
 - PRNGLIB board: https://trello.com/b/6uSIuTBk/prnglib (created 1 Jan 2027).
+- HGALIB board: https://trello.com/b/4RhrtGED/hgalib (created 2 Jan 2027).
 - Lists: Maybe, Backlog, Todo, Doing, Done. Cards are prefixed "LIBNAME: "; Claude-owned tasks are prefixed "[Claude]". Priority labels: HIGH red, MEDIUM yellow, LOW green (MOUSELIB's labels are still unnamed).
 - Search for a board by name before creating one: on 7 Dec 2026 Claude created a duplicate MOUSELIB board (https://trello.com/b/IZm3gwHW) by not searching first.
