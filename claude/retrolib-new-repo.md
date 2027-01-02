@@ -293,7 +293,7 @@ cd src && ./cmk.sh && ./bld.sh      # writes README.md, src/XXX/xxx_version.h, b
 
 ## 8. Commits
 
-- Claude's own work (the `claude/` folder, the scaffold when Jeremy asks for it) is committed with the `Co-Authored-By: Claude` trailer. The agreement change gets one commit in each repo.
+- Claude's own work (the `claude/` folder, the scaffold when Jeremy asks for it) is committed with the `Co-Authored-By: Claude` trailer, and the message begins with that Claude's name (the agreement, "Which Claude"). The agreement change gets one commit in each repo.
 - Edits to files Jeremy wrote go under his name, with no trailer.
 - Nothing is pushed until Jeremy asks.
 
