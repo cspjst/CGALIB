@@ -7,8 +7,14 @@
 
 #include "cga_hi_colours.h"
 
+/**
+ * clear the screen to black
+ */
 void cga_hi_cls();
 
+/**
+ * clear the screen to black, or to the foreground colour
+ */
 void cga_hi_cls_colour(cga_hi_colour_t c);
 
 #endif

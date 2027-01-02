@@ -2,8 +2,9 @@
  *  @author      Jeremy Simon Thornton
  *  @copyright   2026 Jeremy Simon Thornton
  */
+#include "cga_hi_cls.h"
+
 #include "../cga_constants.h"
-#include "cga_hi_colours.h"
 
 void cga_hi_cls() {
     __asm {
