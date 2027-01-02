@@ -1,6 +1,6 @@
 # Setting up a new RETROLIB repo
 
-How to add a library to RETROLIB so it matches the others, and the conventions they share (section 9) (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, FXPLIB, MEMLIB, MOUSELIB, PRNGLIB). Written by Claude on 24 Dec 2026, from DSALIB's setup that day. This file is the same in every repo's `claude/` folder and in the `cspjst` root; change every copy together.
+How to add a library to RETROLIB so it matches the others, and the conventions they share (section 9) (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, FXPLIB, HGALIB, MEMLIB, MOUSELIB, PRNGLIB). Written by Claude on 24 Dec 2026, from DSALIB's setup that day. This file is the same in every repo's `claude/` folder and in the `cspjst` root; change every copy together.
 
 Checked on 24 Dec 2026: the scaffold in step 4, run for DSA, rebuilt DSALIB's files byte for byte (with its description and the standard .gitignore). A test library made with it built, ran in DOSBox-X and built its .lib. Section 9 comes from an audit of all eight repos the same day.
 
@@ -42,7 +42,7 @@ Save the block as a file, set the name, prefix and README text at the top, and r
 | `src/main.c` | prints the name and version; exits 1 if the header and library versions differ |
 | `src/.clangd`, `src/compile_flags.txt` | clangd settings for Zed: Watcom keywords, and the include paths CMake uses (add any define CMake passes to `.clangd`) |
 
-The banner is ANSI Shadow, from a glyph table cut out of the eight existing banners, which all agree. Letters there: A B C D E F G I L M N O P R S T U V X (F added for LIBFORGE's banner, P and X for FXPLIB's, from the ANSI Shadow figlet font). For any other letter, the script stops: get the glyph from the ANSI Shadow figlet font, check it against the table's style, and add it.
+The banner is ANSI Shadow, from a glyph table cut out of the eight existing banners, which all agree. Letters there: A B C D E F G H I L M N O P R S T U V X (F added for LIBFORGE's banner, P and X for FXPLIB's, H for HGALIB's, from the ANSI Shadow figlet font). For any other letter, the script stops: get the glyph from the ANSI Shadow figlet font, check it against the table's style, and add it.
 
 ```bash
 set -e
@@ -63,6 +63,7 @@ G = {
  'E': ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '███████╗', '╚══════╝'],
  'F': ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '██║     ', '╚═╝     '],
  'G': [' ██████╗ ', '██╔════╝ ', '██║  ███╗', '██║   ██║', '╚██████╔╝', ' ╚═════╝ '],
+ 'H': ['██╗  ██╗', '██║  ██║', '███████║', '██╔══██║', '██║  ██║', '╚═╝  ╚═╝'],
  'I': ['██╗', '██║', '██║', '██║', '██║', '╚═╝'],
  'L': ['██╗     ', '██║     ', '██║     ', '██║     ', '███████╗', '╚══════╝'],
  'M': ['███╗   ███╗', '████╗ ████║', '██╔████╔██║', '██║╚██╔╝██║', '██║ ╚═╝ ██║', '╚═╝     ╚═╝'],

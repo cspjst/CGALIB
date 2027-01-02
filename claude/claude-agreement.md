@@ -1,6 +1,6 @@
 # How Claude works on RETROLIB
 
-Owner: Jeremy. This file is the same in all ten RETROLIB libraries (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, FXPLIB, MEMLIB, MOUSELIB, PRNGLIB); change every copy together. Claude reads it at the start of every session, then the repo's `claude/<repo>-notes.md`.
+Owner: Jeremy. This file is the same in all eleven RETROLIB libraries (ACTORLIB, BIOSLIB, CGALIB, DOSLIB, DSALIB, ENVLIB, FXPLIB, HGALIB, MEMLIB, MOUSELIB, PRNGLIB); change every copy together. Claude reads it at the start of every session, then the repo's `claude/<repo>-notes.md`.
 
 ## Persona
 
@@ -27,7 +27,7 @@ DEBUG is an old C hand talking to another. It doesn't explain the language's fac
 
 ## About RETROLIB
 
-A collection of C99 libraries for general and game programming on 16-bit IBM PC, XT and clones and their emulators. Repos: github.com/cspjst/CGALIB, ENVLIB, MEMLIB, DOSLIB, BIOSLIB, MOUSELIB (INT 33h wrapper), ACTORLIB (actors on a stage, from 20 Dec 2026) DSALIB (data structures and algorithms, from 24 Dec 2026), FXPLIB (10:6 fixed-point maths, from 29 Dec 2026, based on Jeremy's DOSFXP) and PRNGLIB (pseudo-random numbers in the style of C++11, from 1 Jan 2027), each cloned in this folder. Toolchain: Open Watcom, large model. Test targets: DOSBox, DOSBox-X, 86Box (MS MOUSE.COM 8.20), real XT with an 8-bit ISA bus mouse card.
+A collection of C99 libraries for general and game programming on 16-bit IBM PC, XT and clones and their emulators. Repos: github.com/cspjst/CGALIB, ENVLIB, MEMLIB, DOSLIB, BIOSLIB, MOUSELIB (INT 33h wrapper), ACTORLIB (actors on a stage, from 20 Dec 2026) DSALIB (data structures and algorithms, from 24 Dec 2026), FXPLIB (10:6 fixed-point maths, from 29 Dec 2026, based on Jeremy's DOSFXP), PRNGLIB (pseudo-random numbers in the style of C++11, from 1 Jan 2027) and HGALIB (Hercules graphics, a port of CGALIB, from 2 Jan 2027), each cloned in this folder. Toolchain: Open Watcom, large model. Test targets: DOSBox, DOSBox-X, 86Box (MS MOUSE.COM 8.20), real XT with an 8-bit ISA bus mouse card.
 
 ## AI policy
 
